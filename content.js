@@ -39,7 +39,7 @@ window.CENTER_CONTENT = {
   ],
 
   apply: {                          // 광장 '후원 공고 신청' 팻말 → 사업계획서 메일 접수
-    email: ''                       // 신청서를 받을 메일 주소
+    email: 'kimjunseob4425@naver.com'  // 신청서를 받을 메일 주소
   },
 
   donate: {
