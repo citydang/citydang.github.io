@@ -30,6 +30,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .dlink[hidden]{display:none!important}.dlink{display:block;margin-top:12px;padding:11px 14px;border-radius:12px;background:#fee500;color:#3a1d1d;font-weight:700;text-align:center;text-decoration:none}
+.apf input:not([type=checkbox]){width:100%;font:16px "Gowun Dodum",sans-serif;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:#141c2e;color:var(--ink);margin:3px 0 10px}
+.apf .lbl b{color:#f28b82}.apf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}.chips label{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#141c2e;font-size:15px}
+.chips input,.agree input{accent-color:#d9ad55;width:18px;height:18px}.agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 6px;line-height:1.4}
+.aperr{color:#f28b82;font-size:14px;margin:6px 0}.ghost{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;min-height:44px}
 </style>
 </head>
 <body>
@@ -163,6 +168,32 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <dl class="dl"><dt>후원 방법</dt><dd id="dHow"></dd><dt>후원 계좌</dt><dd id="dAcc"></dd><dt>문의</dt><dd id="dContact"></dd></dl><a id="dLink" class="dlink" target="_blank" rel="noopener" hidden>카카오같이가치 모금함 열기</a>
 <p class="note">후원금은 아이들을 위해 소중히 쓰여요</p>
 </div>
+<div class="side" id="sApply" hidden>
+<button class="x" data-close aria-label="닫기">×</button>
+<h3>후원 공고 신청</h3>
+<p class="sum">도심당의 전광판·식당·공부방에 여러분의 후원 공고를 올려 드려요. 아래 사업계획서를 채워 메일로 보내 주세요.</p>
+<form id="apForm" class="apf" autocomplete="on">
+<p class="lbl">1. 후원 공고 위치 <b>*</b></p>
+<div class="chips"><label><input type="checkbox" name="loc" value="전광판(광장)">전광판</label><label><input type="checkbox" name="loc" value="식당">식당</label><label><input type="checkbox" name="loc" value="공부방">공부방</label></div>
+<p class="lbl">2. 후원 신청 내용 (사업계획서)</p>
+<label class="lbl" for="apOrg">신청 단체·기관명 <b>*</b></label><input id="apOrg" maxlength="60">
+<div class="two"><div><label class="lbl" for="apName">담당자 <b>*</b></label><input id="apName" maxlength="30"></div><div><label class="lbl" for="apTel">연락처 <b>*</b></label><input id="apTel" maxlength="30" inputmode="tel"></div></div>
+<label class="lbl" for="apMail">이메일</label><input id="apMail" maxlength="80" inputmode="email">
+<label class="lbl" for="apTitle">사업명 (공고 제목) <b>*</b></label><input id="apTitle" maxlength="80">
+<label class="lbl" for="apWhy">사업 목적·필요성</label><textarea id="apWhy" maxlength="600"></textarea>
+<label class="lbl" for="apWhat">대상과 주요 내용</label><textarea id="apWhat" maxlength="600" placeholder="누구를 위해, 무엇을 하는지"></textarea>
+<div class="two"><div><label class="lbl" for="apFrom">시작일</label><input id="apFrom" type="date"></div><div><label class="lbl" for="apTo">종료일</label><input id="apTo" type="date"></div></div>
+<label class="lbl" for="apGoal">목표 금액·물품</label><input id="apGoal" maxlength="80">
+<label class="lbl" for="apBudget">예산 사용 계획</label><textarea id="apBudget" maxlength="600"></textarea>
+<label class="lbl" for="apEffect">기대 효과</label><textarea id="apEffect" maxlength="400"></textarea>
+<label class="lbl" for="apLink">모금·소개 링크 (있으면)</label><input id="apLink" maxlength="200" inputmode="url">
+<label class="agree"><input type="checkbox" id="apAgree"> 적은 정보는 신청 검토와 회신에만 쓰이는 것에 동의해요</label>
+<p class="note">보내기를 누르면 메일 앱이 열리고 작성한 내용이 채워져요. 공고 이미지(정사각형 또는 가로형)는 메일에 첨부해 주세요. 검토 후 게시 여부를 알려 드려요.</p>
+<p class="aperr" id="apErr" hidden></p>
+<button class="go" type="submit" id="apSend">메일로 신청서 보내기</button>
+<button class="ghost" type="button" id="apCopy">신청서 내용 복사</button>
+</form>
+</div>
 <div class="side" id="sMenu" hidden>
 <button class="x" data-close aria-label="닫기">×</button>
 <h3>이달의 식단표</h3>
@@ -247,7 +278,7 @@ const GREETS=['안녕하세요','평안하세요','반가워요','함께 기도�
 
 /* 식당·공부방 전시 내용 — content.js에서 채워요 */
 const CONTENT=(()=>{const u=window.CENTER_CONTENT||{},r=u.restaurant||{},st=u.study||{},d=u.donate||{},bd=u.board||{};const arr=v=>Array.isArray(v)?v:[];
- return{center:String(u.center||''),restaurant:{month:String(r.month||''),meals:arr(r.meals),photos:arr(r.photos)},study:{study:arr(st.study),trip:arr(st.trip)},ad:arr(u.ad),donate:{restaurant:String(d.restaurant||''),study:String(d.study||''),how:String(d.how||''),account:String(d.account||''),contact:String(d.contact||''),link:String(d.link||'')},board:{notices:arr(bd.notices).map(v=>String(v||'').slice(0,60)).filter(Boolean),thanks:arr(bd.thanks).map(v=>String(v||'').slice(0,40)).filter(Boolean)}}})();
+ return{center:String(u.center||''),restaurant:{month:String(r.month||''),meals:arr(r.meals),photos:arr(r.photos)},study:{study:arr(st.study),trip:arr(st.trip)},apply:{email:String((u.apply||{}).email||'').trim()},ad:arr(u.ad),donate:{restaurant:String(d.restaurant||''),study:String(d.study||''),how:String(d.how||''),account:String(d.account||''),contact:String(d.contact||''),link:String(d.link||'')},board:{notices:arr(bd.notices).map(v=>String(v||'').slice(0,60)).filter(Boolean),thanks:arr(bd.thanks).map(v=>String(v||'').slice(0,40)).filter(Boolean)}}})();
 function safeSrc(s){s=String(s||'');if(/^https:\/\//.test(s))return s;if(/^[\w\-./가-힣 ()]+$/.test(s)&&!s.includes('..')&&!s.startsWith('/'))return s;return ''}
 function photoList(g){return g==='ad'?CONTENT.ad:g==='meal'?CONTENT.restaurant.photos:g==='trip'?CONTENT.study.trip:CONTENT.study.study}
 
@@ -386,6 +417,15 @@ function openDonate(){
  setTxt('dHow',D.how,'준비 중이에요');setTxt('dAcc',D.account,'준비 중이에요');setTxt('dContact',D.contact,'준비 중이에요');{const l=$('dLink'),u=String(D.link||'');if(/^https:\/\/[^\s"'<>]+$/.test(u)){l.href=u;l.hidden=false}else l.hidden=true}
  openS('sDonate');
 }
+function openApply(){const em=CONTENT.apply.email;$('apErr').hidden=true;$('apSend').textContent=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(em)?'메일로 신청서 보내기':'메일로 신청서 보내기 (접수 메일 준비 중)';openS('sApply')}
+function apText(){const v=id=>$(id).value.trim(),locs=[...document.querySelectorAll('#apForm input[name=loc]:checked')].map(i=>i.value);
+ return {locs,title:v('apTitle'),body:['[도심당 후원 공고 신청서]','','1. 후원 공고 위치: '+(locs.join(', ')||'-'),'','2. 후원 신청 내용 (사업계획서)','■ 신청 단체·기관: '+v('apOrg'),'■ 담당자: '+v('apName')+' / 연락처: '+v('apTel')+(v('apMail')?' / 이메일: '+v('apMail'):''),'■ 사업명: '+v('apTitle'),'■ 사업 목적·필요성:\n'+(v('apWhy')||'-'),'■ 대상과 주요 내용:\n'+(v('apWhat')||'-'),'■ 기간: '+(v('apFrom')||'-')+' ~ '+(v('apTo')||'-'),'■ 목표 금액·물품: '+(v('apGoal')||'-'),'■ 예산 사용 계획:\n'+(v('apBudget')||'-'),'■ 기대 효과:\n'+(v('apEffect')||'-'),'■ 모금·소개 링크: '+(v('apLink')||'-'),'','※ 공고 이미지를 첨부해 주세요.'].join('\n')}}
+function apCheck(){const t=apText(),err=[];if(!t.locs.length)err.push('공고 위치');['apOrg','apName','apTel','apTitle'].forEach(id=>{if(!$(id).value.trim())err.push($(id).previousElementSibling?$(id).previousElementSibling.textContent.replace('*','').trim():id)});
+ if(err.length){$('apErr').textContent='꼭 적어 주세요: '+err.join(', ');$('apErr').hidden=false;return null}if(!$('apAgree').checked){$('apErr').textContent='정보 이용 동의에 체크해 주세요';$('apErr').hidden=false;return null}$('apErr').hidden=true;return t}
+$('apForm').addEventListener('submit',e=>{e.preventDefault();const t=apCheck();if(!t)return;const em=CONTENT.apply.email;
+ if(!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(em)){$('apErr').textContent='아직 접수 메일 주소가 준비되지 않았어요. 신청서 내용 복사 후 문의처로 보내 주세요.';$('apErr').hidden=false;return}
+ location.href='mailto:'+em+'?subject='+encodeURIComponent('[도심당 후원 공고 신청] '+t.title)+'&body='+encodeURIComponent(t.body)});
+$('apCopy').onclick=async()=>{const t=apCheck();if(!t)return;try{await navigator.clipboard.writeText(t.body);toast('신청서 내용을 복사했어요')}catch(e){toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요')}};
 function openMenu(){
  $('mMonth').textContent=CONTENT.restaurant.month||'';const b=$('mBody');b.innerHTML='';const ms=CONTENT.restaurant.meals;
  if(!ms.length){b.innerHTML='<p class="empty">이달의 식단표가 곧 올라와요</p>'}
@@ -717,6 +757,17 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  /* the church */
  const ch=new T.Group();ch.position.set(0,0,-20);S.add(ch);
  const wallW=M('#e9e1d2',{roughness:.7}),roofM=M('#3a3f55',{roughness:.6}),trimG=M('#b89a62',{metalness:.3,roughness:.5});
+ /* ---------- 후원 공고 신청 팻말 (광장) ---------- */
+ {const g=new T.Group();g.position.set(3.7,0,3.8);g.rotation.y=-.3;g.scale.setScalar(1.5);S.add(g);
+  const pm=M('#2a2e35',{metalness:.6,roughness:.35});[-1,1].forEach(k=>box(.09,1.9,.09,pm,k*.82,.95,0,g,'apply'));
+  box(1.86,1.36,.08,M('#d9ad55',{metalness:.3,roughness:.4}),0,1.85,0,g,'apply');
+  const st=canvasTex(560,400,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1f2b47');gr.addColorStop(1,'#141c30');x.fillStyle=gr;x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
+   x.fillStyle='#f2d28a';x.font='700 70px "Gowun Batang",serif';x.fillText('후원 공고 신청',w/2,82);
+   x.fillStyle='#e8e3d6';x.font='400 30px "Gowun Dodum",sans-serif';x.fillText('여러분의 후원 공고를 올려 드려요',w/2,158);
+   ['전광판','식당','공부방'].forEach((t,i)=>{const cx=w/2+(i-1)*150;x.strokeStyle='#d9ad55';x.lineWidth=3;x.beginPath();x.arc(cx,232,0,0,0);x.stroke();x.fillStyle='rgba(217,173,85,.18)';x.fillRect(cx-62,208,124,48);x.strokeRect(cx-62,208,124,48);x.fillStyle='#f2d28a';x.font='700 28px "Gowun Dodum",sans-serif';x.fillText(t,cx,233)});
+   x.fillStyle='#f2d28a';x.fillRect(w/2-150,296,300,64);x.fillStyle='#1f2b47';x.font='700 30px "Gowun Dodum",sans-serif';x.fillText('눌러서 신청하기  ›',w/2,329)});
+  const sp=new T.Mesh(new T.PlaneGeometry(1.74,1.24),new T.MeshBasicMaterial({map:st}));sp.position.set(0,1.85,.05);sp.userData.hit='apply';P.hits.push(sp);g.add(sp);
+  glowSprite('#ffd27a',2.6,2,.18,g,0,1.85,.25);}
  /* ---------- NORTH: 도심당 예배당 (2026 모던) ---------- */
  const conM=M('#efede8',{roughness:.85}),metM=M('#2a2e35',{metalness:.6,roughness:.35}),oakM=M('#b9875a',{roughness:.6});
  box(28,12,11.6,conM,0,6,-.4,ch,'door');
@@ -1140,6 +1191,7 @@ function tap(e){
   if(k==='cafe'){walkTo(-15,0,'enterR');return}
   if(k==='school'){walkTo(15.4,0,'enterS');return}
   if(k==='menu'){openMenu();return}
+  if(k==='apply'){openApply();return}
   if(k==='donate'||k==='board'){openDonate();return}
   if(k.k==='gallery'){openPhotos('study');return}
   if(k.k==='photo'){openPhotos(k.g,k.i);return}
