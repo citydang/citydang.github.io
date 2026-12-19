@@ -31,7 +31,8 @@ window.CENTER_CONTENT = {
   },
 
   ad: [                             // 예배당 문 왼쪽 정사각형(1:1) 광고판 — 여러 장이면 8초마다 바뀌어요
-    // { src: 'photos/ad-01.jpg', cap: '겨울 방학 급식 후원 모집' },
+    { src: 'photos/ad-01.jpg', cap: '꿈터 희망버스 모금 (12/18 ~ 1/22)', link: 'https://together.kakao.com/fundraisings/142630/story' },
+    // link를 넣으면 광고판을 눌렀을 때 그 페이지가 열려요
   ],
 
   donate: {

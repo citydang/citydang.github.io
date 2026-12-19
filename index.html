@@ -754,7 +754,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   x.fillStyle='#ffffff';x.fillRect(70,358,w-140,3);x.fillStyle='#3a2414';x.font='700 32px "Gowun Dodum",sans-serif';x.fillText('아이들의 한 끼와 배움에',w/2,412);x.fillText('함께해 주세요',w/2,456)});
  const adM=new T.MeshBasicMaterial({map:adT});const adP=new T.Mesh(new T.PlaneGeometry(7.5,7.5),adM);adP.position.set(-9.4,5.6,5.72);adP.userData.hit={k:'ad'};P.hits.push(adP);ch.add(adP);
  box(8.4,.12,.5,metM,-9.4,9.7,5.75,ch);
- P.adInit=()=>{const list=CONTENT.ad.filter(p=>p&&safeSrc(p.src));if(!list.length)return;const tx=[];let cur=0;
+ P.adInit=()=>{const list=CONTENT.ad.filter(p=>p&&safeSrc(p.src));if(!list.length)return;const tx=[];let cur=0;P.adCur=()=>cur;
   list.forEach((it,i)=>texLoader.load(safeSrc(it.src),t=>{const ia=t.image.width/t.image.height;if(ia>1){t.repeat.set(1/ia,1);t.offset.set((1-1/ia)/2,0)}else{t.repeat.set(1,ia);t.offset.set(0,(1-ia)/2)}t.anisotropy=4;tx[i]=t;if(i===0){adM.map=t;adM.needsUpdate=true}},undefined,()=>{}));
   if(list.length>1)setInterval(()=>{for(let k=1;k<=list.length;k++){const n=(cur+k)%list.length;if(tx[n]){cur=n;adM.map=tx[n];adM.needsUpdate=true;break}}},8000)};
  /* 종탑 */
@@ -1131,7 +1131,7 @@ function tap(e){
   if(k==='donate'||k==='board'){openDonate();return}
   if(k.k==='gallery'){openPhotos('study');return}
   if(k.k==='photo'){openPhotos(k.g,k.i);return}
-  if(k.k==='ad'){if(CONTENT.ad.length)openPhotos('ad',0);else openDonate();return}
+  if(k.k==='ad'){const L=CONTENT.ad.filter(p=>p&&safeSrc(p.src)),ci=P.adCur?P.adCur():0,it=L[ci];if(it&&/^https:\/\/[^\s"'<>]+$/.test(String(it.link||''))){const w=window.open(it.link,'_blank','noopener');if(!w)location.href=it.link;return}if(L.length)openPhotos('ad',ci);else openDonate();return}
   if(k==='fountain'){chime(true);fx.sparkle(0,2.6,0,14);toast('분수에 감사의 마음을 띄웠어요');return}
   if(k.k==='pew'||k.k==='bench'){let best=-1,bd=1e9;S.seats.forEach((s,i)=>{if(k.k==='pew'&&(s.row!==k.row||Math.sign(s.x)!==k.side))return;if(k.k==='bench'&&k.b!=null&&s.b!==k.b)return;const d=Math.hypot(s.x-h.point.x,s.z-h.point.z);if(d<bd){bd=d;best=i}});if(pickMode&&me.sc==='c'){if(seatTaken(best)){toast('다른 양이 앉아 있어요. 다른 의자를 골라 주세요');return}pickMode=false;goSeat(best,'pray')}else{if(me.sc!=='c'&&seatTaken(best)){const bs=S.seats[best];let alt=-1,ad=1e9;S.seats.forEach((q,i)=>{if(seatTaken(i)||i===me.seat)return;const d=Math.hypot(q.x-bs.x,q.z-bs.z)+(q.b===bs.b?0:3);if(d<ad){ad=d;alt=i}});if(alt<0){toast('빈자리가 없어요');return}best=alt;toast('옆 빈자리에 앉을게요')}goSeat(best)}return}
  }
