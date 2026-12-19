@@ -3,7 +3,7 @@
    - 아이들 사진은 보호자 동의를 받은 것만 올려 주세요. 이름·학교 등 개인정보는 적지 마세요.
    - 비워 두면 '사진이 들어갈 자리', '준비 중이에요'로 보여요. */
 window.CENTER_CONTENT = {
-  center: '',                       // 센터 이름 (예: '○○지역아동센터')
+  center: '무안 꿈이있는 지역아동센터',  // 센터 이름
 
   restaurant: {
     month: '',                      // 예: '2027년 1월'
@@ -31,15 +31,16 @@ window.CENTER_CONTENT = {
   },
 
   ad: [                             // 예배당 문 왼쪽 정사각형(1:1) 광고판 — 여러 장이면 8초마다 바뀌어요
-    { src: 'photos/ad-01.jpg', cap: '꿈터 희망버스 모금 (12/18 ~ 1/22)', link: 'https://together.kakao.com/fundraisings/142630/story' },
+    { src: 'https://t1.kakaocdn.net/together_image/user-upload/fundraising/20261211/wq4ywdw3bkmj_102f43fbf0484c628836c45ba99de68f', fallback: 'photos/ad-01.jpg', cap: '꿈터 희망버스 모금 (12/18 ~ 1/22)', link: 'https://together.kakao.com/fundraisings/142630/story' },
     // link를 넣으면 광고판을 눌렀을 때 그 페이지가 열려요
   ],
 
   donate: {
     restaurant: '',                 // 식당 후원 안내 문구
     study: '',                      // 공부방 후원 안내 문구
-    how: '',                        // 후원 방법 (예: 정기 후원 / 일시 후원)
-    account: '',                    // 후원 계좌 (은행·계좌번호·예금주)
-    contact: ''                     // 문의 (전화·이메일)
+    how: '계좌 이체 또는 카카오같이가치 모금함으로 함께할 수 있어요',  // 후원 방법
+    account: '농협 301-6510-3199-21 (예금주: 꿈터사회적협동조합)',  // 후원 계좌
+    contact: '061-453-6801',        // 문의
+    link: 'https://together.kakao.com/fundraisings/142630/story'  // 온라인 모금함 (버튼으로 보여요)
   }
 };
