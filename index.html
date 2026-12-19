@@ -711,7 +711,6 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   const ss=new T.Mesh(new T.PlaneGeometry(8,.9),new T.MeshBasicMaterial({map:sT}));ss.position.set(0,3.95,10.42);sch.add(ss);
   const bT=canvasTex(720,140,(x,w,h)=>{x.fillStyle='rgba(0,0,0,0)';x.clearRect(0,0,w,h);x.textBaseline='middle';x.textAlign='left';x.fillStyle='#2c3138';x.font='700 84px "Gowun Dodum",sans-serif';x.fillText('우리 공부방',10,h/2)});
   const big=new T.Mesh(new T.PlaneGeometry(4.1,.8),new T.MeshBasicMaterial({map:bT,transparent:true}));big.position.set(-6.6,9.2,7.03);sch.add(big);
-  [['아이들 공부방',-6.4],['후원 안내',6.4]].forEach(([t,x])=>{box(.08,2.6,.08,dk,x-1.1,1.3,8.2,sch);box(.08,2.6,.08,dk,x+1.1,1.3,8.2,sch);box(2.5,1.5,.08,wM,x,1.85,8.2,sch);const p=new T.Mesh(new T.PlaneGeometry(2.3,1.3),new T.MeshBasicMaterial({map:textTex(t,256,146,'700 38px "Gowun Dodum",sans-serif','#2c3138','#ffffff')}));p.position.set(x,1.85,8.25);sch.add(p)});
   const sl=new T.PointLight('#e6f0ff',.3,12,1.6);sl.position.set(15,3,0);S.add(sl);
  }
 
