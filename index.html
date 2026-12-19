@@ -397,7 +397,7 @@ let pGroup='meal',pIdx=0;
 function openPhotos(g,i){
  if(g)pGroup=g;pIdx=i||0;
  const tabs=$('pTabs');tabs.innerHTML='';
- const gs=pGroup==='ad'?[['ad','홍보']]:pGroup==='meal'?[['meal','아이들 식사 시간']]:[['study','공부하는 모습'],['trip','체험 활동']];
+ const gs=pGroup==='ad'?[['ad','홍보']]:pGroup==='meal'?[['meal','아이들 식사 시간']]:[['study','공부하는 모습'],['trip','체험 활동']].filter(([g])=>g==='study'||photoList(g).some(p=>p&&safeSrc(p.src)));
  $('pTitle').textContent=pGroup==='ad'?'도심당 홍보':pGroup==='meal'?'식당 사진':'공부방 사진';
  if(gs.length>1)gs.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=k===pGroup?'on':'';b.onclick=()=>openPhotos(k,0);tabs.append(b)});
  renderPhoto();openS('sPhotos');
@@ -901,9 +901,10 @@ function makeRoom(R,kind){
  const pl=canvasTex(256,256,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=`hsl(${isR?24+rnd()*6:34+rnd()*6},${isR?42+rnd()*8:32+rnd()*8}%,${isR?36+rnd()*7:62+rnd()*7}%)`;x.fillRect(0,i*32,w,32);x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,i*32,w,2);const o=(i%2)*96+30;x.fillRect(o,i*32,2,32);x.fillRect(o+128,i*32,2,32)}});
  pl.wrapS=pl.wrapT=T.RepeatWrapping;pl.repeat.set(4.5,4);
  mesh(new T.PlaneGeometry(W*2,D*2).rotateX(-Math.PI/2),M('#ffffff',{map:pl,roughness:.7}),0,0,0,null,'floor');
- const wallM=M(isR?'#f1e2c8':'#eef2ea',{roughness:.9}),wainM=M(isR?'#7a4b2c':'#c9a77c',{roughness:.6}),trim=M(isR?'#b98a4f':'#8fb39a');
+ const wpT=isR?null:canvasTex(512,256,(x,w,h)=>{x.fillStyle='#f8f3e7';x.fillRect(0,0,w,h);for(let i=0;i<46;i++){const px=rnd()*w,py=rnd()*h,sc=.6+rnd()*.7;if(rnd()<.72){x.fillStyle=['#8fae94','#6f9a7a','#b8c9b0','#a3b8a6'][Math.floor(rnd()*4)];for(let k=0;k<3;k++){x.beginPath();x.moveTo(px,py-14*sc+k*6*sc);x.lineTo(px-6*sc-k*2*sc,py-4*sc+k*6*sc);x.lineTo(px+6*sc+k*2*sc,py-4*sc+k*6*sc);x.fill()}x.fillStyle='#9a8a74';x.fillRect(px-1,py+10*sc,2,4*sc)}else{x.fillStyle='#e0874a';x.beginPath();x.moveTo(px-8*sc,py);x.lineTo(px+4*sc,py-3*sc);x.lineTo(px+9*sc,py-9*sc);x.lineTo(px+8*sc,py+1*sc);x.lineTo(px-2*sc,py+5*sc);x.fill()}}});if(wpT){wpT.wrapS=wpT.wrapT=T.RepeatWrapping;wpT.repeat.set(4,1.4)}
+ const wallM=isR?M('#f1e2c8',{roughness:.9}):M('#ffffff',{map:wpT,roughness:.9}),wainM=M(isR?'#7a4b2c':'#c9a77c',{roughness:.6}),trim=M(isR?'#b98a4f':'#8fb39a');
  box(W*2+.4,H,.3,wallM,0,H/2,-D-.15);box(W*2+.4,H,.3,wallM,0,H/2,D+.15);box(.3,H,D*2,wallM,-W-.15,H/2,0);box(.3,H,D*2,wallM,W+.15,H/2,0);
- box(W*2,1.1,.06,wainM,0,.55,-D+.02);box(.06,1.1,D*2,wainM,-W+.02,.55,0);box(.06,1.1,D*2,wainM,W-.02,.55,0);
+ {const wh=isR?1.1:.16;box(W*2,wh,.06,wainM,0,wh/2,-D+.02);box(.06,wh,D*2,wainM,-W+.02,wh/2,0);box(.06,wh,D*2,wainM,W-.02,wh/2,0)}
  box(W*2,.08,.08,trim,0,1.12,-D+.04);box(.08,.08,D*2,trim,-W+.04,1.12,0);box(.08,.08,D*2,trim,W-.04,1.12,0);
  const ceil=new T.Mesh(new T.PlaneGeometry(W*2,D*2),M('#f8f1e6'));ceil.rotation.x=Math.PI/2;ceil.position.y=H;S.add(ceil);
  [-4.5,0,4.5].forEach(z=>[-4,4].forEach(x=>{cyl(.015,.015,.5,M('#333'),x,H-.25,z,null,null,6);const sh=mesh(new T.ConeGeometry(.34,.28,20,1,true),M(isR?'#2f5a46':'#dfe9e3',{side:T.DoubleSide}),x,H-.62,z);sh.castShadow=false;mesh(new T.SphereGeometry(.1,10,8),new T.MeshBasicMaterial({color:'#fff1cf'}),x,H-.72,z).castShadow=false;glowSprite('#ffd9a0',2.2,2.2,.35,S,x,H-.8,z)}));
@@ -915,8 +916,9 @@ function makeRoom(R,kind){
  /* photo frames — walls filled like a gallery */
  const frameMs=(isR?['#6b4226','#8a5a36','#4e2f1b']:['#b08a5a','#8fb39a','#c9a77c']).map(c=>M(c,{roughness:.5})),matM=M('#fbf6ec');
  const cnt={meal:0,study:0,trip:0},seen=new Set();
- const addFrame=(g,px,py,pz,ry,fw,fh)=>{const fg=new T.Group();fg.position.set(px,py,pz);fg.rotation.y=ry;S.add(fg);
-  const list=photoList(g).filter(p=>p&&safeSrc(p.src)),c=cnt[g]++,i=list.length?c%list.length:c,hit={k:'photo',g,i};
+ const okList=g=>photoList(g).filter(p=>p&&safeSrc(p.src)),tripEmpty=!isR&&!okList('trip').length;
+ const addFrame=(g0,px,py,pz,ry,fw,fh)=>{const fg=new T.Group();fg.position.set(px,py,pz);fg.rotation.y=ry;S.add(fg);
+  const g=(g0==='trip'&&tripEmpty)?'study':g0,list=okList(g),c=cnt[g0]++,i=list.length?(c+(g0!==g?3:0))%list.length:c,hit={k:'photo',g,i};
   box(fw,fh,.07,frameMs[c%3],0,0,0,fg,hit);box(fw-.12,fh-.12,.02,matM,0,0,.04,fg);
   const pm=new T.MeshBasicMaterial({map:photoPH});const pic=new T.Mesh(new T.PlaneGeometry(fw-.3,fh-.3),pm);pic.position.z=.06;pic.userData.hit=hit;R.hits.push(pic);fg.add(pic);
   if(list.length)loadPhoto(pm,list[i].src)};
@@ -929,7 +931,7 @@ function makeRoom(R,kind){
   [2.35,3.9,5.45,7.0].forEach(ax=>rows.forEach(y=>addFrame(g,side*ax,y,D-.06,Math.PI,1.4,1.1)));
   /* small row above the board */
   [.65,1.95].forEach(ax=>addFrame(isR?'meal':side<0?'study':'trip',side*ax,4.85,-D+.06,0,1.1,.85));
-  const label=isR?'아이들 식사 시간':side<0?'공부하는 모습':'체험 활동';
+  const label=isR?'아이들 식사 시간':side<0?'공부하는 모습':tripEmpty?'우리 공부방 이야기':'체험 활동';
   const lb=new T.Mesh(new T.PlaneGeometry(3.4,.5),new T.MeshBasicMaterial({map:textTex(label,384,56,'700 34px "Gowun Dodum",sans-serif',isR?'#4a2c18':'#2f4a3c',isR?'#f6e7cc':'#e3efe6')}));
   lb.position.set(side*(W-.05),4.95,0);lb.rotation.y=-side*Math.PI/2;S.add(lb);
  });
@@ -945,12 +947,25 @@ function makeRoom(R,kind){
   R.obst=[[-4.7,-2.1,-3.8,1.8],[2.1,4.7,-3.8,1.8]];
  }else{
   const wb=canvasTex(640,320,(x,w,h)=>{x.fillStyle='#fbfbf8';x.fillRect(0,0,w,h);x.strokeStyle='#9aa6ad';x.lineWidth=14;x.strokeRect(7,7,w-14,h-14);x.fillStyle='#2f6f9e';x.textAlign='center';x.font='700 56px "Gowun Batang",serif';x.fillText('우리 공부방',w/2,120);x.fillStyle='#c0453b';x.font='400 34px "Gowun Dodum",sans-serif';x.fillText('오늘도 한 걸음씩 자라요',w/2,190);x.fillStyle='#3f8f6a';x.font='400 28px "Gowun Dodum",sans-serif';x.fillText('눌러서 사진 보기',w/2,262)});
-  box(5.4,2.8,.1,M('#9aa6ad'),0,2.5,-D+.1,null,{k:'gallery'});const wm=new T.Mesh(new T.PlaneGeometry(5.2,2.6),new T.MeshBasicMaterial({map:wb}));wm.position.set(0,2.5,-D+.16);wm.userData.hit={k:'gallery'};R.hits.push(wm);S.add(wm);
-  const deskM=M('#d8b98a',{roughness:.6}),legM=M('#7d8a91',{metalness:.4,roughness:.5}),chairM=M('#6aa0c8');
-  [-5,-2.7,2.7,5].forEach(x=>[-3.2,-.7].forEach(z=>{box(1.6,.06,.9,deskM,x,.74,z,null,{k:'bench'});[[-.7,-.38],[.7,-.38],[-.7,.38],[.7,.38]].forEach(([dx,dz])=>box(.05,.72,.05,legM,x+dx,.36,z+dz));
-   {const bi=R.seats.length;box(.5,.06,.5,chairM,x,.44,z+.75,null,{k:'bench',b:bi});box(.5,.5,.06,chairM,x,.72,z+1,null,{k:'bench',b:bi});R.seats.push({x,z:z+.75,y:.46,r:Math.PI,ax:x+(Math.abs(x)>4?Math.sign(x)*1.3:-Math.sign(x)*1.3),az:z+.75,b:bi})}box(.32,.04,.22,M(['#e8c547','#e57a6a','#7ab0e5'][Math.floor(rnd()*3)]),x-.3,.79,z-.1)}));
-  const shelfM=M('#9b6b3f');[-7.2,7.2].forEach(x=>{box(2.2,3,.5,shelfM,x,1.5,-D+.35);for(let r=0;r<4;r++)for(let b=0;b<7;b++)box(.2,.5+rnd()*.15,.32,M(['#c0453b','#2f6f9e','#e8c547','#3f8f6a','#8a5aa0'][Math.floor(rnd()*5)]),x-.8+b*.26,.35+r*.72,-D+.45)});
-  R.obst=[[-6,-1.7,-4,.6],[1.7,6,-4,.6]];
+  /* 앞쪽: 나무 수납장 위 TV, 이동식 화이트보드 (실제 공부방 배치) */
+  const cabM=M('#c99a63',{roughness:.6}),dkM=M('#1c1e22',{roughness:.4}),mtM=M('#9aa0a6',{metalness:.5,roughness:.4});
+  box(3.4,1,.7,cabM,-2,.5,-D+.5);box(.02,.9,.02,M('#8a6a44'),-2,.5,-D+.86);[-.12,.12].forEach(o=>box(.04,.3,.03,mtM,-2+o,.62,-D+.87));box(3.4,.03,.04,M('#a37a4a'),-2,.33,-D+.86);
+  box(2.5,1.5,.1,dkM,-2,1.95,-D+.45);box(.5,.12,.3,dkM,-2,1.06,-D+.45);
+  const tvT=canvasTex(512,300,(x,w,h)=>{x.fillStyle='#f2f4f7';x.fillRect(0,0,w,h);x.fillStyle='#14234a';x.fillRect(40,50,w-80,h-100);x.fillStyle='#fff';x.font='700 30px "Gowun Dodum",sans-serif';x.fillText('하얀 겨울에도 안전하게!',70,120);x.fillText('빙판길 · 통학차량 안전수칙',70,165);x.fillStyle='#f2a33a';x.fillRect(70,190,60,5)});
+  const tv=new T.Mesh(new T.PlaneGeometry(2.3,1.3),new T.MeshBasicMaterial({map:tvT}));tv.position.set(-2,1.95,-D+.51);S.add(tv);
+  box(.5,.06,.35,dkM,-3.2,1.03,-D+.5);box(.48,.02,.32,M('#3a6ea5'),-3.2,1.06,-D+.5);
+  [1.0,3.6].forEach(x=>{box(.07,3.2,.07,mtM,x,1.6,-D+1.3);box(.07,.06,.9,mtM,x,.05,-D+1.3)});
+  box(2.8,2,.08,M('#d9dde0'),2.3,2.3,-D+1.3,null,{k:'gallery'});const wm=new T.Mesh(new T.PlaneGeometry(2.66,1.86),new T.MeshBasicMaterial({map:wb}));wm.position.set(2.3,2.3,-D+1.35);wm.userData.hit={k:'gallery'};R.hits.push(wm);S.add(wm);
+  /* 초록 책상을 붙인 긴 테이블 2줄 + 검은 의자(초록 방석) */
+  const topM=M('#a3d64a',{roughness:.22,metalness:.05}),edgeM=M('#cfd3d6'),legM=M('#b9bec3',{metalness:.5,roughness:.4}),backM=M('#232528',{roughness:.5}),seatM=M('#b4d84e',{roughness:.6}),paperM=M('#fbfbf8');
+  [-3.2,3.2].forEach(tx=>{for(let k=0;k<4;k++){const z=-3.5+k;
+   [-1,1].forEach(s=>{box(1.17,.05,.96,topM,tx+s*.6,.77,z,null,{k:'bench'});box(1.17,.03,.96,edgeM,tx+s*.6,.735,z);[[s*1.1,-.42],[s*1.1,.42]].forEach(([dx,dz])=>box(.05,.72,.05,legM,tx+dx,.36,z+dz));
+    const cx=tx+s*1.65,bi=R.seats.length;box(.48,.08,.48,seatM,cx,.46,z,null,{k:'bench',b:bi});box(.06,.52,.46,backM,cx+s*.25,.8,z,null,{k:'bench',b:bi});box(.03,.06,.4,backM,cx+s*.25,1.0,z);
+    cyl(.03,.03,.42,legM,cx,.22,z,null,null,8);box(.42,.03,.42,legM,cx,.03,z);
+    R.seats.push({x:cx,z,y:.48,r:-s*Math.PI/2,ax:cx+s*.8,az:z,b:bi});
+    if(rnd()<.6)box(.3,.006,.42,paperM,tx+s*(.3+rnd()*.4),.8,z+(rnd()-.5)*.3)})}});
+  const shelfM=M('#4a3426');[-7.2,7.2].forEach(x=>{box(2.2,3,.5,shelfM,x,1.5,-D+.35);for(let r=0;r<4;r++)for(let b=0;b<7;b++)box(.2,.5+rnd()*.15,.32,M(['#c0453b','#2f6f9e','#e8c547','#3f8f6a','#8a5aa0','#f2f2f2'][Math.floor(rnd()*6)]),x-.8+b*.26,.35+r*.72,-D+.45)});
+  R.obst=[[-5.2,-1.2,-4.1,.1],[1.2,5.2,-4.1,.1]];
  }
  /* donation stand */
  const ds=new T.Group();ds.position.set(W-2.3,0,D-2.3);ds.rotation.y=Math.atan2(-(W-2.3),-(D-2.3));S.add(ds);
@@ -1035,7 +1050,7 @@ const NPC=[];
  [[4.45,-1.7,-H],[-4.45,.9,H],[-2.35,-.4,-H]].forEach(([x,z,r],i)=>mk('r',i+1,{sitAt:{x,z,y:.46,r},x,z,r,say:['맛있어요','잘 먹겠습니다','감사합니다']}));
  [1,-1].forEach((sd,i)=>{const sp=wallSpots(sd),p=sp[i*2];mk('r',i+2,{spots:sp,x:p.x,z:p.z,r:p.r,say:['사진 예뻐요','아이들이 귀여워요']})});
  /* 공부방: 책상에 앉은 양 2, 사진 보는 양 2 */
- [[-2.7,-2.45],[5,.05]].forEach(([x,z],i)=>mk('s',i,{sitAt:{x,z,y:.46,r:Math.PI},x,z,r:Math.PI,say:['열심히 해요','오늘도 한 걸음씩']}));
+ [[-4.85,-2.5,H],[4.85,-.5,-H]].forEach(([x,z,r],i)=>mk('s',i,{sitAt:{x,z,y:.48,r},x,z,r,say:['열심히 해요','오늘도 한 걸음씩']}));
  [-1,1].forEach((sd,i)=>{const sp=wallSpots(sd),p=sp[1+i*2];mk('s',i+3,{spots:sp,x:p.x,z:p.z,r:p.r,say:['체험 재밌었겠다','멋져요']})});}
 function npcSeatBusy(sc,i){const S=SC[sc],st=S.seats[i];if(!st)return true;if(NPC.some(n=>n.sc===sc&&(n.seat===i||n.goSeat===i)))return true;if(sc===me.sc&&me.seat===i)return true;if(sc===me.sc&&others().some(o=>o.seated&&Math.hypot(o.x-st.x,o.z-st.z)<.45))return true;return false}
 function npcRoute(n,x,z){const a0=Math.atan2(n.z,n.x),a1=Math.atan2(z,x);let da=Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0));n.path=[];

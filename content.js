@@ -17,7 +17,13 @@ window.CENTER_CONTENT = {
 
   study: {
     study: [                        // 공부하는 모습
-      // { src: 'photos/study-01.jpg', cap: '수학 시간' },
+      { src: 'photos/study-01.jpg', cap: '다 함께 활동지 풀기' },
+      { src: 'photos/study-02.jpg', cap: '집중해서 문제 푸는 시간' },
+      { src: 'photos/study-03.jpg', cap: '겨울철 안전 교육 — 빙판길이 위험한 이유' },
+      { src: 'photos/study-04.jpg', cap: '하얀 겨울에도 안전하게! 빙판길·통학차량 안전수칙' },
+      { src: 'photos/study-05.jpg', cap: '안전 교육, 귀 기울여 듣기' },
+      { src: 'photos/study-06.jpg', cap: '함께하는 생일 축하' },
+      { src: 'photos/study-07.jpg', cap: '선생님, 생일 축하드려요!' },
     ],
     trip: [                         // 체험 활동
       // { src: 'photos/trip-01.jpg', cap: '과학관 견학' },
