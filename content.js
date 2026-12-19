@@ -31,7 +31,10 @@ window.CENTER_CONTENT = {
   },
 
   ad: [                             // 예배당 문 왼쪽 정사각형(1:1) 광고판 — 여러 장이면 8초마다 바뀌어요
-    { src: 'https://t1.kakaocdn.net/together_image/user-upload/fundraising/20261211/wq4ywdw3bkmj_102f43fbf0484c628836c45ba99de68f', fallback: 'photos/ad-01.jpg', cap: '꿈터 희망버스 모금 (12/18 ~ 1/22)', link: 'https://together.kakao.com/fundraisings/142630/story' },
+    { src: 'https://t1.kakaocdn.net/together_image/user-upload/fundraising/20261211/wq4ywdw3bkmj_102f43fbf0484c628836c45ba99de68f', fallback: 'photos/ad-01.jpg', cap: '꿈터 희망버스 모금 (12/18 ~ 1/22)',
+      top: ['꿈터 희망버스 모금 · 12/18 ~ 1/22', '아이들의 안전한 내일을 함께 달려 주세요'],
+      bottom: ['댓글 · 응원 · 공유만 해도 카카오가 대신 기부해요', '눌러서 함께하기 ›'],
+      link: 'https://together.kakao.com/fundraisings/142630/story' },
     // link를 넣으면 광고판을 눌렀을 때 그 페이지가 열려요
   ],
 
