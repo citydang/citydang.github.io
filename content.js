@@ -39,6 +39,7 @@ window.CENTER_CONTENT = {
   ],
 
   apply: {                          // 광장 '후원 공고 신청' 팻말 → 사업계획서 메일 접수
+    form: '',                       // 구글폼 주소 (넣으면 게시판을 눌렀을 때 구글폼이 열려요)
     email: 'kimjunseob4425@naver.com'  // 신청서를 받을 메일 주소
   },
 
