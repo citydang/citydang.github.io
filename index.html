@@ -35,6 +35,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .chips{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}.chips label{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#141c2e;font-size:15px}
 .chips input,.agree input{accent-color:#d9ad55;width:18px;height:18px}.agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 6px;line-height:1.4}
 .aperr{color:#f28b82;font-size:14px;margin:6px 0}.ghost{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;min-height:44px}
+.nimg[hidden]{display:none!important}.nimg{width:100%;border-radius:14px;margin:4px 0 12px;display:block;background:#0e1424}.nbody p{margin:0 0 10px;line-height:1.6;font-size:15.5px}.nbody .hl{color:#f2d28a;font-weight:700}.nbody ul,.nbody ol{margin:0 0 12px;padding-left:20px;line-height:1.7;font-size:15px}.nbody .meta{font-size:14px;opacity:.8}
+.ngo{display:block;text-align:center;text-decoration:none;line-height:24px;margin-top:6px}.ngo[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -167,6 +169,13 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <p class="dintro" id="dIntro"></p>
 <dl class="dl"><dt>후원 방법</dt><dd id="dHow"></dd><dt>후원 계좌</dt><dd id="dAcc"></dd><dt>문의</dt><dd id="dContact"></dd></dl><a id="dLink" class="dlink" target="_blank" rel="noopener" hidden>카카오같이가치 모금함 열기</a>
 <p class="note">후원금은 아이들을 위해 소중히 쓰여요</p>
+</div>
+<div class="side" id="sNotice" hidden>
+<button class="x" data-close aria-label="닫기">×</button>
+<h3 id="nTitle"></h3>
+<img id="nImg" class="nimg" alt="" hidden>
+<div id="nBody" class="nbody"></div>
+<a id="nGo" class="go ngo" target="_blank" rel="noopener"></a>
 </div>
 <div class="side" id="sApply" hidden>
 <button class="x" data-close aria-label="닫기">×</button>
@@ -417,6 +426,19 @@ function openDonate(){
  setTxt('dHow',D.how,'준비 중이에요');setTxt('dAcc',D.account,'준비 중이에요');setTxt('dContact',D.contact,'준비 중이에요');{const l=$('dLink'),u=String(D.link||'');if(/^https:\/\/[^\s"'<>]+$/.test(u)){l.href=u;l.hidden=false}else l.hidden=true}
  openS('sDonate');
 }
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+function openNotice(o){$('nTitle').textContent=o.title;const im=$('nImg');if(o.img){im.hidden=false;im.onerror=()=>{if(o.fb&&im.src.indexOf(o.fb)<0)im.src=o.fb;else im.hidden=true};im.src=o.img}else im.hidden=true;
+ $('nBody').innerHTML=o.html;const g=$('nGo');if(o.link&&/^https:\/\/[^\s"'<>]+$/.test(o.link)){g.href=o.link;g.textContent=o.btn;g.hidden=false}else g.hidden=true;openS('sNotice')}
+function openAdNotice(it){const top=Array.isArray(it.top)?it.top:[],bot=Array.isArray(it.bottom)?it.bottom:[];
+ openNotice({title:String(it.cap||'후원 공고'),img:safeSrc(it.src),fb:safeSrc(it.fallback||''),link:String(it.link||''),btn:'모금 페이지로 이동해서 함께하기',
+  html:(top[1]?'<p class="hl">'+esc(top[1])+'</p>':'')+(it.desc?'<p>'+esc(it.desc).replace(/\n/g,'<br>')+'</p>':'')+(bot[0]?'<p>'+esc(bot[0])+'</p>':'')+(top[0]?'<p class="meta">'+esc(top[0])+'</p>':'')})}
+function openApplyNotice(){const f=String(CONTENT.apply.form||''),ok=/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\/[^\s"'<>]+$/.test(f);
+ openNotice({title:'후원 공고 신청',link:ok?f:'',btn:'구글폼으로 신청하기',
+  html:'<p class="hl">도움이 필요한 아이와 이웃이 있나요?</p><p>도심당의 전광판·식당·공부방에 여러분의 후원 공고를 올려, 이곳을 찾는 분들께 함께 알려 드려요.</p>'+
+   '<ul><li><b>전광판</b> — 광장 예배당 정면, 가장 눈에 띄는 자리</li><li><b>식당</b> — 아이들의 식사를 돕는 후원</li><li><b>공부방</b> — 교육·체험을 돕는 후원</li></ul>'+
+   '<ol><li>구글폼에서 공고 위치를 고르고</li><li>사업계획서(목적·내용·기간·예산 등)를 작성하면</li><li>검토 후 게시 여부를 연락드려요</li></ol>'+
+   '<p class="meta">공고 이미지는 '+esc(CONTENT.apply.email||'')+' 으로 보내 주세요</p>'});if(!ok)$('nGo').hidden=true;
+ if(!ok){const g=$('nGo');g.removeAttribute('href');g.textContent='사이트에서 신청서 작성하기';g.hidden=false;g.onclick=e=>{e.preventDefault();openApply()}}else $('nGo').onclick=null}
 function openApply(){const em=CONTENT.apply.email;$('apErr').hidden=true;$('apSend').textContent=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(em)?'메일로 신청서 보내기':'메일로 신청서 보내기 (접수 메일 준비 중)';openS('sApply')}
 function apText(){const v=id=>$(id).value.trim(),locs=[...document.querySelectorAll('#apForm input[name=loc]:checked')].map(i=>i.value);
  return {locs,title:v('apTitle'),body:['[도심당 후원 공고 신청서]','','1. 후원 공고 위치: '+(locs.join(', ')||'-'),'','2. 후원 신청 내용 (사업계획서)','■ 신청 단체·기관: '+v('apOrg'),'■ 담당자: '+v('apName')+' / 연락처: '+v('apTel')+(v('apMail')?' / 이메일: '+v('apMail'):''),'■ 사업명: '+v('apTitle'),'■ 사업 목적·필요성:\n'+(v('apWhy')||'-'),'■ 대상과 주요 내용:\n'+(v('apWhat')||'-'),'■ 기간: '+(v('apFrom')||'-')+' ~ '+(v('apTo')||'-'),'■ 목표 금액·물품: '+(v('apGoal')||'-'),'■ 예산 사용 계획:\n'+(v('apBudget')||'-'),'■ 기대 효과:\n'+(v('apEffect')||'-'),'■ 모금·소개 링크: '+(v('apLink')||'-'),'','※ 공고 이미지를 첨부해 주세요.'].join('\n')}}
@@ -1168,7 +1190,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=curCam();
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(d/pinch0,c.radBase*.4,c.radBase*2.4);placeCam();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.moved=true;
- if(drag.moved){c.az=me.sc==='p'?drag.az-dx*.006:clamp(drag.az-dx*.006,-1.2,1.2);c.el=clamp(drag.el+dy*.005,me.sc==='p'?.08:.12,1.2);placeCam()}});
+ if(drag.moved){c.az=drag.az-dx*.006;c.el=clamp(drag.el+dy*.005,me.sc==='p'?.08:.12,1.2);placeCam()}});
 function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved)tap(e);drag=null;pinch0=0}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(c.rad*(1+e.deltaY*.001),c.radBase*.4,c.radBase*2.4);placeCam()},{passive:false});
@@ -1193,11 +1215,11 @@ function tap(e){
   if(k==='cafe'){walkTo(-15,0,'enterR');return}
   if(k==='school'){walkTo(15.4,0,'enterS');return}
   if(k==='menu'){openMenu();return}
-  if(k==='apply'||k.k==='apply'){const f=String(CONTENT.apply.form||'');if(/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\/[^\s"'<>]+$/.test(f)){const w=window.open(f,'_blank','noopener');if(!w)location.href=f;return}openApply();return}
+  if(k==='apply'||k.k==='apply'){openApplyNotice();return}
   if(k==='donate'||k==='board'){openDonate();return}
   if(k.k==='gallery'){openPhotos('study');return}
   if(k.k==='photo'){openPhotos(k.g,k.i);return}
-  if(k.k==='ad'){const L=CONTENT.ad.filter(p=>p&&safeSrc(p.src)),ci=P.adCur?P.adCur():0,it=L[ci];if(it&&/^https:\/\/[^\s"'<>]+$/.test(String(it.link||''))){const w=window.open(it.link,'_blank','noopener');if(!w)location.href=it.link;return}if(L.length)openPhotos('ad',ci);else openDonate();return}
+  if(k.k==='ad'){const L=CONTENT.ad.filter(p=>p&&safeSrc(p.src)),ci=P.adCur?P.adCur():0,it=L[ci];if(it){openAdNotice(it);return}openDonate();return}
   if(k==='fountain'){chime(true);fx.sparkle(0,2.6,0,14);toast('분수에 감사의 마음을 띄웠어요');return}
   if(k.k==='pew'||k.k==='bench'){let best=-1,bd=1e9;S.seats.forEach((s,i)=>{if(k.k==='pew'&&(s.row!==k.row||Math.sign(s.x)!==k.side))return;if(k.k==='bench'&&k.b!=null&&s.b!==k.b)return;const d=Math.hypot(s.x-h.point.x,s.z-h.point.z);if(d<bd){bd=d;best=i}});if(pickMode&&me.sc==='c'){if(seatTaken(best)){toast('다른 양이 앉아 있어요. 다른 의자를 골라 주세요');return}pickMode=false;goSeat(best,'pray')}else{if(me.sc!=='c'&&seatTaken(best)){const bs=S.seats[best];let alt=-1,ad=1e9;S.seats.forEach((q,i)=>{if(seatTaken(i)||i===me.seat)return;const d=Math.hypot(q.x-bs.x,q.z-bs.z)+(q.b===bs.b?0:3);if(d<ad){ad=d;alt=i}});if(alt<0){toast('빈자리가 없어요');return}best=alt;toast('옆 빈자리에 앉을게요')}goSeat(best)}return}
  }
