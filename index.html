@@ -433,7 +433,7 @@ function openAdNotice(it){const top=Array.isArray(it.top)?it.top:[],bot=Array.is
  openNotice({title:String(it.cap||'후원 공고'),img:safeSrc(it.src),fb:safeSrc(it.fallback||''),link:String(it.link||''),btn:'모금 페이지로 이동해서 함께하기',
   html:(top[1]?'<p class="hl">'+esc(top[1])+'</p>':'')+(it.desc?'<p>'+esc(it.desc).replace(/\n/g,'<br>')+'</p>':'')+(bot[0]?'<p>'+esc(bot[0])+'</p>':'')+(top[0]?'<p class="meta">'+esc(top[0])+'</p>':'')})}
 function openApplyNotice(){const f=String(CONTENT.apply.form||''),ok=/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\/[^\s"'<>]+$/.test(f);
- openNotice({title:'후원 공고 신청',link:ok?f:'',btn:'구글폼으로 신청하기',
+ openNotice({title:'후원 공고 신청',link:ok?f:'',btn:'후원 공고 신청하기',
   html:'<p class="hl">도움이 필요한 아이와 이웃이 있나요?</p><p>도심당의 전광판·식당·공부방에 여러분의 후원 공고를 올려, 이곳을 찾는 분들께 함께 알려 드려요.</p>'+
    '<ul><li><b>전광판</b> — 광장 예배당 정면, 가장 눈에 띄는 자리</li><li><b>식당</b> — 아이들의 식사를 돕는 후원</li><li><b>공부방</b> — 교육·체험을 돕는 후원</li></ul>'+
    '<ol><li>구글폼에서 공고 위치를 고르고</li><li>사업계획서(목적·내용·기간·예산 등)를 작성하면</li><li>검토 후 게시 여부를 연락드려요</li></ol>'+
