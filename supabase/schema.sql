@@ -124,7 +124,7 @@ begin
    where id = p_season and status = 'active'
      and (now() at time zone 'Asia/Seoul')::date between starts_on and ends_on;
   if not found then raise exception 'SEASON_CLOSED'; end if;
-  if p_sheep not in ('white','cream','cloud','black') then raise exception 'BAD_SHEEP'; end if;
+  if p_sheep not in ('white','cream','gray','black') then raise exception 'BAD_SHEEP'; end if;
   select count(distinct c) into n from unnest(p_cells) c where c >= 0 and c < s.grid * s.grid;
   if n = 0 or n <> coalesce(array_length(p_cells, 1), 0) then raise exception 'BAD_CELLS'; end if;
   if n > 100 then raise exception 'TOO_MANY'; end if;
