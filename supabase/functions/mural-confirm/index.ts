@@ -20,7 +20,9 @@ Deno.serve(async (req) => {
     const { orderId, paymentKey, amount, test } = await req.json();
     if (typeof orderId !== "string" || !/^DSD-\d{6}-[0-9A-F]{8}$/.test(orderId)) return json({ error: "BAD_ORDER" }, 400);
 
-    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    let svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (!svc) { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); svc = k.default || Object.values(k)[0] || ""; } catch (_e) { /* */ } }
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, svc, {
       auth: { persistSession: false },
     });
     const { data: o } = await db.from("mural_orders").select("*").eq("order_no", orderId).maybeSingle();

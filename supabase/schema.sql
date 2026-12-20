@@ -135,7 +135,7 @@ begin
   update mural_orders m set status = 'expired'
    where m.season_id = p_season and m.status = 'pending' and m.expires_at < now();
 
-  o := 'DSD-' || to_char(now() at time zone 'Asia/Seoul', 'YYMMDD') || '-' || upper(encode(gen_random_bytes(4), 'hex'));
+  o := 'DSD-' || to_char(now() at time zone 'Asia/Seoul', 'YYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
   insert into mural_orders(order_no, season_id, cells, sheep, amount, expires_at)
        values (o, p_season, p_cells, p_sheep, n * s.price, exp);
   begin
