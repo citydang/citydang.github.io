@@ -17,7 +17,8 @@ const won=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
 const md=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?(+m[2])+'/'+(+m[3]):''};
 const mdK=s=>{const m=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?(+m[2])+'월 '+(+m[3])+'일':''};
 const tw=(m,t)=>{try{toast(t)}catch(e){}};
-const WL=k=>(typeof WOOL!=='undefined'&&WOOL[k])||{n:k,body:'#ddd'};
+const WOOLS={white:{n:'흰 양',body:'#fbf7ef'},cream:{n:'크림 양',body:'#f2deb6'},gray:{n:'구름 양',body:'#d4dae2'},black:{n:'까만 양',body:'#4a4344'}};
+const WL=k=>WOOLS[k]||{n:'양',body:'#ddd'};
 
 let season=null,cells=new Map(),sel=new Set(),hl=new Set(),img=null,grey=null,isAdmin=false,adminToken='',pick='white',busy=false;
 
