@@ -1,0 +1,228 @@
+-- 도심당 벽화 · 센터 후원 스키마 (Supabase SQL Editor에서 한 번 실행)
+-- 여러 번 실행해도 안전하게 작성했어요.
+
+create extension if not exists pgcrypto;
+
+-- ── 관리자 ─────────────────────────────────────────────
+create table if not exists public.dsd_admins (email text primary key);
+insert into public.dsd_admins(email) values ('kimjunseob123@gmail.com') on conflict do nothing;
+alter table public.dsd_admins enable row level security;
+
+create or replace function public.dsd_is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.dsd_admins
+                 where lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+
+-- ── 벽화 시즌 / 주문 / 칸 ──────────────────────────────
+create table if not exists public.mural_seasons (
+  id bigint generated always as identity primary key,
+  title text not null,
+  starts_on date not null,
+  ends_on date not null,
+  grid int not null default 30 check (grid between 5 and 60),
+  image_url text not null default 'mural/season-1.png',
+  price int not null default 1000 check (price > 0),
+  status text not null default 'active' check (status in ('active','ended')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.mural_orders (
+  order_no text primary key,
+  season_id bigint not null references public.mural_seasons(id) on delete cascade,
+  cells int[] not null,
+  sheep text not null,
+  amount int not null,
+  status text not null default 'pending' check (status in ('pending','paid','expired','canceled','test')),
+  payment_key text,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  paid_at timestamptz
+);
+
+-- (season_id, idx)가 기본키라서 같은 칸은 한 줄만 존재할 수 있어요 = 중복 판매 방지
+create table if not exists public.mural_cells (
+  season_id bigint not null references public.mural_seasons(id) on delete cascade,
+  idx int not null,
+  status text not null check (status in ('pending','sold')),
+  sheep text,
+  order_no text references public.mural_orders(order_no) on delete cascade,
+  sold_at timestamptz,
+  hold_until timestamptz,
+  primary key (season_id, idx)
+);
+create index if not exists mural_cells_order on public.mural_cells(order_no);
+
+-- ── 정산 / 센터 후원 확인 / 후원 보고 ──────────────────
+create table if not exists public.mural_settlements (
+  season_id bigint primary key references public.mural_seasons(id) on delete cascade,
+  sold_cells int not null default 0,
+  sales int not null default 0,
+  donated int not null default 0,
+  opex int not null default 0,
+  receipt_urls text[] not null default '{}',
+  note text,
+  published_at timestamptz not null default now()
+);
+
+create table if not exists public.center_support (
+  id bigint generated always as identity primary key,
+  month text not null,              -- 예: 2026-12
+  amount int not null check (amount >= 0),
+  confirmed_on date not null,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.support_reports (
+  id bigint generated always as identity primary key,
+  month text not null,
+  title text not null,
+  body text,
+  image_urls text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+
+-- ── RLS ────────────────────────────────────────────────
+alter table public.mural_seasons     enable row level security;
+alter table public.mural_orders      enable row level security;
+alter table public.mural_cells       enable row level security;
+alter table public.mural_settlements enable row level security;
+alter table public.center_support    enable row level security;
+alter table public.support_reports   enable row level security;
+
+do $$ declare t text; begin
+  foreach t in array array['mural_seasons','mural_settlements','center_support','support_reports'] loop
+    execute format('drop policy if exists "public read" on public.%I', t);
+    execute format('create policy "public read" on public.%I for select using (true)', t);
+    execute format('drop policy if exists "admin write" on public.%I', t);
+    execute format('create policy "admin write" on public.%I for all to authenticated using (public.dsd_is_admin()) with check (public.dsd_is_admin())', t);
+  end loop;
+  foreach t in array array['mural_orders','mural_cells'] loop
+    execute format('drop policy if exists "admin read" on public.%I', t);
+    execute format('create policy "admin read" on public.%I for select to authenticated using (public.dsd_is_admin())', t);
+  end loop;
+end $$;
+
+-- 누구나 볼 수 있는 칸 상태 (주문번호·결제정보는 빼고)
+create or replace view public.mural_cells_public as
+  select season_id, idx,
+         case when status = 'sold' then 'sold' else 'pending' end as status,
+         case when status = 'sold' then sheep end as sheep,
+         case when status = 'sold' then (sold_at at time zone 'Asia/Seoul')::date end as sold_on
+  from public.mural_cells
+  where status = 'sold' or hold_until > now();
+grant select on public.mural_cells_public to anon, authenticated;
+
+-- ── 칸 잠금 (결제 대기 10분) ───────────────────────────
+create or replace function public.mural_reserve(p_season bigint, p_cells int[], p_sheep text)
+returns table(order_no text, amount int, expires_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+declare s record; n int; o text; exp timestamptz := now() + interval '10 minutes';
+begin
+  select * into s from mural_seasons
+   where id = p_season and status = 'active'
+     and (now() at time zone 'Asia/Seoul')::date between starts_on and ends_on;
+  if not found then raise exception 'SEASON_CLOSED'; end if;
+  if p_sheep not in ('white','cream','cloud','black') then raise exception 'BAD_SHEEP'; end if;
+  select count(distinct c) into n from unnest(p_cells) c where c >= 0 and c < s.grid * s.grid;
+  if n = 0 or n <> coalesce(array_length(p_cells, 1), 0) then raise exception 'BAD_CELLS'; end if;
+  if n > 100 then raise exception 'TOO_MANY'; end if;
+
+  -- 10분이 지난 잠금은 풀기
+  delete from mural_cells c
+   where c.season_id = p_season and c.status = 'pending' and c.hold_until < now();
+  update mural_orders m set status = 'expired'
+   where m.season_id = p_season and m.status = 'pending' and m.expires_at < now();
+
+  o := 'DSD-' || to_char(now() at time zone 'Asia/Seoul', 'YYMMDD') || '-' || upper(encode(gen_random_bytes(4), 'hex'));
+  insert into mural_orders(order_no, season_id, cells, sheep, amount, expires_at)
+       values (o, p_season, p_cells, p_sheep, n * s.price, exp);
+  begin
+    insert into mural_cells(season_id, idx, status, sheep, order_no, hold_until)
+    select p_season, c, 'pending', p_sheep, o, exp from unnest(p_cells) c;
+  exception when unique_violation then
+    raise exception 'CELL_TAKEN';
+  end;
+  return query select o, n * s.price, exp;
+end $$;
+
+create or replace function public.mural_release(p_order text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from mural_cells where order_no = p_order and status = 'pending';
+  update mural_orders set status = 'canceled' where order_no = p_order and status = 'pending';
+end $$;
+
+create or replace function public.mural_find_order(p_order text)
+returns table(order_no text, season_id bigint, cells int[], sheep text, status text, amount int, created_at timestamptz, paid_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select o.order_no, o.season_id, o.cells, o.sheep, o.status, o.amount, o.created_at, o.paid_at
+    from mural_orders o
+   where o.order_no = upper(trim(p_order)) and o.status in ('paid','test','pending');
+$$;
+
+-- 결제 승인 직전 잠금 연장 / 결제 완료 처리 (Edge Function 전용)
+create or replace function public.mural_extend_hold(p_order text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare o record; n int;
+begin
+  select * into o from mural_orders where order_no = p_order for update;
+  if not found or o.status <> 'pending' then return false; end if;
+  select count(*) into n from mural_cells where order_no = p_order and status = 'pending' and hold_until > now();
+  if n <> array_length(o.cells, 1) then return false; end if;
+  update mural_cells set hold_until = now() + interval '5 minutes' where order_no = p_order and status = 'pending';
+  update mural_orders set expires_at = now() + interval '5 minutes' where order_no = p_order;
+  return true;
+end $$;
+
+create or replace function public.mural_mark_paid(p_order text, p_key text, p_test boolean) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update mural_cells set status = 'sold', sold_at = now(), hold_until = null
+   where order_no = p_order and status = 'pending';
+  get diagnostics n = row_count;
+  update mural_orders set status = case when p_test then 'test' else 'paid' end,
+         payment_key = p_key, paid_at = now()
+   where order_no = p_order;
+  return n;
+end $$;
+
+-- 관리자: 테스트 주문 지우기
+create or replace function public.mural_clear_tests() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not dsd_is_admin() then raise exception 'ADMIN_ONLY'; end if;
+  delete from mural_orders where status = 'test';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+revoke all on function public.mural_reserve(bigint, int[], text) from public;
+revoke all on function public.mural_release(text) from public;
+revoke all on function public.mural_find_order(text) from public;
+revoke all on function public.mural_extend_hold(text) from public, anon, authenticated;
+revoke all on function public.mural_mark_paid(text, text, boolean) from public, anon, authenticated;
+revoke all on function public.mural_clear_tests() from public, anon;
+grant execute on function public.mural_reserve(bigint, int[], text) to anon, authenticated;
+grant execute on function public.mural_release(text) to anon, authenticated;
+grant execute on function public.mural_find_order(text) to anon, authenticated;
+grant execute on function public.mural_clear_tests() to authenticated;
+grant execute on function public.mural_extend_hold(text) to service_role;
+grant execute on function public.mural_mark_paid(text, text, boolean) to service_role;
+
+-- ── 사진·영수증 저장소 (누구나 보기, 관리자만 올리기) ──
+insert into storage.buckets(id, name, public) values ('dsd', 'dsd', true) on conflict (id) do nothing;
+drop policy if exists "dsd admin insert" on storage.objects;
+drop policy if exists "dsd admin update" on storage.objects;
+drop policy if exists "dsd admin delete" on storage.objects;
+create policy "dsd admin insert" on storage.objects for insert to authenticated with check (bucket_id = 'dsd' and public.dsd_is_admin());
+create policy "dsd admin update" on storage.objects for update to authenticated using (bucket_id = 'dsd' and public.dsd_is_admin());
+create policy "dsd admin delete" on storage.objects for delete to authenticated using (bucket_id = 'dsd' and public.dsd_is_admin());
+
+-- ── 첫 시즌 ────────────────────────────────────────────
+insert into public.mural_seasons(title, starts_on, ends_on, grid, image_url, price)
+select '성탄 벽화', date '2026-12-01', date '2026-12-31', 30, 'mural/season-1.png', 1000
+where not exists (select 1 from public.mural_seasons);
