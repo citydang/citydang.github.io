@@ -37,6 +37,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .aperr{color:#f28b82;font-size:14px;margin:6px 0}.ghost{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;min-height:44px}
 .nimg[hidden]{display:none!important}.nimg{width:100%;border-radius:14px;margin:4px 0 12px;display:block;background:#0e1424}.nbody p{margin:0 0 10px;line-height:1.6;font-size:15.5px}.nbody .hl{color:#f2d28a;font-weight:700}.nbody ul,.nbody ol{margin:0 0 12px;padding-left:20px;line-height:1.7;font-size:15px}.nbody .meta{font-size:14px;opacity:.8}
 .ngo{display:block;text-align:center;text-decoration:none;line-height:24px;margin-top:6px}.ngo[hidden]{display:none}
+.dconf{background:rgba(217,173,85,.14);border:1px solid rgba(217,173,85,.5);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.5}.dconf b{color:#f2d28a;font-size:17px}.dconf[hidden]{display:none}
+.dnote{font-size:13.5px;color:var(--mute);margin:6px 0;line-height:1.5}
+.rep{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.rep h4{margin:0 0 4px;font-size:16px;color:var(--gold2)}.rep .m{font-size:12.5px;color:var(--mute)}.rep p{margin:6px 0;line-height:1.6;font-size:14.5px;white-space:pre-wrap}.rep .imgs{display:flex;gap:6px;flex-wrap:wrap}.rep .imgs img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.legal{margin-top:12px;font-size:11.5px;color:var(--mute);line-height:1.6}.legal a{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -81,6 +85,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <label>함께할 양을 골라 주세요</label>
 <div class="wools" id="wools"></div>
 <button class="go" id="enter">광장으로 들어가기</button>
+<p class="legal" id="gLegal"><a href="terms.html" target="_blank">이용약관</a> · <a href="refund.html" target="_blank">환불정책</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a></p>
 </div>
 </div>
 </div>
@@ -167,8 +172,17 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <h3>후원 안내</h3>
 <p class="sum" id="dCenter"></p>
 <p class="dintro" id="dIntro"></p>
-<dl class="dl"><dt>후원 방법</dt><dd id="dHow"></dd><dt>후원 계좌</dt><dd id="dAcc"></dd><dt>문의</dt><dd id="dContact"></dd></dl><a id="dLink" class="dlink" target="_blank" rel="noopener" hidden>카카오같이가치 모금함 열기</a>
-<p class="note">후원금은 아이들을 위해 소중히 쓰여요</p>
+<div class="dconf" id="dConf" hidden></div>
+<dl class="dl"><dt>센터 후원 계좌</dt><dd id="dAcc"></dd><dt>문의</dt><dd id="dContact"></dd></dl>
+<p class="dnote">후원금은 센터 계좌로 직접 보내 주세요. 도심당은 후원금을 받지 않습니다.</p>
+<p class="dnote">도심당은 후원처를 소개하며, 후원금 관리 책임은 각 기관에 있습니다.</p>
+<button class="go" id="dRep" type="button">후원 보고 보기</button>
+</div>
+<div class="side" id="sReports" hidden>
+<button class="x" data-close aria-label="닫기">×</button>
+<h3>후원 보고</h3>
+<p class="sum">센터가 보내 준 월별 사용 내역과 영수증을 올려 둬요.</p>
+<div id="rList"><p class="note">불러오는 중…</p></div>
 </div>
 <div class="side" id="sNotice" hidden>
 <button class="x" data-close aria-label="닫기">×</button>
@@ -241,8 +255,10 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button data-a="enterR" data-sc="p"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M5 3v6M9 3v6"/><path d="M16 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg>식당</button>
 <button data-a="enterS" data-sc="p"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg>공부방</button>
 <button class="main" data-a="donate" data-sc="r s"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>후원 안내</button>
+<button data-a="reports" data-sc="r s"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>후원 보고</button>
 <button data-a="menu" data-sc="r"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>식단표</button>
 <button data-a="photos" data-sc="r s"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>사진 보기</button>
+<button data-a="mural" data-sc="p"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>벽화</button>
 <button data-a="greet" data-sc="p"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h8"/></svg>인사하기</button>
 <button class="main" data-a="pray" data-sc="c"><svg viewBox="0 0 24 24"><path d="M12 3c-1 2-1.4 4-1.4 6.5V15l-3 3.5"/><path d="M12 3c1 2 1.4 4 1.4 6.5V15l3 3.5"/><path d="M10.6 9.5 7 12.5v4"/><path d="M13.4 9.5l3.6 3v4"/></svg>기도하기</button>
 <button data-a="candle" data-sc="c"><svg viewBox="0 0 24 24"><path d="M12 3c1.8 2 2 3.6 0 5.2C10 6.6 10.2 5 12 3z"/><rect x="9.5" y="10" width="5" height="10" rx="1"/><path d="M6 21h12"/></svg>촛불 켜기</button>
@@ -423,8 +439,15 @@ function openDonate(){
  const k=me.sc==='s'?'study':me.sc==='r'?'restaurant':'',D=CONTENT.donate;
  $('dCenter').textContent=CONTENT.center?CONTENT.center+(k==='study'?' 공부방':k?' 식당':''):'';
  if(!k){setTxt('dIntro','','아이들의 따뜻한 한 끼와 배움, 세상을 만나는 체험에 함께해 주세요')}else setTxt('dIntro',D[k],k==='study'?'아이들이 마음껏 배우고 세상을 경험할 수 있도록 함께해 주세요':'아이들이 매일 따뜻한 한 끼를 먹을 수 있도록 함께해 주세요');
- setTxt('dHow',D.how,'준비 중이에요');setTxt('dAcc',D.account,'준비 중이에요');setTxt('dContact',D.contact,'준비 중이에요');{const l=$('dLink'),u=String(D.link||'');if(/^https:\/\/[^\s"'<>]+$/.test(u)){l.href=u;l.hidden=false}else l.hidden=true}
- openS('sDonate');
+ setTxt('dAcc',D.account,'준비 중이에요');setTxt('dContact',D.contact,'준비 중이에요');
+ $('dRep').onclick=()=>openReports();openS('sDonate');
+ const box=$('dConf'),db=window.DSD_DB;if(!db)return;
+ db.from('center_support').select('month,amount,confirmed_on').order('confirmed_on',{ascending:false}).order('id',{ascending:false}).limit(1).then(({data})=>{const r=data&&data[0];if(!r){box.hidden=true;return}
+  const m=String(r.confirmed_on).match(/\d{4}-(\d{2})-(\d{2})/);box.innerHTML=`도심당 후원 · 센터 계좌 확인 금액 <b>${(Number(r.amount)||0).toLocaleString('ko-KR')}원</b> <span style="opacity:.8">(${m?(+m[1])+'월 '+(+m[2])+'일':''} 확인)</span>`;box.hidden=false}).catch(()=>{});
+}
+function openReports(){openS('sReports');const L=$('rList'),db=window.DSD_DB;if(!db){L.innerHTML='<p class="note">지금은 불러올 수 없어요</p>';return}
+ db.from('support_reports').select('*').order('month',{ascending:false}).order('id',{ascending:false}).limit(60).then(({data,error})=>{if(error||!data||!data.length){L.innerHTML='<p class="note">아직 올라온 보고가 없어요</p>';return}
+  L.innerHTML=data.map(r=>`<div class="rep"><span class="m">${esc(r.month)}</span><h4>${esc(r.title)}</h4>${r.body?`<p>${esc(r.body)}</p>`:''}${(r.image_urls||[]).length?`<div class="imgs">${r.image_urls.filter(u=>/^https:\/\//.test(u)).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="영수증"></a>`).join('')}</div>`:''}</div>`).join('')}).catch(()=>{L.innerHTML='<p class="note">지금은 불러올 수 없어요</p>'});
 }
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 function openNotice(o){$('nTitle').textContent=o.title;const im=$('nImg');if(o.img){im.hidden=false;im.onerror=()=>{if(o.fb&&im.src.indexOf(o.fb)<0)im.src=o.fb;else im.hidden=true};im.src=o.img}else im.hidden=true;
@@ -477,7 +500,7 @@ $('seatPick').onclick=()=>{$('sSeat').hidden=true;pickMode=true;toast('앉고 �
 $('seatHere').onclick=()=>{$('sSeat').hidden=true;beginPray()};
 const ACTS_UI={
  enterR(){if(needEnter())return;fx.goRoom('r')},enterS(){if(needEnter())return;fx.goRoom('s')},
- donate:()=>openDonate(),menu:()=>openMenu(),photos(){openPhotos(me.sc==='r'?'meal':'study',0)},
+ donate:()=>openDonate(),mural:()=>{if(window.openMural)openMural()},reports:()=>openReports(),menu:()=>openMenu(),photos(){openPhotos(me.sc==='r'?'meal':'study',0)},
  enterC(){if(needEnter())return;fx.enter()},exitC(){if(needEnter())return;fx.exit()},
  greet(){if(needEnter())return;openS('sGreet')},heart,
  pray:startPray,candle:lightCandle,bell(){if(needEnter())return;bell()},hymn(){if(needEnter())return;hymn()},
@@ -712,7 +735,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  };
  /* street trees on the block */
  const tPos=[];for(let k=-26;k<=26;k+=6.5){if(Math.abs(k)>5){tPos.push([k,29.5],[k,-29.5],[29.5,k],[-29.5,k])}}
- [[16,16],[-16,16],[20,-19],[-20,-19],[10,22],[-10,22],[24,10],[-24,10],[24,-10],[-24,-10]].forEach(p=>tPos.push(p));
+ [[16,16],[-16,16],[20,-19],[-20,-19],[13.5,19.5],[-13.5,19.5],[24,10],[-24,10],[24,-10],[-24,-10]].forEach(p=>tPos.push(p));
  const canI=new T.InstancedMesh(new T.IcosahedronGeometry(1.3,1),M('#2f6142',{flatShading:true}),tPos.length),trI=new T.InstancedMesh(new T.CylinderGeometry(.13,.18,2.2,6),M('#4a3322'),tPos.length);
  canI.castShadow=true;const q=new T.Quaternion(),sc=new T.Vector3(),ps=new T.Vector3();
  tPos.forEach(([x,z],i)=>{const s=.9+rnd()*.5;m4.compose(ps.set(x,1.1,z),q,sc.set(1,1,1));trI.setMatrixAt(i,m4);m4.compose(ps.set(x,2.7*s,z),q,sc.set(s,s*1.1,s));canI.setMatrixAt(i,m4)});
@@ -856,6 +879,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  cyl(.08,.08,2,woodM,0,1,0,sign);box(2.6,.8,.1,woodM,0,2.1,0,sign);
  const st=new T.Mesh(new T.PlaneGeometry(2.4,.65),new T.MeshBasicMaterial({map:textTex('만남의 광장',384,104,'700 58px "Gowun Batang",serif','#f6e7c4','#5a3620')}));st.position.set(0,2.1,.06);sign.add(st);
  P.cam={target:new T.Vector3(0,1,4),az:0,el:.5,rad:14,radBase:14,follow:true,solids:[[-15.6,15.6,12.8,-27,-14.4],[14.8,18,24.4,-19.2,-16],[-28.5,-15,9,-6.5,6.5],[15.5,31,14.5,-11,11]]};
+ window.DSD3D={P,T,box,M,setB:v=>{B=v},getB:()=>B};
  P.walk=(x,z)=>{const r=Math.hypot(x,z);const inSteps=Math.abs(x)<2.6&&z<-11&&z>-14.2,inW=Math.abs(z)<2.2&&x<-11&&x>-15.6,inE=Math.abs(z)<2.2&&x>11&&x<16;if(r>12.4&&!inSteps&&!inW&&!inE){x*=12.4/r;z*=12.4/r}return[x,z]};
  P.spawn={x:0,z:9,r:Math.PI};
 }
@@ -1174,7 +1198,7 @@ function placeCam(){
  for(let i=0;i<30;i++){tmpV.set(c.target.x+r*Math.sin(c.az)*Math.cos(c.el),c.target.y+r*Math.sin(c.el),c.target.z+r*Math.cos(c.az)*Math.cos(c.el));
   const inSolid=c.solids&&c.solids.some(b=>tmpV.x>b[0]&&tmpV.x<b[1]&&tmpV.y<b[2]&&tmpV.z>b[3]&&tmpV.z<b[4]);
   if((!c.box||(Math.abs(tmpV.x)<c.box.x&&tmpV.y<c.box.y&&tmpV.z<c.box.zmax&&tmpV.z>c.box.zmin))&&!inSolid)break;r*=.93}
- if(c.solids){if(!c.occ)c.occ=SC[me.sc].hits.filter(m=>['door','cafe','school'].includes(m.userData.hit));
+ if(c.solids){if(!c.occ)c.occ=SC[me.sc].hits.filter(m=>['door','cafe','school','mural'].includes(m.userData.hit));
   const dir=tmpV.clone().sub(c.target),len=dir.length();dir.normalize();occRay.set(c.target,dir);occRay.far=len;
   const oh=occRay.intersectObjects(c.occ,false)[0];if(oh){r=Math.max(3,oh.distance-.6);tmpV.copy(c.target).addScaledVector(dir,r)}}
  cam.position.copy(tmpV);if(me.sc==='p'){const lift=clamp((.34-c.el)/.26,0,1)*r*.38;cam.lookAt(c.target.x,c.target.y+lift,c.target.z)}else cam.lookAt(c.target);
@@ -1216,6 +1240,7 @@ function tap(e){
   if(k==='school'){walkTo(15.4,0,'enterS');return}
   if(k==='menu'){openMenu();return}
   if(k==='apply'||k.k==='apply'){openApplyNotice();return}
+  if(k==='mural'||k==='muralInfo'||k==='muralSettle'){if(window.openMural)openMural(k==='muralInfo'?'info':k==='muralSettle'?'settle':'');return}
   if(k==='donate'||k==='board'){openDonate();return}
   if(k.k==='gallery'){openPhotos('study');return}
   if(k.k==='photo'){openPhotos(k.g,k.i);return}
@@ -1350,5 +1375,6 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
+<script src="mural.js"></script>
 </body>
 </html>
