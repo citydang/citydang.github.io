@@ -437,7 +437,7 @@ function renderNotes(){
 function setTxt(id,v,ph){const e=$(id);e.textContent=v||ph||'';e.classList.toggle('ph',!v)}
 function openDonate(){
  const k=me.sc==='s'?'study':me.sc==='r'?'restaurant':'',D=CONTENT.donate;
- $('dCenter').textContent=CONTENT.center?CONTENT.center+(k==='study'?' 공부방':k?' 식당':''):'';
+ $('dCenter').textContent=CONTENT.center?CONTENT.center+(k==='study'?' 공부방':k?' 식당':''):'';$('dCenter').hidden=!CONTENT.center;
  if(!k){setTxt('dIntro','','아이들의 따뜻한 한 끼와 배움, 세상을 만나는 체험에 함께해 주세요')}else setTxt('dIntro',D[k],k==='study'?'아이들이 마음껏 배우고 세상을 경험할 수 있도록 함께해 주세요':'아이들이 매일 따뜻한 한 끼를 먹을 수 있도록 함께해 주세요');
  const ready=!!(D.account&&D[k]);if(!ready)setTxt('dIntro','','후원 정보를 준비하고 있어요');
  setTxt('dAcc',ready?D.account:'','준비 중이에요');setTxt('dContact',ready?D.contact:'','준비 중이에요');
