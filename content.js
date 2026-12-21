@@ -16,15 +16,7 @@ window.CENTER_CONTENT = {
   },
 
   study: {
-    study: [                        // 공부하는 모습
-      { src: 'photos/study-01.jpg', cap: '다 함께 활동지 풀기' },
-      { src: 'photos/study-02.jpg', cap: '집중해서 문제 푸는 시간' },
-      { src: 'photos/study-03.jpg', cap: '겨울철 안전 교육 — 빙판길이 위험한 이유' },
-      { src: 'photos/study-04.jpg', cap: '하얀 겨울에도 안전하게! 빙판길·통학차량 안전수칙' },
-      { src: 'photos/study-05.jpg', cap: '안전 교육, 귀 기울여 듣기' },
-      { src: 'photos/study-06.jpg', cap: '함께하는 생일 축하' },
-      { src: 'photos/study-07.jpg', cap: '선생님, 생일 축하드려요!' },
-    ],
+    study: [],                      // 공부방 사진은 걸지 않아요
     trip: [                         // 체험 활동
       // { src: 'photos/trip-01.jpg', cap: '과학관 견학' },
     ]
@@ -69,7 +61,6 @@ window.CENTER_CONTENT = {
 
   donate: {
     restaurant: '아이들이 매일 따뜻하고 맛있는 밥을 먹을 수 있도록 한 끼의 사랑을 나눠 주세요. 보내 주신 마음은 아이들의 든든한 식탁이 됩니다.',  // 식당 후원 안내 문구
-    study: '아이들이 다양한 교육과 체험으로 더 넓은 세상을 만날 수 있도록 함께해 주세요. 보내 주신 마음은 배움의 시간과 새로운 경험이 됩니다.',  // 공부방 후원 안내 문구
     how: '아래 계좌로 후원해 주세요',  // 후원 방법
     account: '농협 301-6510-3199-21 (예금주: 꿈터사회적협동조합)',  // 센터의 '도심당 전용' 후원 계좌 하나만 (여기 한 곳만 바꾸면 돼요)
     contact: '061-453-6801',        // 문의
