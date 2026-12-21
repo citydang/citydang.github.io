@@ -1000,7 +1000,7 @@ let flames=[],candleLight,flameGlow,bellPivot;
    SCENE C/D — 식당 & 공부방 (사진 전시 공간)
    ================================================================ */
 const R_={scene:new T.Scene(),hits:[],seats:[]},S_={scene:new T.Scene(),hits:[],seats:[]};
-const photoPH=canvasTex(320,240,(x,w,h)=>{x.fillStyle='#efe5d3';x.fillRect(0,0,w,h);x.strokeStyle='#c8b28c';x.setLineDash([10,8]);x.lineWidth=4;x.strokeRect(16,16,w-32,h-32);x.setLineDash([]);x.fillStyle='#b89a6a';x.beginPath();x.roundRect?x.roundRect(120,78,80,58,10):x.rect(120,78,80,58);x.fill();x.fillStyle='#efe5d3';x.beginPath();x.arc(160,107,17,0,Math.PI*2);x.fill();x.fillStyle='#b89a6a';x.beginPath();x.arc(160,107,10,0,Math.PI*2);x.fill();x.fillRect(132,70,22,12);x.font='600 24px "Gowun Dodum",sans-serif';x.textAlign='center';x.fillStyle='#8a7350';x.fillText('사진이 들어갈 자리',160,176)});
+const photoPH=canvasTex(64,48,(x,w,h)=>{x.fillStyle='#f3ece0';x.fillRect(0,0,w,h)});
 const texLoader=new T.TextureLoader();
 function loadPhoto(mat,src){const u=safeSrc(src);if(!u)return;texLoader.load(u,t=>{const ia=t.image.width/t.image.height,fa=1.6/1.2;if(ia>fa){t.repeat.set(fa/ia,1);t.offset.set((1-fa/ia)/2,0)}else{t.repeat.set(1,ia/fa);t.offset.set(0,(1-ia/fa)/2)}t.anisotropy=4;mat.map=t;mat.needsUpdate=true},undefined,()=>{})}
 function makeRoom(R,kind){
@@ -1079,7 +1079,7 @@ function makeRoom(R,kind){
  }
  /* donation stand */
  {const ds=new T.Group();ds.position.set(5.4,0,-5);S.add(ds);R.obst=(R.obst||[]).concat([[4.8,6,-5.4,-4.6]]);
- const dtx=canvasTex(320,400,(x,w,h)=>{x.fillStyle='#fff8ec';x.fillRect(0,0,w,h);x.strokeStyle='#d9ad55';x.lineWidth=12;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#e2725b';x.beginPath();x.moveTo(160,190);x.bezierCurveTo(90,140,100,80,140,80);x.bezierCurveTo(152,80,160,92,160,100);x.bezierCurveTo(160,92,168,80,180,80);x.bezierCurveTo(220,80,230,140,160,190);x.fill();x.fillStyle='#4a2c18';x.textAlign='center';x.font='700 46px "Gowun Batang",serif';x.fillText('후원 안내',160,260);x.font='400 24px "Gowun Dodum",sans-serif';x.fillStyle='#8a6a40';x.fillText(isR?'아이들의 맛있는 한 끼':'아이들의 배움과 체험',160,310);x.fillText('눌러서 보기',160,350)});
+ const dtx=canvasTex(320,400,(x,w,h)=>{x.fillStyle='#fff8ec';x.fillRect(0,0,w,h);x.strokeStyle='#d9ad55';x.lineWidth=12;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#e2725b';x.beginPath();x.moveTo(160,190);x.bezierCurveTo(90,140,100,80,140,80);x.bezierCurveTo(152,80,160,92,160,100);x.bezierCurveTo(160,92,168,80,180,80);x.bezierCurveTo(220,80,230,140,160,190);x.fill();x.fillStyle='#4a2c18';x.textAlign='center';x.font='700 46px "Gowun Batang",serif';x.fillText('후원 안내',160,260);x.font='400 24px "Gowun Dodum",sans-serif';x.fillStyle='#8a6a40';if(isR){x.fillText('아이들의 맛있는 한 끼',160,310);x.fillText('눌러서 보기',160,350)}else x.fillText('준비 중이에요',160,320)});
  cyl(.06,.08,1.3,goldM,0,.65,0,ds,'donate',10);cyl(.4,.45,.06,goldM,0,.03,0,ds,'donate');
  const bd=box(1.4,1.75,.06,M('#d9ad55'),0,2.05,0,ds,'donate');bd.rotation.x=-.12;
  const bp=new T.Mesh(new T.PlaneGeometry(1.3,1.62),new T.MeshBasicMaterial({map:dtx}));bp.position.set(0,2.05,.05);bp.rotation.x=-.12;bp.userData.hit='donate';R.hits.push(bp);ds.add(bp);
