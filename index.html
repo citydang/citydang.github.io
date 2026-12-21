@@ -833,9 +833,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   x.fillStyle='#fff6df';x.font='700 50px "Gowun Dodum",sans-serif';x.fillText('도움이 필요한 아이와 이웃이 있나요?',w/2,350);
   x.fillStyle='#e8e3d6';x.font='400 40px "Gowun Dodum",sans-serif';x.fillText('여러분의 이야기를 도심당이 함께 알릴게요',w/2,414);
   ['전광판','식당','공부방'].forEach((t,i)=>{const cx=w/2+(i-1)*250;x.fillStyle='rgba(217,173,85,.16)';x.fillRect(cx-105,470,210,76);x.strokeStyle='#d9ad55';x.lineWidth=4;x.strokeRect(cx-105,470,210,76);x.fillStyle='#f2d28a';x.font='700 42px "Gowun Dodum",sans-serif';x.fillText(t,cx,510)});
-  const fl=String(CONTENT.apply.form||'').replace(/^https:\/\//,'');
-  if(fl){x.fillStyle='#fff';x.fillRect(150,600,w-300,150);x.fillStyle='#673ab7';x.fillRect(150,600,18,150);x.fillStyle='#5f6368';x.font='400 34px "Gowun Dodum",sans-serif';x.fillText('구글폼으로 신청해 주세요',w/2+9,645);x.fillStyle='#1a237e';let f=50;do{x.font=`700 ${f}px "Noto Sans KR",sans-serif`;f-=2}while(x.measureText(fl).width>w-360&&f>24);x.fillText(fl,w/2+9,708)}
-  else{x.fillStyle='#e8e3d6';x.font='400 40px "Gowun Dodum",sans-serif';x.fillText('사업계획서를 보내 주시면 검토 후 게시해요',w/2,670)}
+  x.fillStyle='#e8e3d6';x.font='400 40px "Gowun Dodum",sans-serif';x.fillText('사업계획서를 보내 주시면 검토 후 게시해요',w/2,680);
   x.fillStyle='#f2d28a';const bw=520,bh=100,by=860;x.beginPath();x.moveTo(w/2-bw/2+50,by-bh/2);x.arcTo(w/2+bw/2,by-bh/2,w/2+bw/2,by+bh/2,50);x.arcTo(w/2+bw/2,by+bh/2,w/2-bw/2,by+bh/2,50);x.arcTo(w/2-bw/2,by+bh/2,w/2-bw/2,by-bh/2,50);x.arcTo(w/2-bw/2,by-bh/2,w/2+bw/2,by-bh/2,50);x.fill();
   x.fillStyle='#1b2540';x.font='700 46px "Gowun Dodum",sans-serif';x.fillText('눌러서 신청하기  ›',w/2,by+3)};const apT=canvasTex(1024,1024,apDraw);
  const apP=new T.Mesh(new T.PlaneGeometry(7.5,7.5),new T.MeshBasicMaterial({map:apT}));apP.position.set(9.4,5.6,5.72);apP.userData.hit={k:'apply'};P.hits.push(apP);ch.add(apP);
