@@ -10,7 +10,7 @@ const BIZ=Object.assign({name:'',ceo:'',bizNo:'',salesNo:'',address:'',phone:''}
 const DB=(cfg.supabaseUrl&&cfg.supabaseKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey):null;
 window.DSD_DB=DB;
 const FN=cfg.supabaseUrl?cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/mural-confirm':'';
-const MAXSEL=100,SHEEP=['white','cream','gray','black'];
+const MAXSEL=30,SHEEP=['white','cream','gray','black'];
 const $$=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const won=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
@@ -142,7 +142,7 @@ function tapCell(px,py){if(!season)return;const sz=vs.base*vs.s,u=(px-vs.tx)/sz,
   tip.hidden=true;
   if(c&&c.status==='pending'){tw(0,'다른 분이 결제 중인 칸이에요');return}
   if(!inPeriod()){tw(0,season.offline?'벽화 정보를 불러오는 중이에요':'지금은 판매 기간이 아니에요');return}
-  if(sel.has(i))sel.delete(i);else{if(sel.size>=MAXSEL){tw(0,'한 번에 100칸까지 고를 수 있어요');return}sel.add(i)}
+  if(sel.has(i))sel.delete(i);else{if(sel.size>=MAXSEL){tw(0,'한 번에 30칸까지 고를 수 있어요');return}sel.add(i)}
   hl.clear();redraw()}
 $$('mClear').onclick=()=>{sel.clear();redraw()};
 const myWool=()=>{try{const v=JSON.parse(localStorage.getItem('chapel.wool'));return WOOLS[v]?v:'white'}catch(e){return 'white'}};
@@ -170,7 +170,7 @@ function stepConfirm(){
   ${isAdmin?'<div class="acts"><button id="mTest" disabled>테스트 결제 (관리자 전용)</button></div>':''}`);
   const ag=$$('mAg'),pay=$$('mPay'),tb=$$('mTest');ag.onchange=()=>{pay.disabled=!(ag.checked&&live);if(tb)tb.disabled=!ag.checked};
   $$('mB').onclick=closeModal;pay.onclick=()=>startPay(false);if(tb)tb.onclick=()=>startPay(true)}
-const ERR={CELL_TAKEN:'방금 다른 분이 고른 칸이 있어요. 벽화를 새로 불러올게요',SEASON_CLOSED:'지금은 판매 기간이 아니에요',TOO_MANY:'한 번에 100칸까지 살 수 있어요',BAD_CELLS:'칸 선택을 다시 확인해 주세요',BAD_SHEEP:'양 캐릭터를 다시 골라 주세요',HOLD_EXPIRED:'결제 대기 시간(10분)이 지났어요. 다시 골라 주세요',TEST_ADMIN_ONLY:'테스트 결제는 관리자만 할 수 있어요',PG_NOT_READY:'결제 준비 중이에요',AMOUNT_MISMATCH:'결제 금액이 맞지 않아요',PAYMENT_FAILED:'결제가 승인되지 않았어요'};
+const ERR={CELL_TAKEN:'방금 다른 분이 고른 칸이 있어요. 벽화를 새로 불러올게요',SEASON_CLOSED:'지금은 판매 기간이 아니에요',TOO_MANY:'한 번에 30칸까지 살 수 있어요',HOLD_LIMIT:'결제를 기다리는 칸이 있어요. 한 번에 30칸까지만 잠글 수 있으니 결제를 마치거나 10분 뒤에 다시 골라 주세요',SLOW_DOWN:'짧은 시간에 너무 여러 번 시도했어요. 10분 뒤에 다시 해 주세요',BAD_CELLS:'칸 선택을 다시 확인해 주세요',BAD_SHEEP:'양 캐릭터를 다시 골라 주세요',HOLD_EXPIRED:'결제 대기 시간(10분)이 지났어요. 다시 골라 주세요',TEST_ADMIN_ONLY:'테스트 결제는 관리자만 할 수 있어요',PG_NOT_READY:'결제 준비 중이에요',AMOUNT_MISMATCH:'결제 금액이 맞지 않아요',PAYMENT_FAILED:'결제가 승인되지 않았어요'};
 const errMsg=e=>{const s=String((e&&(e.message||e.error))||e||'');const k=Object.keys(ERR).find(k=>s.includes(k));return k?ERR[k]:'잠시 후 다시 시도해 주세요'};
 function myOrders(){try{return JSON.parse(localStorage.getItem('dsd_orders')||'[]')}catch(e){return[]}}
 function saveOrder(o){try{const l=myOrders().filter(x=>x!==o);l.unshift(o);localStorage.setItem('dsd_orders',JSON.stringify(l.slice(0,20)))}catch(e){}}
@@ -208,7 +208,7 @@ function stepLookup(){const mine=myOrders();
     hl=new Set(o.cells);redraw();const st={paid:'구매 완료',test:'테스트 구매',pending:'결제 대기'}[o.status]||o.status;
     $$('mRes').innerHTML=`${esc(st)} · ${o.cells.length}칸 · ${won(o.amount)}<br>벽화에서 분홍 테두리로 표시했어요`;setTimeout(closeModal,1600)}}
 function stepInfo(){const p=season?season.price:1000;
-  modal(`<h4>벽화 안내</h4><ul><li>칸 1개 ${won(p)} · 구매하면 벽화에 색이 칠해집니다</li><li>판매 수익은 도심당 운영에 쓰이며, 일부는 센터에 기부합니다</li><li>시즌이 끝나면 실제 기부액과 기부 영수증을 '벽화 정산' 게시판에 공개합니다</li><li><b>이용 기간: 구매일부터 1년</b> · 이 기간 동안 구매한 칸의 색이 벽화에 표시되고, 1년이 지나면 표시가 끝납니다. 시즌이 끝난 뒤에도 '벽화 정산'에서 지난 벽화를 볼 수 있습니다</li><li><b>결제와 기부</b> · 결제하는 사람은 구매자, 결제대금을 받는 판매자는 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})입니다. 판매 수익의 일부를 기부하는 주체도 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})이며, 기부금 영수증은 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)}) 명의로 발급됩니다. 구매자에게는 기부금 영수증이 발급되지 않습니다</li><li>벽화 구매 외 별도 후원금은 토스페이먼츠로 결제되지 않으며, 광고·제휴를 통한 수익은 발생하지 않습니다</li><li>구매 후에는 환불이 어렵습니다</li></ul>
+  modal(`<h4>벽화 안내</h4><ul><li>칸 1개 ${won(p)} · 구매하면 벽화에 색이 칠해집니다</li><li>판매 수익은 도심당 운영에 쓰이며, 일부는 센터에 기부합니다</li><li>시즌이 끝나면 실제 기부액과 기부 영수증을 '벽화 정산' 게시판에 공개합니다</li><li>한 번에 30칸까지 살 수 있습니다. 결제를 마치면 더 살 수 있습니다</li><li><b>이용 기간: 구매일부터 1년</b> · 이 기간 동안 구매한 칸의 색이 벽화에 표시되고, 1년이 지나면 표시가 끝납니다. 시즌이 끝난 뒤에도 '벽화 정산'에서 지난 벽화를 볼 수 있습니다</li><li><b>결제와 기부</b> · 결제하는 사람은 구매자, 결제대금을 받는 판매자는 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})입니다. 판매 수익의 일부를 기부하는 주체도 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})이며, 기부금 영수증은 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)}) 명의로 발급됩니다. 구매자에게는 기부금 영수증이 발급되지 않습니다</li><li>벽화 구매 외 별도 후원금은 토스페이먼츠로 결제되지 않으며, 광고·제휴를 통한 수익은 발생하지 않습니다</li><li>구매 후에는 환불이 어렵습니다</li></ul>
   <p class="meta">시즌: ${esc(season?season.title:'')} (${md(season&&season.starts_on)}~${md(season&&season.ends_on)}) · 칠해진 칸을 누르면 구매 날짜와 양 캐릭터가 보여요. 이름은 남지 않아요.</p>
   <div class="acts"><button class="pri" id="mOk">확인</button></div><div class="legal2">${legalHTML()}</div>`);$$('mOk').onclick=closeModal}
 async function stepSettle(){modal(`<h4>벽화 정산</h4><p class="meta">불러오는 중…</p>`);

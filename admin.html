@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 </div>
 
 <div id="app" hidden>
-<nav><button data-s="season" class="on">벽화 시즌</button><button data-s="sales">판매 현황 · 주문</button><button data-s="settle">벽화 정산</button><button data-s="support">센터 후원 확인</button><button data-s="report">후원 보고</button><button data-s="photos">사진 벽</button></nav>
+<nav><button data-s="season" class="on">벽화 시즌</button><button data-s="sales">판매 현황 · 주문</button><button data-s="settle">벽화 정산</button><button data-s="support">센터 후원 확인</button><button data-s="report">후원 보고</button><button data-s="photos">사진 벽</button><button data-s="stats">방문 통계</button></nav>
 <main>
 <section id="season" class="on">
  <div class="card"><h2>시즌 목록</h2><table><thead><tr><th>시즌</th><th>기간</th><th>칸</th><th>칸당</th><th>상태</th><th></th></tr></thead><tbody id="sList"></tbody></table>
@@ -92,6 +92,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
   <button class="btn" id="rpSave">올리기</button> <span id="rpMsg" class="mute"></span></div>
  <div class="card"><h2>올린 보고</h2><div id="rpList"></div></div>
 </section>
+<section id="stats">
+ <div class="card"><h2>방문 통계</h2><p class="mute">관리자로 로그인한 사람만 볼 수 있어요. 이 기기로 들어간 방문은 세지 않아요. 방문자는 기기 기준이라, 같은 분이 휴대폰과 PC로 오면 2명으로 세요.</p><div class="stat" id="stTop"></div></div>
+ <div class="card"><h2>기간별 합계</h2><div style="overflow:auto"><table id="stSum"></table></div></div>
+ <div class="card"><h2>최근 30일 날짜별</h2><div style="overflow:auto"><table id="stDay"></table></div></div>
+</section>
 <section id="photos">
  <div class="card"><h2>확인 기다리는 사진</h2><p class="mute">방문자가 보낸 네컷사진이에요. [걸기]를 누르면 사진관의 '모두의 사진 벽'에 보여요. 이름, 연락처, 얼굴, 부적절한 그림이 있으면 지워 주세요.</p><div id="phWait" class="phs"></div></div>
  <div class="card"><h2>걸려 있는 사진</h2><div id="phOn" class="phs"></div></div>
@@ -113,12 +118,12 @@ $('send').onclick=async()=>{const em=$('em').value.trim();if(!em)return;$('send'
  const {error}=await DB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
  $('send').disabled=false;msg('lmsg',error?'보내지 못했어요: '+error.message:'메일을 보냈어요. 받은편지함(스팸함 포함)에서 로그인 링크를 눌러 주세요.',!!error)};
 $('out').onclick=async()=>{await DB.auth.signOut();location.reload()};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');({sales:loadSales,settle:loadSettle,support:loadSupport,report:loadReports,photos:loadPhotos})[b.dataset.s]?.()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');({sales:loadSales,settle:loadSettle,support:loadSupport,report:loadReports,photos:loadPhotos,stats:loadStats})[b.dataset.s]?.()});
 
 async function start(){const {data:{session}}=await DB.auth.getSession();if(!session){$('login').hidden=false;return}
  $('who').textContent=session.user.email;$('out').hidden=false;
  const {data:ok}=await DB.rpc('dsd_is_admin');if(!ok){$('login').innerHTML='<h2>관리자 계정이 아니에요</h2><p class="mute">'+esc(session.user.email)+' 은(는) 관리자로 등록되지 않았어요.</p>';return}
- $('login').hidden=true;$('app').hidden=false;await loadSeasons()}
+ $('login').hidden=true;$('app').hidden=false;try{localStorage.setItem('dsd.nostat','1')}catch(e){}await loadSeasons()}
 DB.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&$('app').hidden)start()});
 
 async function upload(file,folder){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
@@ -171,6 +176,16 @@ async function loadReports(){const {data}=await DB.from('support_reports').selec
 $('rpSave').onclick=async()=>{const m=$('rpMonth').value,t=$('rpTitle').value.trim();if(!m||!t){msg('rpMsg','월과 제목을 넣어 주세요',1);return}
  try{const urls=[];for(const f of [...$('rpFiles').files])urls.push(await upload(f,'reports'));const {error}=await DB.from('support_reports').insert({month:m,title:t,body:$('rpBody').value.trim()||null,image_urls:urls});if(error)throw error;
   msg('rpMsg','올렸어요');$('rpTitle').value='';$('rpBody').value='';$('rpFiles').value='';loadReports()}catch(e){msg('rpMsg','실패: '+e.message,1)}};
+
+/* 방문 통계 */
+async function loadStats(){const K=[['visit','방문자'],['new','처음 온 방문자'],['enter','광장 입장'],['chapel','예배당 입장'],['gate_go','첫 화면 모금 누름'],['fund_open','희망버스 안내 열람'],['fund_go','희망버스 모금 페이지 이동'],['donate_open','후원 안내 열람'],['acct_copy','계좌 복사'],['apply_open','후원 공고 신청 안내'],['apply_go','신청서로 이동'],['mural_open','벽화 열람'],['shop_open','쇼핑몰 안내 열람'],['shop_go','쇼핑몰 이동']];
+ const day=n=>new Date(Date.now()+9*3600e3-n*864e5).toISOString().slice(0,10),{data,error}=await DB.from('stat_daily').select('day,kind,n').gte('day',day(89)).limit(5000);
+ if(error){$('stTop').innerHTML='<p class="err">불러오지 못했어요: '+esc(error.message)+'</p>';return}
+ const M={};data.forEach(r=>{(M[r.day]=M[r.day]||{})[r.kind]=r.n});const sum=(k,a,b)=>{let s=0;for(let i=a;i<b;i++)s+=((M[day(i)]||{})[k]||0);return s},f=n=>n.toLocaleString('ko-KR');
+ const v=sum('visit',0,30),fo=sum('fund_open',0,30)+sum('donate_open',0,30),go=sum('gate_go',0,30)+sum('fund_go',0,30);
+ $('stTop').innerHTML=[['오늘 방문자',f(sum('visit',0,1))+'명'],['최근 7일',f(sum('visit',0,7))+'명'],['최근 30일',f(v)+'명'],['30일 후원·모금 안내 열람',f(fo)+'번'],['30일 모금 페이지 이동',f(go)+'번'+(v?' <span class="mute">방문자 100명당 '+(go/v*100).toFixed(1)+'번</span>':'')],['30일 계좌 복사',f(sum('acct_copy',0,30))+'번']].map(([a,b])=>`<div><span class="mute">${a}</span><b>${b}</b></div>`).join('');
+ $('stSum').innerHTML='<tr><th>항목</th><th>오늘</th><th>어제</th><th>최근 7일</th><th>그 전 7일</th><th>최근 30일</th><th>최근 90일</th></tr>'+K.map(([k,t])=>`<tr><td>${t}</td>${[[0,1],[1,2],[0,7],[7,14],[0,30],[0,90]].map(([a,b])=>`<td>${f(sum(k,a,b))}</td>`).join('')}</tr>`).join('');
+ $('stDay').innerHTML='<tr><th>날짜</th>'+K.map(([,t])=>`<th>${t}</th>`).join('')+'</tr>'+Array.from({length:30},(_,i)=>`<tr><td style="white-space:nowrap">${day(i).slice(5).replace('-','/')}</td>${K.map(([k])=>`<td>${f((M[day(i)]||{})[k]||0)}</td>`).join('')}</tr>`).join('')}
 
 /* 사진 벽 */
 async function loadPhotos(){for(const [st,id] of [['pending','phWait'],['approved','phOn']]){const {data,error}=await DB.from('booth_photos').select('id,img,created_at').eq('status',st).order('id',{ascending:st==='pending'}).limit(60);const box=$(id);box.innerHTML='';if(error||!data||!data.length){box.innerHTML='<p class="mute">'+(error?'불러오지 못했어요':'사진이 없어요')+'</p>';continue}

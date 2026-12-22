@@ -273,3 +273,114 @@ revoke all on function public.photo_submit(text, text) from public;
 revoke all on function public.photo_remove(bigint, uuid) from public;
 grant execute on function public.photo_submit(text, text) to anon, authenticated;
 grant execute on function public.photo_remove(bigint, uuid) to anon, authenticated;
+
+-- ── 악용 방지 · 방문 통계 ───────────────────────────────
+-- 접속 주소는 그대로 저장하지 않고, 비밀 값과 날짜를 섞은 해시만 하루 동안 써요
+create table if not exists public.guard_salt (id boolean primary key default true check (id), salt text not null default gen_random_uuid()::text);
+insert into public.guard_salt default values on conflict do nothing;
+create table if not exists public.guard_holds (who text not null, order_no text not null, at timestamptz not null default now());
+create index if not exists guard_holds_idx on public.guard_holds (who, at);
+create table if not exists public.guard_counts (who text not null, kind text not null, day date not null, n int not null default 0, primary key (who, kind, day));
+create table if not exists public.stat_daily (day date not null, kind text not null, n int not null default 0, primary key (day, kind));
+alter table public.guard_salt enable row level security;
+alter table public.guard_holds enable row level security;
+alter table public.guard_counts enable row level security;
+alter table public.stat_daily enable row level security;
+revoke all on public.guard_salt, public.guard_holds, public.guard_counts, public.stat_daily from anon, authenticated;
+drop policy if exists "admin read" on public.stat_daily;
+create policy "admin read" on public.stat_daily for select to authenticated using (public.dsd_is_admin());
+grant select on public.stat_daily to authenticated;
+
+create or replace function public.dsd_who() returns text
+language plpgsql stable security definer set search_path = public as $$
+declare h json; ip text; a inet;
+begin
+  begin h := current_setting('request.headers', true)::json; exception when others then h := null; end;
+  ip := coalesce(h->>'cf-connecting-ip', h->>'x-real-ip', split_part(coalesce(h->>'x-forwarded-for', ''), ',', 1));
+  begin
+    a := trim(ip)::inet;
+    if family(a) = 6 then a := network(set_masklen(a, 64)); end if;
+    ip := a::text;
+  exception when others then ip := 'none'; end;
+  return encode(sha256(convert_to(coalesce(ip, 'none') || '|' || (select salt from guard_salt) || '|' || (now() at time zone 'Asia/Seoul')::date::text, 'utf8')), 'hex');
+end $$;
+revoke all on function public.dsd_who() from public, anon, authenticated;
+
+create or replace function public.mural_reserve(p_season bigint, p_cells int[], p_sheep text)
+returns table(order_no text, amount int, expires_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+declare s record; n int; o text; w text; held int; exp timestamptz := now() + interval '10 minutes';
+begin
+  select * into s from mural_seasons
+   where id = p_season and status = 'active'
+     and (now() at time zone 'Asia/Seoul')::date between starts_on and ends_on;
+  if not found then raise exception 'SEASON_CLOSED'; end if;
+  if p_sheep not in ('white','cream','gray','black') then raise exception 'BAD_SHEEP'; end if;
+  if coalesce(array_length(p_cells, 1), 0) > 30 then raise exception 'TOO_MANY'; end if;
+  select count(distinct c) into n from unnest(p_cells) c where c >= 0 and c < s.grid * s.grid;
+  if n = 0 or n <> coalesce(array_length(p_cells, 1), 0) then raise exception 'BAD_CELLS'; end if;
+
+  -- 10분이 지난 잠금은 풀기
+  delete from mural_cells c
+   where c.season_id = p_season and c.status = 'pending' and c.hold_until < now();
+  update mural_orders m set status = 'expired'
+   where m.season_id = p_season and m.status = 'pending' and m.expires_at < now();
+
+  -- 한 사람이 잠글 수 있는 양: 동시에 30칸, 10분에 5번, 하루 30번
+  w := dsd_who();
+  perform pg_advisory_xact_lock(hashtext(w));
+  delete from guard_holds g where g.at < now() - interval '1 day';
+  if (select count(*) from guard_holds g where g.who = w and g.at > now() - interval '10 minutes') >= 5
+     or (select count(*) from guard_holds g where g.who = w) >= 30 then raise exception 'SLOW_DOWN'; end if;
+  select count(*) into held from mural_cells c join guard_holds g on g.order_no = c.order_no
+   where g.who = w and c.status = 'pending' and c.hold_until > now();
+  if held + n > 30 then raise exception 'HOLD_LIMIT'; end if;
+
+  o := 'DSD-' || to_char(now() at time zone 'Asia/Seoul', 'YYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+  insert into guard_holds(who, order_no) values (w, o);
+  insert into mural_orders(order_no, season_id, cells, sheep, amount, expires_at)
+       values (o, p_season, p_cells, p_sheep, n * s.price, exp);
+  begin
+    insert into mural_cells(season_id, idx, status, sheep, order_no, hold_until)
+    select p_season, c, 'pending', p_sheep, o, exp from unnest(p_cells) c;
+  exception when unique_violation then
+    raise exception 'CELL_TAKEN';
+  end;
+  return query select o, n * s.price, exp;
+end $$;
+
+-- 결제 확인 중 잠금 연장: 주문을 만든 때부터 20분을 넘길 수 없어요
+create or replace function public.mural_extend_hold(p_order text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare o record; n int; lim timestamptz;
+begin
+  select * into o from mural_orders where order_no = p_order for update;
+  if not found or o.status <> 'pending' then return false; end if;
+  lim := o.created_at + interval '20 minutes';
+  if now() >= lim then return false; end if;
+  select count(*) into n from mural_cells where order_no = p_order and status = 'pending' and hold_until > now();
+  if n <> array_length(o.cells, 1) then return false; end if;
+  update mural_cells set hold_until = least(greatest(hold_until, now() + interval '5 minutes'), lim) where order_no = p_order and status = 'pending';
+  update mural_orders set expires_at = least(greatest(expires_at, now() + interval '5 minutes'), lim) where order_no = p_order;
+  return true;
+end $$;
+revoke all on function public.mural_extend_hold(text) from public, anon, authenticated;
+grant execute on function public.mural_extend_hold(text) to service_role;
+
+-- 방문 통계: 날짜별 합계만 남겨요 (누가 했는지는 남기지 않아요)
+create or replace function public.stat_hit(p_kind text) returns void
+language plpgsql security definer set search_path = public as $$
+declare w text; c int; d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if p_kind is null or p_kind not in ('visit','new','enter','chapel','gate_go','fund_open','fund_go','donate_open','acct_copy','apply_open','apply_go','shop_open','shop_go','mural_open') then return; end if;
+  w := dsd_who();
+  delete from guard_counts g where g.day < d;
+  insert into guard_counts as g (who, kind, day, n) values (w, p_kind, d, 1)
+    on conflict (who, kind, day) do update set n = g.n + 1 returning g.n into c;
+  if c > 40 then return; end if;
+  insert into stat_daily as t (day, kind, n) values (d, p_kind, 1)
+    on conflict (day, kind) do update set n = t.n + 1;
+end $$;
+revoke all on function public.stat_hit(text) from public;
+grant execute on function public.stat_hit(text) to anon, authenticated;
+notify pgrst, 'reload schema';
