@@ -224,30 +224,29 @@ async function stepSettle(){modal(`<h4>벽화 정산</h4><p class="meta">불러�
 let tex=null,plaqueTex=null,plaqueCv=null;
 function build3D(){
   const D=window.DSD3D;if(!D)return;const {P,T,box,M}=D;const prevB=D.getB();D.setB(P);
-  /* 예배당 지붕 위 벽화 (광장 쪽을 바라봄) */
-  const g=new T.Group();g.position.set(0,12.7,-15.6);P.scene.add(g);
-  const dk=M('#2a2e35',{metalness:.5,roughness:.4});
-  [-5.2,5.2].forEach(x=>box(.35,1.6,.35,dk,x,.8,-.3,g));
-  box(12.4,12.4,.3,dk,0,7.6,-.2,g,'mural');
+  /* 식당과 예배당 사이(북서쪽 모퉁이)에 서서 광장 가운데를 바라보는 벽화 */
+  const gx=-16,gz=-10.2,g=new T.Group();g.position.set(gx,0,gz);g.rotation.y=.7;P.scene.add(g);
+  const dk=M('#2a2e35',{metalness:.5,roughness:.4}),stoneM=M('#d8d0c0',{roughness:.7});
+  box(8.6,.5,1.6,stoneM,0,.25,-.2,g);
+  [-3.6,3.6].forEach(x=>box(.3,9.6,.3,dk,x,4.8,-.35,g));
+  box(8.2,8.2,.3,dk,0,5.7,-.2,g,'mural');
   const mc=document.createElement('canvas');mc.width=mc.height=1024;tex=new T.CanvasTexture(mc);tex.anisotropy=4;
-  const mp=new T.Mesh(new T.PlaneGeometry(11.8,11.8),new T.MeshBasicMaterial({map:tex}));mp.position.set(0,7.6,-.03);mp.userData.hit='mural';P.hits.push(mp);g.add(mp);
-  plaqueCv=document.createElement('canvas');plaqueCv.width=1024;plaqueCv.height=96;plaqueTex=new T.CanvasTexture(plaqueCv);
-  box(12.4,1.15,.25,dk,0,.95,-.15,g,'mural');
-  const pq=new T.Mesh(new T.PlaneGeometry(12.1,1),new T.MeshBasicMaterial({map:plaqueTex}));pq.position.set(0,.95,0);pq.userData.hit='mural';P.hits.push(pq);g.add(pq);
-  const board=(bx,w,h,y,hit,draw)=>{box(w+.3,h+.3,.2,dk,bx,y,-.1,g,hit);box(.25,y-h/2,.25,dk,bx,(y-h/2)/2,-.2,g);const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));m.position.set(bx,y,.01);m.userData.hit=hit;P.hits.push(m);g.add(m);return{c,t,draw}};
+  const mp=new T.Mesh(new T.PlaneGeometry(7.7,7.7),new T.MeshBasicMaterial({map:tex}));mp.position.set(0,5.7,-.03);mp.userData.hit='mural';P.hits.push(mp);g.add(mp);
+  box(8.2,1.06,.22,dk,0,1.05,-.12,g);
+  plaqueCv=document.createElement('canvas');plaqueCv.width=1024;plaqueCv.height=250;plaqueTex=new T.CanvasTexture(plaqueCv);
+  const pq=new T.Mesh(new T.PlaneGeometry(3.7,.9),new T.MeshBasicMaterial({map:plaqueTex}));pq.position.set(0,1.05,.0);pq.userData.hit='mural';P.hits.push(pq);g.add(pq);
   const F='"Gowun Dodum",sans-serif';
-  const info=board(-9.6,5.6,7,4.6,'muralInfo',(x,w,h)=>{x.fillStyle='#fbf8f1';x.fillRect(0,0,w,h);x.fillStyle='#d9ad55';x.fillRect(0,0,w,10);x.fillStyle='#2a2e35';x.textAlign='center';x.font=`700 44px ${F}`;x.fillText('벽화 안내',w/2,74);
-    const L=['칸 1개 1,000원','구매하면 벽화에 색이 칠해집니다','판매 수익은 도심당 운영에 쓰이며,','일부는 센터에 기부합니다','시즌이 끝나면 실제 기부액과','기부 영수증을 \'벽화 정산\'에 공개합니다','구매 후에는 환불이 어렵습니다'];
-    x.textAlign='left';L.forEach((t,i)=>{const y=150+i*68+(i>=3?12:0)+(i>=5?12:0)+(i>=6?12:0);x.fillStyle=i===0?'#b07a1e':'#333';x.font=`${i===0?700:400} ${i===0?34:28}px ${F}`;x.fillText(t,34,y)});
-    x.fillStyle='#2a2e35';x.fillRect(w/2-150,h-92,300,62);x.fillStyle='#f2d28a';x.textAlign='center';x.font=`700 28px ${F}`;x.fillText('눌러서 벽화 보기',w/2,h-52)});
-  board(9.6,5.6,3.4,2.8,'muralSettle',(x,w,h)=>{x.fillStyle='#22304f';x.fillRect(0,0,w,h);x.fillStyle='#f2d28a';x.textAlign='center';x.font=`700 46px "Gowun Batang",serif`;x.fillText('벽화 정산',w/2,84);x.fillStyle='#e8e3d6';x.font=`400 26px ${F}`;x.fillText('시즌별 판매 · 기부 내역과',w/2,140);x.fillText('기부 영수증을 공개해요',w/2,178);x.fillStyle='#f2d28a';x.fillRect(w/2-120,h-74,240,50);x.fillStyle='#22304f';x.font=`700 24px ${F}`;x.fillText('눌러서 보기',w/2,h-41)});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[info].forEach(b=>{b.draw(b.c.getContext('2d'),b.c.width,b.c.height);b.t.needsUpdate=true});draw3D()});
+  const btn=(bx,hit,bg,fg,t1,t2)=>{const c=document.createElement('canvas');c.width=512;c.height=232;const x=c.getContext('2d');const draw=()=>{x.fillStyle=bg;x.fillRect(0,0,512,232);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 64px ${F}`;x.fillText(t1,256,86);x.font=`400 34px ${F}`;x.globalAlpha=.85;x.fillText(t2,256,166);x.globalAlpha=1};draw();
+    const t=new T.CanvasTexture(c);const m=new T.Mesh(new T.PlaneGeometry(2.05,.9),new T.MeshBasicMaterial({map:t}));m.position.set(bx,1.05,0);m.userData.hit=hit;P.hits.push(m);g.add(m);return{t,draw}};
+  const b1=btn(-2.95,'muralInfo','#fbf8f1','#2a2e35','벽화 안내','칸 1개 1,000원'),b2=btn(2.95,'muralSettle','#22304f','#f2d28a','벽화 정산','판매·기부 공개');
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[b1,b2].forEach(b=>{b.draw();b.t.needsUpdate=true});draw3D()});
   if(P.cam)P.cam.occ=null;
   D.setB(prevB);draw3D();
 }
 function draw3D(){if(!tex||!season)return;render(tex.image.getContext('2d'),1024,{});tex.needsUpdate=true;
-  if(plaqueCv){const x=plaqueCv.getContext('2d'),w=1024,h=96;x.fillStyle='#2a2e35';x.fillRect(0,0,w,h);x.fillStyle='#f2d28a';x.textAlign='center';x.textBaseline='middle';x.font='700 44px "Gowun Dodum",sans-serif';const n=soldN(),T2=season.grid*season.grid;
-    x.fillText(`${season.title}  ·  ${md(season.starts_on)}~${md(season.ends_on)}  ·  ${n}/${T2}칸`,w/2,h/2+2);plaqueTex.needsUpdate=true}}
+  if(plaqueCv){const x=plaqueCv.getContext('2d'),w=plaqueCv.width,h=plaqueCv.height;x.fillStyle='#2a2e35';x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';const n=soldN(),T2=season.grid*season.grid;
+    x.fillStyle='#f2d28a';x.font='700 76px "Gowun Batang",serif';x.fillText(season.title,w/2,62);x.fillStyle='#e8e3d6';x.font='400 40px "Gowun Dodum",sans-serif';x.fillText(`${md(season.starts_on)}~${md(season.ends_on)}  ·  ${n.toLocaleString()}/${T2.toLocaleString()}칸`,w/2,140);
+    x.fillStyle='#454b55';x.fillRect(120,186,w-240,16);x.fillStyle='#f2c46d';x.fillRect(120,186,(w-240)*Math.min(1,n/T2),16);plaqueTex.needsUpdate=true}}
 
 /* ---------- 결제 후 돌아왔을 때 ---------- */
 async function handleReturn(){const q=new URLSearchParams(location.search),m=q.get('mural');if(!m)return;history.replaceState(null,'',location.pathname);
