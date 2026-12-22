@@ -514,8 +514,8 @@ const ACTS_UI={
  pray:startPray,candle:lightCandle,bell(){if(needEnter())return;bell()},hymn(){if(needEnter())return;hymn()},
  verse:showVerse,notes(){renderNotes();openS('sNotes')}
 };
-$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
-function setRail(){document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':'만남의 광장'}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
+function setRail(){if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':'만남의 광장'}
 
 /* ================= who is here now: Supabase (own site) or Claude room (artifact) ================= */
 let room=null,peers=[],lastPres=0,presTimer=null,NET='solo';

@@ -152,7 +152,7 @@ let poll=0;
 function openMural(sub){ov.hidden=false;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});sizeCv();fit();redraw();loadCells();clearInterval(poll);poll=setInterval(loadCells,15000);checkAdmin();
   if(sub==='info')stepInfo();else if(sub==='settle')stepSettle()}
 function closeMural(){ov.hidden=true;closeModal();clearInterval(poll);poll=setInterval(loadCells,60000)}
-window.openMural=openMural;
+window.openMural=openMural;window.closeMural=closeMural;window.muralOpen=()=>!ov.hidden;
 
 /* ---------- 구매 단계 ---------- */
 function modal(html){$$('mCard').innerHTML=html;mm.hidden=false}
