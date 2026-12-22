@@ -37,6 +37,11 @@ window.CENTER_CONTENT = {
     title: '개과천선스토어',
     link: 'https://naver.me/GhwG4vjo'
   },
+  schoolBoard: {                    // 공부방 지붕 전광판 — 식당과 같은 방식
+    src: 'photos/board-02.jpg',
+    title: '다벤크&보뭉',
+    link: 'https://www.lotteon.com/p/display/seller/sellerShop/LO10171167'
+  },
   apply: {                          // 광장 '후원 공고 신청' 팻말 → 사업계획서 메일 접수
     form: 'https://forms.gle/HRndDBhu32gHAdV98',  // 구글폼 주소 (넣으면 게시판을 눌렀을 때 구글폼이 열려요)
     email: 'kimjunseob4425@naver.com'  // 신청서를 받을 메일 주소
