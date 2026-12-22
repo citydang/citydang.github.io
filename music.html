@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>찬송 출처 · 도심당</title>
+<link rel="icon" href="icons/icon-192.png"><style>
+body{margin:0;background:#f6f3ec;color:#2a2620;font:16px/1.75 "Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px;color:#7a5a1e}
+.sub{color:#7b7468;font-size:14px;margin:0 0 20px}ol,ul{padding-left:22px}nav{font-size:14px;margin-bottom:18px}nav a{color:#7a5a1e;margin-right:12px}
+.biz{margin-top:36px;padding:14px 16px;border:1px solid #e0d8c8;border-radius:12px;font-size:14px;background:#fffdf8}table{border-collapse:collapse;width:100%}td{padding:4px 6px;vertical-align:top}td:first-child{color:#7b7468;width:130px}
+</style></head><body><main>
+<nav><a href="./">← 도심당으로</a><a href="terms.html">이용약관</a><a href="refund.html">환불정책</a><a href="privacy.html">개인정보처리방침</a></nav>
+<h1>찬송 출처</h1><p class="sub">예배당에서 24시간 흐르는 찬송의 연주와 이용 조건이에요.</p>
+<p>곡은 저작권 보호 기간이 끝난 찬송과 성가이고, 녹음은 퍼블릭 도메인이거나 자유 이용이 허락된 음원이에요. 음원은 위키미디어 공용에서 재생하며, 곡의 시작 위치와 음량만 조절하고 내용은 바꾸지 않았어요. 연주자가 도심당을 후원하거나 보증한다는 뜻은 아니에요.</p>
+<div id="L"></div><script src="hymns.js?v=1222d"></script><script>
+const LU={'PD':['퍼블릭 도메인','https://creativecommons.org/publicdomain/mark/1.0/deed.ko'],'CC0':['CC0','https://creativecommons.org/publicdomain/zero/1.0/deed.ko']};
+const el=(t,x,h)=>{const e=document.createElement(t);if(x)e.textContent=x;if(h){e.href=h;e.target='_blank';e.rel='noopener'}return e};
+[['찬송가 듣기','voice'],['반주만 듣기','inst']].forEach(([n,k])=>{document.getElementById('L').append(el('h2',n));const tb=el('table');HYMNS[k].forEach(s=>{const tr=el('tr'),a=el('td'),b=el('td'),p=s.f.split('/'),f=p[0]==='transcoded'?p[3]:p[2],m=s.l.match(/^CC (BY(?:-SA)?) (.+)$/),lu=LU[s.l]||['CC '+m[1]+' '+m[2],'https://creativecommons.org/licenses/'+m[1].toLowerCase()+'/'+m[2]+'/deed.ko'];
+a.style.width='46%';a.style.color='inherit';a.append(el('b',s.t));b.append(document.createTextNode(s.w+' · '),el('a',lu[0],lu[1]),document.createTextNode(' · '),el('a','원본','https://commons.wikimedia.org/wiki/File:'+f));tr.append(a,b);tb.append(tr)});document.getElementById('L').append(tb)});
+</script></main></body></html>
