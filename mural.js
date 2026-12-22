@@ -144,7 +144,8 @@ function tapCell(px,py){if(!season)return;const sz=vs.base*vs.s,u=(px-vs.tx)/sz,
   if(sel.has(i))sel.delete(i);else{if(sel.size>=MAXSEL){tw(0,'한 번에 100칸까지 고를 수 있어요');return}sel.add(i)}
   hl.clear();redraw()}
 $$('mClear').onclick=()=>{sel.clear();redraw()};
-$$('mBuy').onclick=()=>{if(sel.size)stepSheep()};
+const myWool=()=>{try{const v=JSON.parse(localStorage.getItem('chapel.wool'));return WOOLS[v]?v:'white'}catch(e){return 'white'}};
+$$('mBuy').onclick=()=>{if(sel.size){pick=myWool();stepConfirm()}};
 $$('mClose').onclick=()=>closeMural();
 ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({info:stepInfo,lookup:stepLookup,settle:stepSettle})[b.dataset.m]());
 new ResizeObserver(()=>{if(ov.hidden)return;sizeCv();fit();drawPanel()}).observe(wrap);
@@ -158,20 +159,15 @@ window.openMural=openMural;window.closeMural=closeMural;window.muralOpen=()=>!ov
 /* ---------- 구매 단계 ---------- */
 function modal(html){$$('mCard').innerHTML=html;mm.hidden=false}
 function closeModal(){mm.hidden=true;$$('mCard').innerHTML=''}
-function stepSheep(){
-  modal(`<h4>양 캐릭터 고르기</h4><p>칠해진 칸을 누르면 고른 양이 함께 보여요. 이름은 남지 않아요.</p><div class="msh">${SHEEP.map(k=>`<button data-k="${k}" aria-pressed="${k===pick}"><i style="background:${WL(k).body}"></i>${esc(WL(k).n)}</button>`).join('')}</div>
-  <div class="acts"><button id="mB">취소</button><button class="pri" id="mN">다음</button></div>`);
-  $$('mCard').querySelectorAll('.msh button').forEach(b=>b.onclick=()=>{pick=b.dataset.k;$$('mCard').querySelectorAll('.msh button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  $$('mB').onclick=closeModal;$$('mN').onclick=stepConfirm}
 function stepConfirm(){
   const n=sel.size,p=season.price,tmode=PAY.mode==='test',live=(PAY.mode==='live'||tmode)&&!!PAY.tossClientKey&&!!DB;
-  modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>양 캐릭터</td><td>${esc(WL(pick).n)}</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
+  modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>칸에 남는 양</td><td>${esc(WL(pick).n)} (내 양)</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
   <label class="agree"><input type="checkbox" id="mAg"> 구매 후 환불이 어렵습니다. 색이 칠해진 칸은 환불되지 않는다는 내용을 확인했어요</label>
   ${live&&tmode?'<p class="meta" style="color:#f2c46d">지금은 테스트 결제 기간이에요. 실제 돈이 나가지 않고, 칠해진 칸은 정식 오픈 전에 지워져요.</p>':''}<p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
-  <div class="acts"><button id="mB">이전</button><button class="pri" id="mPay" disabled>${live?(tmode?'테스트 결제하기':'결제하기'):'결제 준비 중이에요'}</button></div>
+  <div class="acts"><button id="mB">취소</button><button class="pri" id="mPay" disabled>${live?(tmode?'테스트 결제하기':'결제하기'):'결제 준비 중이에요'}</button></div>
   ${isAdmin?'<div class="acts"><button id="mTest" disabled>테스트 결제 (관리자 전용)</button></div>':''}`);
   const ag=$$('mAg'),pay=$$('mPay'),tb=$$('mTest');ag.onchange=()=>{pay.disabled=!(ag.checked&&live);if(tb)tb.disabled=!ag.checked};
-  $$('mB').onclick=stepSheep;pay.onclick=()=>startPay(false);if(tb)tb.onclick=()=>startPay(true)}
+  $$('mB').onclick=closeModal;pay.onclick=()=>startPay(false);if(tb)tb.onclick=()=>startPay(true)}
 const ERR={CELL_TAKEN:'방금 다른 분이 고른 칸이 있어요. 벽화를 새로 불러올게요',SEASON_CLOSED:'지금은 판매 기간이 아니에요',TOO_MANY:'한 번에 100칸까지 살 수 있어요',BAD_CELLS:'칸 선택을 다시 확인해 주세요',BAD_SHEEP:'양 캐릭터를 다시 골라 주세요',HOLD_EXPIRED:'결제 대기 시간(10분)이 지났어요. 다시 골라 주세요',TEST_ADMIN_ONLY:'테스트 결제는 관리자만 할 수 있어요',PG_NOT_READY:'결제 준비 중이에요',AMOUNT_MISMATCH:'결제 금액이 맞지 않아요',PAYMENT_FAILED:'결제가 승인되지 않았어요'};
 const errMsg=e=>{const s=String((e&&(e.message||e.error))||e||'');const k=Object.keys(ERR).find(k=>s.includes(k));return k?ERR[k]:'잠시 후 다시 시도해 주세요'};
 function myOrders(){try{return JSON.parse(localStorage.getItem('dsd_orders')||'[]')}catch(e){return[]}}
