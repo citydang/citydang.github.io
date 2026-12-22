@@ -123,7 +123,7 @@ D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=
 D.openBag=()=>{const el=overlay('bagOv');el.innerHTML=`${EXIT}<div class="bag" id="bagIn"></div>`;el.hidden=false;const done=()=>close(el);el.querySelector('.exit').onclick=()=>{done();if(!$('clawOv')||$('clawOv').hidden)return;if(D.clawRefresh)D.clawRefresh()};
  const box=$('bagIn');const render=()=>{const st=D.accState();box.innerHTML='';const h=mk('h3','','내 소품 ');h.append(mk('b','',`${st.own.length} / ${IDS.length}`));box.append(h,mk('p','mt','가진 소품을 누르면 바로 입거나 벗어요. 털 장식은 붙일 곳을 고르는 화면으로 가요.'));
   TABS.forEach(t=>{const ids=IDS.filter(id=>D.ACC[id].slot===t);box.append(mk('h4','',`${SLOTN[t]} ${ids.filter(id=>st.own.includes(id)).length}/${ids.length}`));const g=mk('div','items');
-   ids.forEach(id=>{const has=st.own.includes(id);if(!has){const d=mk('div','item off');d.append(mk('em','','?'),mk('span','','아직 없어요'));g.append(d);return}
+   ids.forEach(id=>{const has=st.own.includes(id);if(!has){const d=mk('div','item off');d.append(mk('em','','?'),mk('span','',D.ACC[id].y?D.ACC[id].y+' 수확':'아직 없어요'));g.append(d);return}
     const on=t==='fur'?st.wear.fur.some(f=>f.id===id):st.wear[t]===id;const b=btn('item',null,()=>{if(t==='fur'){done();const c=$('clawOv');if(c&&!c.hidden&&c.querySelector('.exit'))c.querySelector('.exit').click();D.openDress(id);return}st.wear[t]=on?'':id;D.saveAcc(st);const y=box.scrollTop;render();box.scrollTop=y},on);b.append(iconCanvas(id,48),mk('span','',D.ACC[id].n));if(on)b.append(mk('i','',t==='fur'?'붙임':'착용 중'));g.append(b)});box.append(g)})};
  render()};
 
@@ -141,7 +141,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  const quit=()=>{alive=false;clearInterval(held);removeEventListener('keydown',key);removeEventListener('resize',fit);D.clawRefresh=null;close(el)};el.querySelector('.exit').onclick=quit;
  $('cBag').onclick=()=>{if(!busy)D.openBag()};
  const say=t=>{if(alive)$('cSay').textContent=t};
- const poolOf=k=>{const own=window.DSD_ALL?[]:D.accState().own;return IDS.filter(id=>!own.includes(id)&&D.ACC[id].slot===k)};
+ const poolOf=k=>{const own=window.DSD_ALL?[]:D.accState().own;return IDS.filter(id=>!D.ACC[id].y&&!own.includes(id)&&D.ACC[id].slot===k)};
  const info=()=>{if(!alive)return;const c=clawDay();$('cLeft').textContent=`오늘 ${Math.max(0,3-c.n)}번 남음`;$('cBag').textContent=`내 소품 ${D.accState().own.length}/${IDS.length}`};
  let toys=[],claw;
  const setup=()=>{claw={u:.5,v:.5,y:0,open:1,hold:null};const mx=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),spot=mx([...Array(12).keys()]);/* 한 기계 안에 같은 소품은 하나씩만 */toys=mx(poolOf(part0)).slice(0,12).map((id,n)=>{const i=spot[n];return{id,u:.12+(i%4)*.25+(Math.random()-.5)*.05,v:.14+Math.floor(i/4)*.34+(Math.random()-.5)*.05}})};
@@ -178,7 +178,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  D.clawRefresh=()=>{info();draw()};mode(part0);requestAnimationFrame(fit)};
 
 /* ---------- 네컷사진 배경 ---------- */
-const BGS=[['fountain','만남의 광장 분수'],['chapel','예배당 앞'],['glass','스테인드글라스'],['train','꼬마 기차'],['night','도심 야경'],['alley','눈 오는 골목'],['tree','성탄 트리'],['sunrise','새해 해돋이']];
+const BGS=[['fountain','만남의 광장 분수'],['chapel','예배당 앞'],['glass','스테인드글라스'],['train','꼬마 기차'],['night','도심 야경'],['alley','눈 오는 골목'],['tree','성탄 트리'],['sunrise','새해 해돋이'],['garden','내 텃밭']];
 function bg(x,W,H,k){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;const sky=(a,b)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)};
  const snow=n=>{x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){x.beginPath();x.arc(r()*W,r()*H,1+r()*3*W/600,0,7);x.fill()}};
  const blds=(col,win,base,maxH)=>{for(let i=0;i<14;i++){const w=W*(.06+r()*.08),bx=i*W/12-W*.04,h=H*(.15+r()*maxH);x.fillStyle=col;x.fillRect(bx,base-h,w,h);if(win){x.fillStyle=win;for(let yy=base-h+8;yy<base-8;yy+=H*.035)for(let xx=bx+5;xx<bx+w-6;xx+=W*.022)if(r()<.55)x.fillRect(xx,yy,W*.01,H*.016)}}};
@@ -215,7 +215,7 @@ function poseDeco(x,W,H,p){x.save();x.textAlign='center';x.textBaseline='middle'
  if(p==='pray'){const g=x.createRadialGradient(W/2,H*.5,10,W/2,H*.5,W*.4);g.addColorStop(0,'rgba(255,230,160,.35)');g.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
  x.restore()}
 /* ---------- 실제 도심당 3D 배경 ---------- */
-const PLACE={fountain:'만남의 광장',chapel:'예배당 앞',glass:'예배당 안',train:'꼬마 기차',night:'도심당의 밤',alley:'도심 골목',tree:'성탄 광장',sunrise:'새해 아침'};
+const PLACE={fountain:'만남의 광장',chapel:'예배당 앞',glass:'예배당 안',train:'꼬마 기차',night:'도심당의 밤',alley:'도심 골목',tree:'성탄 광장',sunrise:'새해 아침',garden:'내 텃밭'};
 let bgCache={};
 function bgCanvas(k){if(bgCache[k])return bgCache[k];let c=null;try{c=D.snap&&D.snap(k,720,540)}catch(e){console.warn('snap',e)}
  if(!c){c=document.createElement('canvas');c.width=720;c.height=540;bg(c.getContext('2d'),720,540,k)}
