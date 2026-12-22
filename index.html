@@ -887,10 +887,6 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  [0,1,2].forEach(i=>box(12-i*1.2,.15,.6,stoneM,0,.075+i*.15,7.4-i*.55,ch));
  [-1,1].forEach(s=>{box(8,.5,1.4,conM,s*9.4,.25,6.6,ch);for(let k=0;k<7;k++){const b=mesh(new T.IcosahedronGeometry(.45,0),M('#5a9a5a',{flatShading:true}),s*(6+k*1.15),.75,6.6,ch);b.scale.y=.7}});
  const dl=new T.PointLight('#ffc27a',1.1,12,1.6);dl.position.set(0,3.5,-13);S.add(dl);
- /* sign */
- const sign=new T.Group();sign.position.set(-7.2,0,8.6);sign.rotation.y=.35;S.add(sign);
- cyl(.08,.08,2,woodM,0,1,0,sign);box(2.6,.8,.1,woodM,0,2.1,0,sign);
- const st=new T.Mesh(new T.PlaneGeometry(2.4,.65),new T.MeshBasicMaterial({map:textTex('만남의 광장',384,104,'700 58px "Gowun Batang",serif','#f6e7c4','#5a3620')}));st.position.set(0,2.1,.06);sign.add(st);
  /* ---------- 2·3호실(서쪽), 5·6호실(동쪽): 공사 중 ---------- */
  const roomSolids=[];
  [[2,-1,16],[3,-1,30],[5,1,16],[6,1,30]].forEach(([no,side,z])=>{
