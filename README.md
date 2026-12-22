@@ -14,3 +14,7 @@ Settings → Pages → Branch: `main` / `(root)` → Save
 1. `photos` 폴더에 사진을 올려요 (Add file → Upload files)
 2. `content.js`를 열어 사진 파일 이름과 설명, 식단표, 후원 안내를 적어요
 3. 아이들 사진은 보호자 동의를 받은 것만 올리고, 이름·학교 같은 개인정보는 적지 않아요
+
+## 보안 규칙(CSP)
+- 각 HTML 위쪽의 Content-Security-Policy가 허용한 곳의 코드만 실행돼요. HTML 안에 `<script>코드</script>`나 onclick="" 을 직접 쓰면 막혀요. 코드는 별도 .js 파일에 넣어 주세요.
+- 외부 주소(음원·API·결제)를 새로 쓰려면 index.html의 CSP에 그 주소를 추가해야 해요.

@@ -1,0 +1,2 @@
+(async()=>{try{const db=window.DSD_DB;if(!db)return;const {data}=await db.auth.getSession();if(!data||!data.session)return;const r=await db.rpc('dsd_is_admin');if(r.data!==true)return;
+ window.DSD_ALL=true;try{localStorage.setItem('dsd.nostat','1')}catch(e){}DSD.saveAcc(DSD.accState());if(localStorage.getItem('dsd.adm')!=='1'){localStorage.setItem('dsd.adm','1');DSD.toast('관리자로 확인됐어요. 소품을 모두 쓸 수 있어요')}}catch(e){}})();
