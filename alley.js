@@ -61,7 +61,7 @@ const css=document.createElement('style');css.textContent=`
 .ov .dot{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none;padding:0;min-height:0}.ov .dot[aria-pressed=true]{outline:3px solid #f2c46d;outline-offset:2px}
 @media (max-width:640px) and (orientation:portrait){.ov{flex-direction:column}.ov .bcv{width:min(100%,calc((50vh - 78px)*4/3))}#dPrev{width:min(100%,calc(52vh - 80px))}.ov .side2{width:auto;border-left:0;border-top:1px solid rgba(242,210,138,.3);max-height:48%}}
 `;document.head.appendChild(css);
-function overlay(id){let el=$(id);if(el)return el;el=document.createElement('div');el.id=id;el.className='ov';el.hidden=true;document.body.appendChild(el);return el}
+function overlay(id){let el=$(id);if(el)return el;el=document.createElement('div');el.id=id;el.className='ov';el.hidden=true;($('app')||document.body).appendChild(el);return el}
 function close(el){el.hidden=true;el.innerHTML=''}
 
 /* ---------- 소품 아이콘 (실제 3D 소품을 찍어서 사용) ---------- */

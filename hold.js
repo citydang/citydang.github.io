@@ -5,9 +5,10 @@
  if(navigator.maxTouchPoints>0&&window.top===window.self){root.classList.add('hold');
   const pin=()=>{if(!typing()&&Math.abs(window.scrollY-Y)>1)window.scrollTo(0,Y)};pin();
   ['load','pageshow','resize','orientationchange','scroll'].forEach(k=>window.addEventListener(k,pin,{passive:true}));document.addEventListener('touchstart',pin,{passive:true,capture:true});document.addEventListener('focusout',()=>setTimeout(pin,250));document.addEventListener('visibilitychange',pin);setTimeout(pin,400);setTimeout(pin,1500);
-  /* 앱의 주소창이 접혔다 펴져도 끄는 동안에는 화면 크기를 바꾸지 않아요 */
-  let touching=false,tm=0;const fit=()=>{if(touching)return;root.style.setProperty('--ah',innerHeight+'px')},later=()=>{clearTimeout(tm);tm=setTimeout(fit,180)};fit();
-  document.addEventListener('touchstart',()=>{touching=true},{passive:true,capture:true});['touchend','touchcancel'].forEach(k=>document.addEventListener(k,e=>{if(!e.touches.length){touching=false;later()}},{passive:true,capture:true}));
+  /* 앱의 주소창이 접히면 창이 위로 커져요. 화면은 처음 크기 그대로 아래쪽에 붙여 두어, 보이는 모습이 움직이거나 늘어나지 않게 해요 */
+  let W=0,H=0,tm=0;const BAR=150;
+  const fit=()=>{const w=innerWidth,h=innerHeight;if(w!==W||h<H||h-H>BAR||!H){W=w;H=h;root.style.setProperty('--ah',H+'px')}root.style.setProperty('--gap',Math.max(0,h-H)+'px')};
+  const later=()=>{root.style.setProperty('--gap',Math.max(0,innerHeight-H)+'px');clearTimeout(tm);tm=setTimeout(fit,180)};fit();
   ['resize','orientationchange','pageshow'].forEach(k=>window.addEventListener(k,later))}
  /* 2) 끄는 동작은 스크롤되는 창 안에서만 쓰고, 그 밖에서는 앱으로 넘기지 않기 */
  let sx=0,sy=0,ax='';

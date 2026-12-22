@@ -35,7 +35,7 @@ wb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 $('greets').innerHTML=GREETS.map((g,i)=>`<button type="button" data-i="${i}">${g}</button>`).join('');
 
 function saveStats(){LS.set('stats',stats);renderStats()}
-function renderStats(){$('mine').innerHTML=`오늘 기도 <b>${stats.todayN|0}</b>번 · 함께한 날 <b>${Math.max(1,stats.days|0)}</b>일`}
+function renderStats(){$('mine').innerHTML=`함께한 날 <b>${Math.max(1,stats.days|0)}</b>일`}
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
 const PANEL={bible:['bible'],menu:['sMenu'],photos:['sPhotos'],donate:['sDonate'],reports:['sReports'],greet:['sGreet'],pray:['sPray','sSeat'],go:['goPop'],dress:['dressOv'],wall:['wallOv'],shoot:['boothOv'],play:['clawOv']};
 const shown=id=>{const e=$(id);return !!e&&!e.hidden};
@@ -155,7 +155,7 @@ function endPray(amen){
  $('ptext').value='';
  stats.todayN=(stats.todayN|0)+1;stats.total=(stats.total|0)+1;saveStats();
  fx.sparkle(me.x,me.y+1.6,me.z,26);chime(true);
- toast('오늘 '+stats.todayN+'번째 기도를 드렸어요'+(txt?' · 노트에 담았어요':''));pres();
+ toast('기도를 드렸어요'+(txt?' · 노트에 담았어요':''));pres();
 }
 $('amen').onclick=()=>{$('sPray').hidden=true;endPray(true)};
 function renderNotes(){
@@ -354,8 +354,17 @@ else{
 const T=THREE;
 const cv=$('scene');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+/* 기기에 맞는 화질: 휴대폰은 1.5배로 시작하고, 계속 느리면 한 단계씩 낮춰요. 맞춘 단계는 기억해요 */
+const QL=[[2,1],[1.5,2],[1.25,3],[1,4],[.8,6]],touchDev=navigator.maxTouchPoints>0;
+let qi=clamp(LS.get('gq',touchDev?1:0)|0,touchDev?1:0,QL.length-1);
+const setQ=i=>{qi=i;renderer.setPixelRatio(Math.min(QL[i][0],window.devicePixelRatio||1))};setQ(qi);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+let qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
+function tuneQ(ms,now){
+ if(document.hidden||ms>400||now<qWait){qN=qT=0;return}
+ qT+=ms;if(++qN<45&&qT<1500)return;const a=qT/qN;qN=qT=0;
+ if(a>30){if(++qBad>=2&&qi<QL.length-1){qBad=0;setQ(qi+1);LS.set('gq',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
 const cam=new T.PerspectiveCamera(55,1.6,.3,400);
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o||{}));
@@ -1337,8 +1346,8 @@ window.DSD=Object.assign(window.DSD||{},{ACC,ACC_SLOTS,accState,accWear,normWear
     if(v.tree){const g=new T.Group();g.position.set(-4.4,0,-3.4);const add=(geo,c,x,y,z,b)=>{const m=new T.Mesh(geo,b?new T.MeshBasicMaterial({color:c}):M(c));m.position.set(x,y,z);g.add(m);return m};add(new T.CylinderGeometry(.3,.35,1,10),'#6b4a32',0,.5,0);
      [[2.3,2.6,2],[1.8,2.3,3.4],[1.3,2,4.7],[.8,1.5,5.8]].forEach(([r,h,y])=>add(new T.ConeGeometry(r,h,20),'#2f7a4c',0,y,0));const cs=['#ff5a4a','#ffd86b','#7fd4ff','#ffffff'];for(let i=0;i<56;i++){const y=1.1+i/56*4.9,r=2.15*(1-(y-1)/5.9)+.12,a=i*2.4;add(new T.SphereGeometry(.1,8,6),cs[i%4],Math.cos(a)*r,y,Math.sin(a)*r,1)}
      add(new T.OctahedronGeometry(.4),'#ffe08a',0,6.75,0,1);const gl=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffd98a',transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false}));gl.scale.set(3.4,3.4,1);gl.position.set(0,6.75,0);g.add(gl);sc.add(g);undo.push(()=>sc.remove(g))}}
-   vc.position.set(...v.p);vc.lookAt(...v.l);vc.updateMatrixWorld();renderer.setRenderTarget(rt);renderer.clear();renderer.render(sc,vc);renderer.readRenderTargetPixels(rt,0,0,RW,RH,buf);
-  }finally{renderer.setRenderTarget(null);undo.reverse().forEach(f=>f())}
+   vc.position.set(...v.p);vc.lookAt(...v.l);vc.updateMatrixWorld();renderer.setRenderTarget(rt);renderer.clear();renderer.shadowMap.needsUpdate=true;renderer.render(sc,vc);renderer.readRenderTargetPixels(rt,0,0,RW,RH,buf);
+  }finally{renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=true;undo.reverse().forEach(f=>f())}
   for(let i=3;i<buf.length;i+=4)buf[i]=255;
   const a=document.createElement('canvas');a.width=RW;a.height=RH;a.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf.buffer),RW,RH),0,0);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.save();x.translate(0,H);x.scale(1,-1);x.drawImage(a,0,0,W,H);x.restore();return c};}
@@ -1385,8 +1394,11 @@ $('bigCv').addEventListener('click',e=>{const cv=$('bigCv'),r=cv.getBoundingClie
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){
- const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
- const S=SC[me.sc];
+ /* 입장 전에는 뒤 배경이라 천천히 그려요 */
+ if(!entered&&now-lastSlow<60){requestAnimationFrame(frame);return}lastSlow=now;
+ const t=now/1000,dt=Math.min(.05,(now-last)/1000),rawMs=now-last;last=now;
+ const S=SC[me.sc];if(lastSc!==me.sc||!entered){lastSc=me.sc;qWait=now+2500;renderer.shadowMap.needsUpdate=true}
+ tuneQ(rawMs,now);
  bellSwing*=Math.pow(.3,dt);if(bellPivot)bellPivot.rotation.z=Math.sin(t*7)*bellSwing*.45;
  if(entered){
   if(!myLamb||myLamb.wool!==me.wool||myLamb.scene!==S.scene){if(myLamb)disposeLamb(myLamb);myLamb=makeLamb(S.scene,me.wool,true);myLamb.x=me.x;myLamb.z=me.z}
@@ -1429,11 +1441,14 @@ function frame(now){
  }
  S.anim&&S.anim(t,dt);
  for(let i=fxList.length-1;i>=0;i--){const p=fxList[i];p.t+=dt;p.s.position.x+=p.vx*dt*.4;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt*.4;p.s.material.opacity=Math.max(0,1-p.t/p.life);if(p.t>p.life){p.scene.remove(p.s);p.s.material.dispose();fxList.splice(i,1)}}
+ if(++fc%QL[qi][1]===0)renderer.shadowMap.needsUpdate=true;
  renderer.render(S.scene,cam);
  requestAnimationFrame(frame);
 }
 P.cam.target.set(0,1,6);
 resize();placeCam();setRail();
+/* 광장에 있는 것을 불러오는 동안 한 번에 그래픽 카드로 올려 두어, 들어간 뒤 돌아볼 때 멈칫하지 않게 해요 */
+{const off=[],wl=makeLamb(P.scene,me.wool,true);P.scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;off.push(o)}});try{renderer.render(P.scene,cam)}catch(e){}off.forEach(o=>{o.frustumCulled=true});disposeLamb(wl);renderer.shadowMap.needsUpdate=true}
 $('load').remove();
 requestAnimationFrame(frame);
 }
