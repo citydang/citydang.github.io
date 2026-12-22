@@ -1012,6 +1012,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
    cars.push(g)});
   let ts=P.trailStationS+3,dwell=4;const gap=2.45;
   P.tramSeat=()=>{const a=path(ts-gap*1-.1);return{x:a.x,z:a.z,r:Math.atan2(a.dx,a.dz)}};
+  P.tramPose=s0=>cars.forEach((g,i)=>{const a=path(s0-i*gap);g.position.set(a.x,0,a.z);g.rotation.y=Math.atan2(a.dx,a.dz)});
   const base=P.anim;P.anim=(t,dt)=>{base(t,dt);const d=Math.min(dt,.05);
    if(dwell>0){dwell-=d;if(dwell<=0)ts+=.2}else{let toSt=1e9,tgt=0;P.trailStops.forEach(st=>{const q=((st-ts)%L+L)%L;if(q<toSt){toSt=q;tgt=st}});const v=toSt<6?Math.max(.6,toSt*.55):3.2;if(toSt<6&&v*d>=toSt){ts=tgt;dwell=6}else ts+=v*d}
    cars.forEach((g,i)=>{const a=path(ts-i*gap);g.position.set(a.x,0,a.z);g.rotation.y=Math.atan2(a.dx,a.dz)})};}
@@ -1477,6 +1478,28 @@ window.DSD_ACCSIG=()=>accSig(accWear());
 window.DSD=Object.assign(window.DSD||{},{ACC,ACC_SLOTS,accState,accWear,normWear,accSig,applyAcc,makeLamb,poseLamb,WOOL,T,toast,LS,
  me:()=>me,saveAcc:st=>{LS.set('acc',{own:st.own.filter(id=>ACC[id]),wear:normWear(st.wear)});if(myLamb)myLamb.accSig=null;pres(true)},
  goto:(x,z)=>{if(me.sc!=='p'){toast('광장에서 갈 수 있어요');return}walkTo(x,z)}});
+/* ---------- 네컷사진용 도심당 배경 찍기 (실제 3D 장면) ---------- */
+{const VIEW={fountain:{p:[4.6,3,9.5],l:[-.8,3.1,-6]},chapel:{p:[0,2.3,-3.6],l:[0,4.6,-15]},glass:{c:1,p:[0,2.4,4.5],l:[0,4,-11]},train:{p:[-1.6,2.7,31],l:[-8.6,1.9,24.5]},
+  night:{p:[0,2.8,10.5],l:[0,4.4,-8],night:1},alley:{p:[0,3,67],l:[0,4.2,44],night:1},tree:{p:[0,2.6,10.5],l:[0,4.2,-8],night:1,tree:1},sunrise:{p:[0,3.2,17],l:[0,7.4,-14],dawn:1}};
+ const vc=new T.PerspectiveCamera(56,4/3,.3,400);let rt=null;
+ DSD.snap=(k,W,H)=>{const v=VIEW[k];if(!v)return null;const sc=v.c?C.scene:P.scene,undo=[];const set=(o,key,val)=>{const old=o[key];undo.push(()=>{o[key]=old});o[key]=val};
+  const RW=W*2,RH=H*2;rt=rt||new T.WebGLRenderTarget(RW,RH);const buf=new Uint8Array(RW*RH*4);
+  try{
+   if(myLamb)set(myLamb.g,'visible',false);NPC.forEach(n=>{if(n.L)set(n.L.g,'visible',false)});for(const [,L] of peerLambs)set(L.g,'visible',false);
+   if(!v.c){P.hits.forEach(m=>{const h=m.userData.hit;if(h==='cafeBoard'||(h&&h.k==='ad'&&m.geometry.type==='PlaneGeometry'))set(m,'visible',false)}); /* 사람 사진은 배경에 넣지 않아요 */
+    const ad=P.hits.find(m=>m.userData.hit&&m.userData.hit.k==='ad'&&m.geometry.type==='PlaneGeometry');if(ad&&ad.parent){const b=new T.Mesh(ad.geometry,new T.MeshBasicMaterial({map:canvasTex(512,512,(x,w,h)=>{x.fillStyle='#1f2a44';x.fillRect(0,0,w,h);x.strokeStyle='#d9ad55';x.lineWidth=8;x.strokeRect(24,24,w-48,h-48);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#f2d28a';x.font='700 130px "Gowun Batang",serif';x.fillText('도심당',w/2,h/2-24);x.fillStyle='#e8e3d6';x.font='400 38px "Gowun Dodum",sans-serif';x.fillText('도심 속 작은 예배당',w/2,h/2+86)})}));b.position.copy(ad.position);const pa=ad.parent;pa.add(b);undo.push(()=>{pa.remove(b);b.material.map.dispose();b.material.dispose()})}
+    P.sky.position.set(v.p[0],0,v.p[2]);P.clouds.position.set(v.p[0],0,v.p[2]);if(P.tramPose)P.tramPose(P.trailStationS+1.4);
+    if(v.night||v.dawn){const col=new T.Color(v.night?'#131c3a':'#f6b27c');set(P.sky,'visible',false);set(P.clouds,'visible',false);set(sc,'background',col);const fc=sc.fog.color.clone();undo.push(()=>sc.fog.color.copy(fc));sc.fog.color.copy(col);
+     sc.children.forEach(o=>{if(o.isHemisphereLight||o.isDirectionalLight)set(o,'intensity',o.intensity*(v.night?.38:.85));if(o.isDirectionalLight){const c=o.color.clone();undo.push(()=>o.color.copy(c));o.color.set(v.night?'#9fb4ff':'#ffb070')}})}
+    if(v.dawn){const g=new T.Group();const sun=new T.Mesh(new T.CircleGeometry(9,48),new T.MeshBasicMaterial({color:'#ff6a3d',fog:false}));sun.position.set(0,30,-60);g.add(sun);const gl=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffd9a0',transparent:true,opacity:.7,depthWrite:false,fog:false}));gl.scale.set(60,60,1);gl.position.set(0,30,-61);g.add(gl);sc.add(g);undo.push(()=>sc.remove(g))}
+    if(v.tree){const g=new T.Group();g.position.set(-4.4,0,-3.4);const add=(geo,c,x,y,z,b)=>{const m=new T.Mesh(geo,b?new T.MeshBasicMaterial({color:c}):M(c));m.position.set(x,y,z);g.add(m);return m};add(new T.CylinderGeometry(.3,.35,1,10),'#6b4a32',0,.5,0);
+     [[2.3,2.6,2],[1.8,2.3,3.4],[1.3,2,4.7],[.8,1.5,5.8]].forEach(([r,h,y])=>add(new T.ConeGeometry(r,h,20),'#2f7a4c',0,y,0));const cs=['#ff5a4a','#ffd86b','#7fd4ff','#ffffff'];for(let i=0;i<56;i++){const y=1.1+i/56*4.9,r=2.15*(1-(y-1)/5.9)+.12,a=i*2.4;add(new T.SphereGeometry(.1,8,6),cs[i%4],Math.cos(a)*r,y,Math.sin(a)*r,1)}
+     add(new T.OctahedronGeometry(.4),'#ffe08a',0,6.75,0,1);const gl=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffd98a',transparent:true,opacity:.7,blending:T.AdditiveBlending,depthWrite:false}));gl.scale.set(3.4,3.4,1);gl.position.set(0,6.75,0);g.add(gl);sc.add(g);undo.push(()=>sc.remove(g))}}
+   vc.position.set(...v.p);vc.lookAt(...v.l);vc.updateMatrixWorld();renderer.setRenderTarget(rt);renderer.clear();renderer.render(sc,vc);renderer.readRenderTargetPixels(rt,0,0,RW,RH,buf);
+  }finally{renderer.setRenderTarget(null);undo.reverse().forEach(f=>f())}
+  for(let i=3;i<buf.length;i+=4)buf[i]=255;
+  const a=document.createElement('canvas');a.width=RW;a.height=RH;a.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf.buffer),RW,RH),0,0);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.save();x.translate(0,H);x.scale(1,-1);x.drawImage(a,0,0,W,H);x.restore();return c};}
 /* ---------- 트레일 타기 ---------- */
 window.updRide=()=>{$('rideOff').hidden=!(me.ride&&me.sc==='p')};
 fx.board=()=>{if(me.sc!=='p'||me.ride)return;me.seat=-1;me.path=[];me.ride=true;updRide();toast('트레일에 탔어요. 천천히 한 바퀴 구경해요');pres(true)};
