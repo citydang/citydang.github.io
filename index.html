@@ -565,7 +565,7 @@ let lastSim=performance.now();
 function sbOthers(){
  const now=performance.now(),dt=Math.min(.1,(now-lastSim)/1000);lastSim=now;const out=[];
  for(const [id,P] of sbPeers){const m=P.meta,s=P.sim;if(!m)continue;
-  if(s.path.length){const q=s.path[0],dx=q.x-s.x,dz=q.z-s.z,d=Math.hypot(dx,dz),sp=2.6*dt;
+  if(s.path.length){const q=s.path[0],dx=q.x-s.x,dz=q.z-s.z,d=Math.hypot(dx,dz),sp=5.2*dt;
    if(s.act==='walk'&&d>.01)s.r=Math.atan2(dx,dz);
    if(d<=sp||(s.act==='settle'&&d<.02)){s.x=q.x;s.z=q.z;s.path.shift()}else if(s.act==='settle'){s.x+=dx*Math.min(1,dt*6);s.z+=dz*Math.min(1,dt*6)}else{s.x+=dx/d*sp;s.z+=dz/d*sp}
    if(!s.path.length&&s.act==='walk')s.act='idle'}
@@ -1359,7 +1359,7 @@ function frame(now){
  if(entered){
   if(!myLamb||myLamb.wool!==me.wool||myLamb.scene!==S.scene){if(myLamb)disposeLamb(myLamb);myLamb=makeLamb(S.scene,me.wool,true);myLamb.x=me.x;myLamb.z=me.z}
   if(me.path.length){
-   const p=me.path[0],dx=p.x-me.x,dz=p.z-me.z,d=Math.hypot(dx,dz),sp=2.6*dt;
+   const p=me.path[0],dx=p.x-me.x,dz=p.z-me.z,d=Math.hypot(dx,dz),sp=5.2*dt;
    me.act='walk';if(d>.01)me.r=Math.atan2(dx,dz);
    if(d<=sp){me.x=p.x;me.z=p.z;me.path.shift();
     if(!me.path.length){if(me.target>=0){me.seat=me.target;me.act='sit';me.r=S.seats[me.seat].r;if(me.goal==='pray'){me.goal='';setTimeout(beginPray,300)}}else{me.act='idle';if(me.goal==='enter')fx.enter();else if(me.goal==='exit')fx.exit();else if(me.goal==='enterR')switchTo('r');else if(me.goal==='enterS')switchTo('s');me.goal=''}}}
