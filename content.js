@@ -38,7 +38,7 @@ window.CENTER_CONTENT = {
     link: 'https://naver.me/GhwG4vjo'
   },
   schoolBoard: {                    // 공부방 지붕 전광판 — 식당과 같은 방식
-    src: 'photos/board-02.jpg',
+    src: ['photos/board-02.jpg', 'photos/board-03.jpg', 'photos/board-04.jpg'],   // 여러 장이면 옆으로 이어 붙여요
     title: '다벤크&보뭉',
     link: 'https://www.lotteon.com/p/display/seller/sellerShop/LO10171167'
   },

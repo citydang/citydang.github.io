@@ -63,6 +63,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .hud h1{margin:0;font:700 clamp(18px,2.6vw,26px)/1.1 "Gowun Batang",serif;color:var(--gold2)}
 .hud p{margin:0;font-size:13px;color:#e8e3d6}
 .hud b{color:var(--gold2);font-weight:400}
+#hyBtn{pointer-events:auto;justify-self:start;display:flex;align-items:center;gap:7px;min-height:44px;margin-top:4px;padding:0 15px 0 11px;border:1px solid rgba(242,210,138,.6);border-radius:14px;background:rgba(20,27,44,.9);color:var(--gold2);font:700 15px "Gowun Dodum",sans-serif;text-shadow:none}#hyBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#hyBtn.on{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08}#hyBtn[hidden],.inc #hyBtn{display:none}
 #nowH{pointer-events:auto;justify-self:start;max-width:min(330px,58vw);margin-top:3px;padding:6px 12px;border-radius:12px;background:rgba(20,27,44,.82);border:1px solid rgba(242,210,138,.45);color:#f2d28a;font-size:13px;line-height:1.4;text-decoration:none;text-shadow:none}#nowH[hidden]{display:none}#nowH small{display:block;color:#c3c8d4;font-size:11.5px}
 .net{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b040;margin:0 4px 1px 0;vertical-align:middle}.net.on{background:#5fd17a}.net.off{background:#9aa0aa}
 </style>
@@ -70,7 +71,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="view">
 <canvas id="scene" aria-label="3D 가상 교회 화면. 바닥을 누르면 양이 걸어가고, 의자나 벤치를 누르면 앉아요. 끌면 화면이 돌아가요"></canvas>
 <div id="load">교회를 짓는 중이에요…</div>
-<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><a id="nowH" href="music.html" target="_blank" hidden></a></div>
+<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><button type="button" id="hyBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>찬송가 듣기</span></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
 
 <style>
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
@@ -275,7 +276,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button data-a="wall" data-sc="f"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>사진 벽</button>
 <button class="main" data-a="gdSeed" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2.5-5 6.5-5 0 3.4-2.5 5-6.500 5z"/></svg>씨앗 심기</button>
 <button data-a="gdWater" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>물·먹이</button>
-<button data-a="gdHarvest" data-sc="y"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 10H6z"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M9 14v3M12 14v3M15 14v3"/></svg>수확하기</button>
+<button data-a="gdHarvest" data-sc="y"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 10H6z"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M9 14v3M12 14v3M15 14v3"/></svg>일괄 수확</button>
 <button data-a="gdZone" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>구역</button>
 <button data-a="gdBasket" data-sc="y"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4M10 12h4"/></svg>수확함</button>
 <button data-a="mural" data-sc="p"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>벽화</button>
@@ -321,9 +322,10 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1222p"></script>
-<script src="hymns.js?v=1222p"></script>
-<script src="garden.js?v=1222p"></script>
+<script src="content.js?v=1222q"></script>
+<script src="hymns.js?v=1222q"></script>
+<script src="fish.js?v=1222q"></script>
+<script src="garden.js?v=1222q"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -404,11 +406,13 @@ function hyTick(){if(!hymnOn||HY.synth||!HY.el)return;const c=window.hymnAt(HY.m
 function hyLabel(){const e=$('nowH');e.hidden=!hymnOn;if(!hymnOn)return;const h=HY.h;e.textContent='';const b=document.createElement('span'),q=document.createElement('small');if(HY.synth||!h){b.textContent='♪ 나 같은 죄인 살리신';q.textContent='오르간 반주'}else{b.textContent='♪ '+h.t;q.textContent=h.w+' · 출처 보기'}e.append(b,q)}
 function hymnStart(mode){hyUnlock();audio();if(!window.HYMNS)return;hymnEndSynth();HY.mode=mode;HY.key='';HY.fails=0;HY.synth=false;hymnOn=true;hyTick();if(!HY.key)hyLabel();clearInterval(HY.timer);HY.timer=setInterval(hyTick,1000);setHymnBtn();pres()}
 function hymnEndSynth(){clearTimeout(hymnEnd);hymnNodes.forEach(o=>{try{o.stop()}catch(e){}});hymnNodes=[]}
-function hymn(mode){mode=mode==='inst'?'inst':'voice';if(hymnOn&&HY.mode===mode){LS.set('hymn','off');stopHymn();toast('찬송을 껐어요. 버튼을 누르면 다시 들려요');return}LS.set('hymn',mode);hymnStart(mode)}
+function hymn(mode){mode=mode==='inst'?'inst':'voice';if(hymnOn&&HY.mode===mode){LS.set('hymn','off');HY.all=false;stopHymn();toast('찬송을 껐어요. 버튼을 누르면 다시 들려요');return}LS.set('hymn',mode);HY.all=true;hymnStart(mode)}
+/* 화면 왼쪽 위 버튼: 어느 장소에서나 켜고 끄기. 직접 켠 찬송은 장소를 옮겨도 이어져요 */
+$('hyBtn').onclick=()=>{if(hymnOn)hymn(HY.mode);else{const m=LS.get('hymn','voice');hymn(m==='inst'?'inst':'voice')}};
 function hymnAuto(){const m=LS.get('hymn','voice');if(m!=='off')hymnStart(m==='inst'?'inst':'voice')}
 function stopHymn(){hymnOn=false;clearInterval(HY.timer);hymnEndSynth();HY.key='';if(HY.el&&!HY.el.paused)hyFade(0,500,()=>{if(!hymnOn)HY.el.pause()});hyLabel();setHymnBtn();pres()}
 document.addEventListener('pointerup',()=>{if(HY.el&&HY.wait&&hymnOn){HY.wait=false;HY.key='';hyTick()}},true);
-function setHymnBtn(){[['bHymn','voice','찬송가 듣기','찬송가 끄기'],['bInst','inst','반주만 듣기','반주 끄기']].forEach(([i,m,a,b])=>{const e=$(i),on=hymnOn&&HY.mode===m;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=on?b:a})}
+function setHymnBtn(){[['bHymn','voice','찬송가 듣기','찬송가 끄기'],['bInst','inst','반주만 듣기','반주 끄기']].forEach(([i,m,a,b])=>{const e=$(i),on=hymnOn&&HY.mode===m;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=on?b:a});const h=$('hyBtn');h.classList.toggle('on',hymnOn);h.querySelector('span').textContent=hymnOn?'찬송가 끄기':'찬송가 듣기'}
 
 /* ================= actions ================= */
 let fx={goRoom(){},seatRandom(){},sparkle(){},hearts(){},bubble(){},enter(){},exit(){}};
@@ -567,9 +571,9 @@ const ACTS_UI={bible(){if(needEnter())return;document.querySelectorAll('.side').
  pray:startPray,candle:lightCandle,bell(){if(needEnter())return;bell()},hymn(){if(needEnter())return;hymn('voice')},inst(){if(needEnter())return;hymn('inst')},
  notes(){renderNotes();openS('sNotes')}
 };
-$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}const mine=PANEL[b.dataset.a]||[],same=mine.some(shown);if(window.DSD_BIBLE&&DSD_BIBLE.isOpen()){DSD_BIBLE.close();if(same)return}$('bigmap').hidden=true;document.querySelectorAll('.ov').forEach(o=>{if(!o.hidden){const x=o.querySelector('.exit');x&&x.click()}});if(b.dataset.a!=='go')$('goPop').hidden=true;if(same){mine.forEach(i=>{if(!shown(i))return;$(i).classList.contains('side')?closeS(i):$(i).hidden=true});panelSync();return}setTimeout(panelSync,60);ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DSD_FISH.stop();audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}const mine=PANEL[b.dataset.a]||[],same=mine.some(shown);if(window.DSD_BIBLE&&DSD_BIBLE.isOpen()){DSD_BIBLE.close();if(same)return}$('bigmap').hidden=true;document.querySelectorAll('.ov').forEach(o=>{if(!o.hidden){const x=o.querySelector('.exit');x&&x.click()}});if(b.dataset.a!=='go')$('goPop').hidden=true;if(same){mine.forEach(i=>{if(!shown(i))return;$(i).classList.contains('side')?closeS(i):$(i).hidden=true});panelSync();return}setTimeout(panelSync,60);ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
 $('goPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeGo();if(b.dataset.go)fx.goRoom(b.dataset.go)});
-function setRail(){$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(window.DSD_BIBLE&&DSD_BIBLE.isOpen())DSD_BIBLE.close();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':me.sc==='y'?'내 텃밭':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync()}
+function setRail(){document.body.classList.toggle('iny',me.sc==='y');document.body.classList.toggle('inc',me.sc==='c');$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(window.DSD_BIBLE&&DSD_BIBLE.isOpen())DSD_BIBLE.close();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':me.sc==='y'?'내 텃밭':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync()}
 
 /* ================= who is here now: Supabase (own site) or Claude room (artifact) ================= */
 let room=null,peers=[],lastPres=0,presTimer=null,NET='solo';
@@ -702,13 +706,14 @@ function textTex(text,w,h,font,fg,bg){return canvasTex(w,h,(x)=>{if(bg){x.fillSt
    ================================================================ */
 /* 건물 지붕 전광판 — content.js의 cafeBoard(식당) · schoolBoard(공부방). 사진만 보이고, 누르면 안내 창 → '○○ 이동하기' */
 const BOARDS={};
-function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})[key]||{},src=safeSrc(CB.src);if(!src)return;const fr=M('#1d1f23',{metalness:.6,roughness:.35}),lg=bw/2-.5;
- [-lg,lg].forEach(x=>box(.28,y0-roof,.28,fr,x,(y0+roof)/2,z,par));box(bw+1.15,.2,.6,fr,0,roof+.15,z,par);box(bw+.4,bh+.4,.3,fr,0,y0+bh/2,z,par,key);
- const cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*bh/bw);const tx=new T.CanvasTexture(cv);tx.anisotropy=4;
- const scr=new T.Mesh(new T.PlaneGeometry(bw,bh),new T.MeshBasicMaterial({map:tx}));scr.position.set(0,y0+bh/2,z+.17);scr.userData.hit=key;P.hits.push(scr);par.add(scr);
- const draw=im=>{const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#14161b';x.fillRect(0,0,W,H);if(im){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}tx.needsUpdate=true};
- draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
- BOARDS[key]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})}
+function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})[key]||{},L=(Array.isArray(CB.src)?CB.src:[CB.src]).map(safeSrc).filter(Boolean),n=L.length;if(!n)return;const fr=M('#1d1f23',{metalness:.6,roughness:.35}),W0=bw*n,lg=W0/2-.5;
+ for(let i=0;i<=n;i++)box(.28,y0-roof,.28,fr,-lg+2*lg*i/n,(y0+roof)/2,z,par);box(W0+(n>1?.4:1.15),.2,.6,fr,0,roof+.15,z,par);box(W0+.4,bh+.4,.3,fr,0,y0+bh/2,z,par,key);
+ /* 사진이 여러 장이면 같은 크기로 옆으로 이어 붙여요 */
+ L.forEach((src,i)=>{const cv=document.createElement('canvas');cv.width=n>1?768:1024;cv.height=Math.round(cv.width*bh/bw);const tx=new T.CanvasTexture(cv);tx.anisotropy=4;const id=i?key+i:key;
+  const scr=new T.Mesh(new T.PlaneGeometry(bw,bh),new T.MeshBasicMaterial({map:tx}));scr.position.set((i-(n-1)/2)*bw,y0+bh/2,z+.17);scr.userData.hit=id;P.hits.push(scr);par.add(scr);
+  const draw=im=>{const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#14161b';x.fillRect(0,0,W,H);if(im){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}tx.needsUpdate=true};
+  draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
+  BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
 {
  const S=P.scene;S.fog=new T.Fog('#d4e6f4',55,140);
@@ -1568,7 +1573,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=curCam();
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(pinch0/Math.max(20,d),c.radBase*.4,c.radBase*4);placeCam();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.moved=true;
- if(drag.moved){c.az=drag.az-dx*.002;c.el=clamp(drag.el+dy*.0017,me.sc==='p'||me.sc==='y'?.08:.12,1.2);placeCam()}});
+ if(drag.moved){c.az=drag.az-dx*.002;if(DSD_FISH.on)DSD_FISH.drag();c.el=clamp(drag.el+dy*.0017,DSD_FISH.on?.45:me.sc==='p'||me.sc==='y'?.08:.12,DSD_FISH.on?1.45:1.2);placeCam()}});
 function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved){if(shown('goPop'))closeGo();else tap(e)};drag=null;pinch0=0}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(c.rad*(1+e.deltaY*.001),c.radBase*.4,c.radBase*4);placeCam()},{passive:false});
@@ -1576,7 +1581,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(
 /* ---------- tapping & walking ---------- */
 const ray=new T.Raycaster(),ndc=new T.Vector2(),floorPlane=new T.Plane(new T.Vector3(0,1,0),0);
 function tap(e){
- if(!entered)return;audio();
+ if(!entered)return;audio();if(DSD_FISH.on){DSD_FISH.tap();return}
  const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  ray.setFromCamera(ndc,cam);const S=SC[me.sc];
  if(pickMode&&me.sc==='c'){
@@ -1597,6 +1602,7 @@ function tap(e){
   if(k==='snowman'){toast('눈사람이 반갑게 인사해요. 따뜻한 겨울 보내세요');return}
   if(typeof k==='string'&&/^room\d$/.test(k)){toast(k.slice(4)+'호실은 공사 중이에요. 새로운 공간이 곧 들어와요');return}
   if(k==='door'){if(me.sc==='p'){walkTo(0,-12.8,'enter')}else if(me.sc==='c'){walkTo(0,10.1,'exit')}else{walkTo(0,7.4,'exit')}return}
+  if(k==='fish'){DSD_GARDEN.close();walkTo(DSD_FISH.STAND[0],DSD_FISH.STAND[1],'fish');return}
   if(k==='garden'){walkTo(-15.6,8.2,'enterY');return}
   if(k==='gexit'){walkTo(30,8.2,'exit');return}
   if(k.k==='plot'){const o=Y_.plots[k.i];DSD_GARDEN.close();Y_.mark(k.i);walkTo(o.sx,o.sz,'plot:'+k.i);return}
@@ -1644,8 +1650,8 @@ function switchTo(sc,then){
  if(busy)return;busy=true;$('fade').classList.add('on');chime();
  setTimeout(()=>{
   document.querySelectorAll('.side:not([hidden])').forEach(s=>closeS(s.id));
-  if(hymnOn&&sc!=='c')stopHymn();pickMode=false;const from=me.sc;
-  me.sc=sc;me.seat=-1;me.target=-1;me.act='idle';me.goal='';const sp=SC[sc].spawn;me.x=sp.x;me.z=sp.z;me.r=sp.r;me.y=0;DSD_GARDEN.close();
+  if(hymnOn&&sc!=='c'&&!HY.all)stopHymn();pickMode=false;const from=me.sc;
+  me.sc=sc;me.seat=-1;me.target=-1;me.act='idle';me.goal='';const sp=SC[sc].spawn;me.x=sp.x;me.z=sp.z;me.r=sp.r;me.y=0;DSD_FISH.stop();DSD_GARDEN.close();
   const jr=k=>r2((Math.random()-.5)*k);
   if(sc==='c')me.path=[{x:jr(1.4),z:r2(6+Math.random()*1.2)}];
   else if(isRoom(sc))me.path=[{x:jr(3),z:r2(4.8+Math.random()*1.2)}];
@@ -1658,7 +1664,7 @@ function switchTo(sc,then){
   const c=SC[sc].cam;c.az=0;if(sc==='c')c.target.set(0,1.4,2.9);else if(isRoom(sc))c.target.set(0,1.2,2.5);else c.target.set(me.x,1,me.z-3);
   if(myLamb){disposeLamb(myLamb);myLamb=null}
   for(const [k,L] of peerLambs){disposeLamb(L);peerLambs.delete(k)}
-  setRail();updCount();placeCam();pres(true);if(sc==='c'){hymnAuto();DSD_STAT('chapel')}
+  setRail();updCount();placeCam();pres(true);if(sc==='c'){if(!hymnOn)hymnAuto();DSD_STAT('chapel')}
   $('fade').classList.remove('on');busy=false;
   toast(sc==='y'?DSD_GARDEN.hello():sc==='c'?'예배당에 들어왔어요. 의자를 누르면 앉아요':sc==='r'?'식당이에요. 벽의 사진과 식단표를 둘러보세요':sc==='s'?'공부방이에요. 의자를 누르면 앉아요':sc==='g'?'뽑기방이에요. 마음에 드는 기계를 누르세요':sc==='f'?'사진관이에요. 부스를 누르면 촬영해요':'만남의 광장이에요. 벤치에 앉거나 인사해 보세요');
   if(then)setTimeout(then,500);
@@ -1667,7 +1673,7 @@ function switchTo(sc,then){
 fx.enter=then=>{if(me.sc==='c'){then&&then();return}switchTo('c',then)};
 fx.exit=()=>{if(me.sc==='p')return;switchTo('p')};
 fx.goRoom=sc=>{if(me.sc===sc)return;switchTo(sc)};DSD_GARDEN.fx=(x,y,z,n)=>fx.sparkle(x,y,z,n);DSD_GARDEN.love=o=>fx.hearts(o.x,2,o.z,Y_.scene);
-DSD_GARDEN.jump=(x,z)=>{if(me.sc!=='y')return;$('fade').classList.add('on');setTimeout(()=>{me.path=[];me.seat=-1;me.target=-1;me.goal='';me.act='idle';me.x=x;me.z=z;me.r=Math.PI;Y_.cam.az=0;Y_.cam.target.set(x,1,z-3);placeCam();pres(true);$('fade').classList.remove('on')},420)};
+DSD_GARDEN.jump=(x,z,then)=>{if(me.sc!=='y')return;$('fade').classList.add('on');setTimeout(()=>{me.path=[];me.seat=-1;me.target=-1;me.goal='';me.act='idle';me.x=x;me.z=z;me.r=Math.PI;Y_.cam.az=0;Y_.cam.target.set(x,1,z-3);placeCam();pres(true);$('fade').classList.remove('on');if(then)then()},420)};
 P.spawn={x:0,z:-12.4,r:0};
 
 /* ---------- 골목 기능 연결 ---------- */
@@ -1731,7 +1737,7 @@ function drawMap(cv,cx,cz,sc,full){const x=cv.getContext('2d'),W=cv.width,H=cv.h
  try{others().forEach(o=>{if(o.sc!=='p')return;x.fillStyle='#ffffff';x.beginPath();x.arc(X(o.x),Z(o.z),Math.max(3,.6*sc),0,7);x.fill()})}catch(e){}
  }const px=X(me.x),pz=Z(me.z),rr=Math.max(6,1*sc);x.save();x.translate(px,pz);x.rotate(-me.r);x.fillStyle=me.sc==='y'?'#ff5a3c':'#f2c46d';x.strokeStyle='#1d1f23';x.lineWidth=2;x.beginPath();x.moveTo(0,rr*1.6);x.lineTo(rr,-rr*.8);x.lineTo(-rr,-rr*.8);x.closePath();x.fill();x.stroke();x.restore();
  x.fillStyle=me.sc==='y'?'#7a1f0c':'#f2c46d';x.font=`700 ${Math.max(11,fs*.9)}px "Gowun Dodum",sans-serif`;x.fillText('나',px,pz-rr*2.2)}
-window.updMini=()=>{const show=entered&&(me.sc==='p'||me.sc==='y');$('mini').hidden=!show;$('bagBtn').hidden=!entered;$('bagBtn').classList.toggle('up',!show);if(!show)$('bigmap').hidden=true};
+window.updMini=()=>{const show=entered&&(me.sc==='p'||me.sc==='y');$('mini').hidden=!show;$('bagBtn').hidden=!entered;$('hyBtn').hidden=!entered;$('bagBtn').classList.toggle('up',!show);if(!show)$('bigmap').hidden=true};
 setInterval(()=>{if($('mini').hidden)return;drawMap($('mini'),me.x,me.z,264/60,false);if(!$('bigmap').hidden)drawBig()},150);
 let bigSc=1;function drawBig(){const cv=$('bigCv'),E=P.EXT||0;drawMap(cv,me.sc==='y'?3.5:-3.5,E/2,bigSc,true)}
 $('mini').onclick=()=>{const cv=$('bigCv'),E=P.EXT||0,availH=Math.min(innerHeight-90,900),availW=Math.min(innerWidth-40,900),wW=75,wH=E+72,dpr=Math.min(2,devicePixelRatio||1),s=Math.min(availW/wW,availH/wH);cv.style.width=(wW*s)+'px';cv.style.height=(wH*s)+'px';cv.width=Math.round(wW*s*dpr);cv.height=Math.round(wH*s*dpr);bigSc=s*dpr;$('bigmap').hidden=false;drawBig()};
@@ -1752,7 +1758,7 @@ function frame(now){
    const p=me.path[0],dx=p.x-me.x,dz=p.z-me.z,d=Math.hypot(dx,dz),sp=5.2*dt;
    me.act='walk';if(d>.01)me.r=Math.atan2(dx,dz);
    if(d<=sp){me.x=p.x;me.z=p.z;me.path.shift();
-    if(!me.path.length){if(me.target>=0){me.seat=me.target;me.act='sit';me.r=S.seats[me.seat].r;if(me.goal==='pray'){me.goal='';setTimeout(beginPray,300)}}else{me.act='idle';if(me.goal==='enter')fx.enter();else if(me.goal==='exit')fx.exit();else if(me.goal==='enterR')switchTo('r');else if(me.goal==='enterS')switchTo('s');else if(me.goal==='enterG')switchTo('g');else if(me.goal==='enterF')switchTo('f');else if(me.goal==='enterY')switchTo('y');else if(me.goal.startsWith('plot:')){const n=+me.goal.slice(5),o=Y_.plots[n];me.r=Math.atan2(o.x-me.x,o.z-me.z);DSD_GARDEN.openPlot(n)}else if(me.goal.startsWith('use:')){const k=me.goal.slice(4);me.r=SC[me.sc].stand[k].r;useThing(k)}me.goal=''}}}
+    if(!me.path.length){if(me.target>=0){me.seat=me.target;me.act='sit';me.r=S.seats[me.seat].r;if(me.goal==='pray'){me.goal='';setTimeout(beginPray,300)}}else{me.act='idle';if(me.goal==='enter')fx.enter();else if(me.goal==='exit')fx.exit();else if(me.goal==='enterR')switchTo('r');else if(me.goal==='enterS')switchTo('s');else if(me.goal==='enterG')switchTo('g');else if(me.goal==='enterF')switchTo('f');else if(me.goal==='enterY')switchTo('y');else if(me.goal==='fish'){me.r=Math.PI;DSD_FISH.start()}else if(me.goal.startsWith('plot:')){const n=+me.goal.slice(5),o=Y_.plots[n];me.r=Math.atan2(o.x-me.x,o.z-me.z);DSD_GARDEN.openPlot(n)}else if(me.goal.startsWith('use:')){const k=me.goal.slice(4);me.r=SC[me.sc].stand[k].r;useThing(k)}me.goal=''}}}
    else{const nx=me.x+dx/d*sp,nz=me.z+dz/d*sp;if(S.inObs&&!me.goal&&S.inObs(nx,nz)){if(!S.inObs(nx,me.z))me.x=nx;else if(!S.inObs(me.x,nz))me.z=nz;else{me.path=[];me.act='idle'}}else{me.x=nx;me.z=nz}}
    if(me.sc==='p'){const r=Math.hypot(me.x,me.z);if(r<3.1&&r>0){me.x*=3.1/r;me.z*=3.1/r}}
    pres();
@@ -1762,7 +1768,7 @@ function frame(now){
   myLamb.x=me.x;myLamb.z=me.z;myLamb.y=me.y;
   poseLamb(myLamb,{act:me.act,nick:'나',seated:(me.seat>=0&&!me.path.length)||!!me.ride},t);
   if(me.act==='pray'&&rnd()<dt*5)fx.sparkle(me.x,me.y+1.3,me.z,1);
-  if(S.cam.follow){const c=S.cam,room=isRoom(me.sc),tx=me.sc==='c'?me.x*.5:room?me.x*.4:me.x,tz=me.sc==='c'?clamp(me.z-3.5,-7,3):room?clamp(me.z-3,-5,2.5):me.z-3;c.target.x+=(tx-c.target.x)*Math.min(1,dt*1);c.target.z+=(tz-c.target.z)*Math.min(1,dt*1);placeCam()}
+  if(DSD_FISH.on&&me.sc==='y'){DSD_FISH.cam(S.cam,dt);placeCam()}else if(S.cam.follow){if(me.sc==='y')S.cam.target.y+=(1-S.cam.target.y)*Math.min(1,dt*3);const c=S.cam,room=isRoom(me.sc),tx=me.sc==='c'?me.x*.5:room?me.x*.4:me.x,tz=me.sc==='c'?clamp(me.z-3.5,-7,3):room?clamp(me.z-3,-5,2.5):me.z-3;c.target.x+=(tx-c.target.x)*Math.min(1,dt*1);c.target.z+=(tz-c.target.z)*Math.min(1,dt*1);placeCam()}
  }
  npcTick(t,dt);
  /* peers */
@@ -1816,9 +1822,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222p"></script>
-<script src="bible.js?v=1222p"></script>
-<script src="mind.js?v=1222p"></script>
+<script src="mural.js?v=1222q"></script>
+<script src="bible.js?v=1222q"></script>
+<script src="mind.js?v=1222q"></script>
 <script>
 /* 첫 화면 모금 소개 + 방문 세기 */
 (()=>{const $=i=>document.getElementById(i),C=window.CENTER_CONTENT||{},t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),L=Array.isArray(C.ad)?C.ad:[],f=L.find(a=>a&&a.gate&&(!a.starts||t>=a.starts)&&(!a.ends||t<=a.ends)&&/^https:\/\/[^\s"'<>]+$/.test(a.link||''));
@@ -1844,6 +1850,6 @@ try{const K='dsd.seen',last=localStorage.getItem(K);if(!window.DSD_DB||localStor
 (async()=>{try{const db=window.DSD_DB;if(!db)return;const {data}=await db.auth.getSession();if(!data||!data.session)return;const r=await db.rpc('dsd_is_admin');if(r.data!==true)return;
  window.DSD_ALL=true;try{localStorage.setItem('dsd.nostat','1')}catch(e){}DSD.saveAcc(DSD.accState());if(localStorage.getItem('dsd.adm')!=='1'){localStorage.setItem('dsd.adm','1');DSD.toast('관리자로 확인됐어요. 소품을 모두 쓸 수 있어요')}}catch(e){}})();
 </script>
-<script src="alley.js?v=1222p"></script>
+<script src="alley.js?v=1222q"></script>
 </body>
 </html>
