@@ -384,3 +384,54 @@ end $$;
 revoke all on function public.stat_hit(text) from public;
 grant execute on function public.stat_hit(text) to anon, authenticated;
 notify pgrst, 'reload schema';
+-- ── 계정 저장 (카카오·구글로 저장한 이용자의 소품·텃밭·낚시 기록) ─────────
+create table if not exists public.user_saves (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null,
+  ver integer not null default 1,
+  updated_at timestamptz not null default now(),
+  constraint user_saves_size check (jsonb_typeof(data) = 'object' and octet_length(data::text) < 60000)
+);
+alter table public.user_saves enable row level security;
+revoke all on public.user_saves from anon, authenticated;
+grant select on public.user_saves to authenticated;
+drop policy if exists "own save read" on public.user_saves;
+create policy "own save read" on public.user_saves for select to authenticated using (user_id = auth.uid());
+
+-- 저장: 내 것만. p_ver가 서버와 다르면(다른 기기에서 먼저 저장) -1
+create or replace function public.save_put(p_data jsonb, p_ver integer) returns integer
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid(); v integer;
+begin
+  if u is null then raise exception 'LOGIN'; end if;
+  if p_data is null or jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) >= 60000 then raise exception 'BAD_DATA'; end if;
+  if coalesce(p_ver, 0) = 0 then
+    insert into user_saves(user_id, data) values (u, p_data) on conflict (user_id) do nothing returning ver into v;
+  else
+    update user_saves set data = p_data, ver = ver + 1, updated_at = now() where user_id = u and ver = p_ver returning ver into v;
+  end if;
+  return coalesce(v, -1);
+end $$;
+revoke all on function public.save_put(jsonb, integer) from public, anon;
+grant execute on function public.save_put(jsonb, integer) to authenticated;
+
+-- 저장 기록과 계정 삭제 (본인만, 관리자 계정은 제외)
+create or replace function public.save_leave() returns boolean
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then return false; end if;
+  if dsd_is_admin() then delete from user_saves where user_id = u; return true; end if;
+  delete from auth.users where id = u;
+  return true;
+end $$;
+revoke all on function public.save_leave() from public, anon;
+grant execute on function public.save_leave() to authenticated;
+
+-- 관리자 확인: 이메일 확인을 마친 계정만 인정
+create or replace function public.dsd_is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from auth.users u join public.dsd_admins a on lower(a.email) = lower(u.email)
+                 where u.id = auth.uid() and u.email_confirmed_at is not null);
+$$;
+notify pgrst, 'reload schema';

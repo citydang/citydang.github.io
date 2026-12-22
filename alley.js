@@ -116,7 +116,7 @@ D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=
   side.append(g);if(!own.length)side.append(mk('p','mt','아직 뽑은 소품이 없어요.'));
   if(tab==='fur'&&own.length){const f=sel&&find(sel);side.append(mk('p','mt',sel?'양의 털이나 얼굴을 누르면 그 자리에 붙어요. 붙인 뒤 끌면 옮겨져요. 뒤쪽은 양을 돌려서 붙이세요.':`장식을 하나 고른 뒤 양을 누르세요. ${FURMAX}개까지 붙일 수 있어요.`));
    if(f){const l=mk('label','sl','크기'),i=document.createElement('input');i.type='range';i.min=.6;i.max=1.8;i.step=.1;i.value=f.s;i.oninput=()=>{f.s=+i.value;draw()};i.onchange=save;l.append(i);side.append(l,btn('chip','이 장식 떼기',()=>{st.wear.fur=st.wear.fur.filter(q=>q!==f);save();render();draw()}))}}
-  side.append(btn('big sub',SLOTN[tab]+' 소품 뽑으러 가기',()=>{alive=false;close(el);D.visit('g',tab)}),btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.visit('f','b1')}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. 소품은 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.'))};
+  side.append(btn('big sub',SLOTN[tab]+' 소품 뽑으러 가기',()=>{alive=false;close(el);D.visit('g',tab)}),btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.visit('f','b1')}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. '+(window.DSD_SAVE&&DSD_SAVE.on?'소품은 계정에 자동으로 저장되고 있어요.':'소품은 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.')));if(window.DSD_SAVE)DSD_SAVE.row(side)};
  render();draw()};
 
 /* ---------- 내 소품 (보관함) ---------- */
@@ -165,7 +165,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  const key=e=>{if($('bagOv')&&!$('bagOv').hidden)return;if(el.querySelector('.res'))return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();tapMove(m[0],m[1])}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('cDrop').click()}};addEventListener('keydown',key);addEventListener('resize',fit);
  const anim=(ms,fn)=>new Promise(r=>{const t0=performance.now();const f=t=>{if(!alive)return r();const k=Math.max(0,Math.min(1,(t-t0)/ms));fn(k);draw();k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
  const to=(o,p,v,ms)=>{const a=o[p];return anim(ms,k=>{o[p]=a+(v-a)*k})};
- const give=id=>{const s=D.accState();if(!s.own.includes(id)){s.own.push(id);D.saveAcc(s)}const c=clawDay();c.miss=0;D.LS.set('claw',c);info();if(alive)result(id)};
+ const give=id=>{const s=D.accState();if(!s.own.includes(id)){s.own.push(id);D.saveAcc(s)}const c=clawDay();c.miss=0;D.LS.set('claw',c);info();if(alive)result(id);if(window.DSD_SAVE)DSD_SAVE.got('claw')};
  const lose=t=>{const c=clawDay();c.miss=(c.miss||0)+1;D.LS.set('claw',c);info();say(t+(c.n<3?' 한 번 더 해 볼까요?':' 내일 다시 만나요.'))};
  $('cDrop').onclick=async()=>{if(busy)return;const pool=poolOf(part0);if(!pool.length){say('이 기계의 소품은 모두 모았어요. 다른 기계를 골라 보세요');return}const c=clawDay();if(c.n>=3){say('오늘 뽑기 3번을 모두 했어요. 자정에 다시 채워져요');return}
   busy=true;$('cDrop').disabled=true;c.n++;D.LS.set('claw',c);info();const sure=(window.DSD_ALL||c.n===3)&&c.miss>=2;

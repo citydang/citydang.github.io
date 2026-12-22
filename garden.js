@@ -278,7 +278,7 @@ const sparkle=i=>{const o=G.Y.plots[i];if(G.fx)G.fx(o.x,1.3,o.z,7)};
 G.close=()=>{pop.hidden=true;document.body.classList.remove('gdopen');view=null;if(G.Y)G.Y.mark(-1);if(window.DSD_PANEL)DSD_PANEL()};
 const open=(v,html)=>{view=v;pop.innerHTML=html;pop.hidden=false;document.body.classList.add('gdopen');$('goPop').hidden=true;pop.scrollTop=0;pop.querySelector('.cls').onclick=G.close;if(window.DSD_PANEL)DSD_PANEL()};
 const head=t=>`<div class="goh"><b>${t}</b>${XB}</div>`;
-const keepNote=()=>`<p>${window.DSD_INAPP?`${window.DSD_INAPP} 안에서 심은 밭은 이 창에만 저장돼요. 오래 키우려면 <b>인터넷 브라우저로 열어서</b> 심어 주세요.`:'텃밭은 <b>지금 쓰는 이 브라우저에만</b> 저장돼요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라져요.'}</p>`;
+const keepNote=()=>window.DSD_SAVE&&DSD_SAVE.on?'<p>텃밭은 <b>계정에 자동으로 저장</b>되고 있어요.</p>':`<p>${window.DSD_INAPP?`${window.DSD_INAPP} 안에서 심은 밭은 이 창에만 저장돼요. 오래 키우려면 <b>인터넷 브라우저로 열어서</b> 심어 주세요.`:'텃밭은 <b>지금 쓰는 이 브라우저에만</b> 저장돼요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라져요.'}</p>`;
 const count=(d,f,z)=>{const now=Date.now();return d.p.filter((q,i)=>q&&(!z||zoneOf(i)===z)&&f(q,now)).length};
 const planted=d=>d.p.some((q,i)=>q&&!fixOf(i));
 /* 칸을 눌렀을 때 */
@@ -299,14 +299,14 @@ function openSeeds(i){const d=load(),zk=zoneOf(i),Z=ZONES[zk],em=d.p.filter((q,k
  pop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>plant(b.dataset.c,i))}
 function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!q&&(k===i||(all&&zoneOf(k)===zoneOf(i))))to.push(k)});if(!to.length){toast('이미 심은 밭이에요');G.close();return}
  to.forEach(k=>d.p[k]={c,g:0,w:now});if(!store(d)){toast('이 브라우저에서는 저장이 막혀 있어요. 다른 브라우저로 열어 주세요');return}
- all=false;sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${CROPS[c].tt} 뒤에 수확해요`)}
+ all=false;sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${CROPS[c].tt} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
 function water(list){const d=load(),now=Date.now();let n=0,f=0,s=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&thirsty(q,now)){q.g=grown(q,now);q.w=now;CROPS[q.c].k==='pet'?f++:n++;if(s++<8)sparkle(k)}});
  if(!s){toast(count(d,ripe)?'다 자란 것이 있어요. 수확해 주세요':'지금은 모두 촉촉하고 배불러요');return}
  store(d);sync();if(view)G.close();toast([n?`${n}곳에 물`:'',f?`동물 ${f}곳에 먹이`:''].filter(Boolean).join(', ')+(f?'를 줬어요':'을 줬어요'))}
 function harvest(list){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+1;const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
  const news=[];Object.keys(got).forEach(c=>{const b=d.h[c];d.h[c]=b+got[c];if(CROPS[c].acc&&b<CROPS[c].need&&d.h[c]>=CROPS[c].need)news.push(c)});store(d);grant(d);sync();
- const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+more)}}
+ const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+more)}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
 /* 수확 소품 */
 function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;KEYS.forEach(c=>{const a=CROPS[c].acc;if(a&&d.h[c]>=CROPS[c].need&&!s.own.includes(a)){s.own.push(a);ch=true}});if(ch)DSD.saveAcc(s)}
 const wearIt=a=>{const s=DSD.accState();s.wear[DSD.ACC[a].slot]=a;DSD.saveAcc(s);G.close();toast(DSD.ACC[a].n+' 착용했어요')};

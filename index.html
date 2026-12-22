@@ -63,7 +63,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .hud h1{margin:0;font:700 clamp(18px,2.6vw,26px)/1.1 "Gowun Batang",serif;color:var(--gold2)}
 .hud p{margin:0;font-size:13px;color:#e8e3d6}
 .hud b{color:var(--gold2);font-weight:400}
-#hyBtn{pointer-events:auto;justify-self:start;display:flex;align-items:center;gap:7px;min-height:44px;margin-top:4px;padding:0 15px 0 11px;border:1px solid rgba(242,210,138,.6);border-radius:14px;background:rgba(20,27,44,.9);color:var(--gold2);font:700 15px "Gowun Dodum",sans-serif;text-shadow:none}#hyBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#hyBtn.on{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08}#hyBtn[hidden],.inc #hyBtn{display:none}
+#hyBtn{pointer-events:auto;justify-self:start;display:grid;place-items:center;width:44px;height:44px;margin-top:4px;padding:0;border:1px solid rgba(242,210,138,.6);border-radius:13px;background:rgba(20,27,44,.9);color:var(--gold2)}#hyBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#hyBtn.on{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08}#hyBtn[hidden],.inc #hyBtn{display:none}
 #nowH{pointer-events:auto;justify-self:start;max-width:min(330px,58vw);margin-top:3px;padding:6px 12px;border-radius:12px;background:rgba(20,27,44,.82);border:1px solid rgba(242,210,138,.45);color:#f2d28a;font-size:13px;line-height:1.4;text-decoration:none;text-shadow:none}#nowH[hidden]{display:none}#nowH small{display:block;color:#c3c8d4;font-size:11.5px}
 .net{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b040;margin:0 4px 1px 0;vertical-align:middle}.net.on{background:#5fd17a}.net.off{background:#9aa0aa}
 </style>
@@ -71,7 +71,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="view">
 <canvas id="scene" aria-label="3D 가상 교회 화면. 바닥을 누르면 양이 걸어가고, 의자나 벤치를 누르면 앉아요. 끌면 화면이 돌아가요"></canvas>
 <div id="load">교회를 짓는 중이에요…</div>
-<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><button type="button" id="hyBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>찬송가 듣기</span></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
+<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
 
 <style>
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
@@ -112,7 +112,7 @@ html,body{overscroll-behavior:none}
 .side h3{font:700 21px/1.2 "Gowun Batang",serif;margin:0 0 10px;color:var(--gold2)}
 .cls{float:right;position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;min-height:44px;margin:-4px 0 6px 10px;padding:0 16px 0 12px;border:0;border-radius:999px;background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;font:700 15px "Gowun Dodum",sans-serif;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.35)}.cls svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 #bigmap #bmX{width:auto;height:44px;float:none;position:static;margin:0 0 0 auto;font-size:15px;padding:0 16px 0 12px;color:#2a1d08;background:linear-gradient(#f2d28a,#d9ad55)}
-@media(max-width:760px){.sopen #mini,.sopen #bagBtn,.sopen #rideOff{display:none!important}}
+@media(max-width:760px){.sopen #mini,.sopen #miniT,.sopen #rideOff{display:none!important}}
 #goPop{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;width:min(440px,calc(100% - 20px));background:rgba(20,27,44,.96);border:1px solid var(--gold);border-radius:18px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.45)}#goPop[hidden]{display:none}
 .goh{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 6px}.goh b{font:700 18px/1.2 "Gowun Batang",serif;color:var(--gold2)}.goh .cls{float:none;position:static;margin:0}
 .gog{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gog button{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}.gog button[hidden]{display:none}.gog svg{width:26px;height:26px;flex:none;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -284,6 +284,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button data-a="inst" data-sc="c" id="bInst" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>반주만 듣기</span></button>
 <button data-a="dress" data-sc="p r s g f"><svg viewBox="0 0 24 24"><path d="M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3c-.6 1.5-2.2 2.5-4 2.5S8.6 5.5 8 4z"/></svg>꾸미기</button>
 <button data-a="greet" data-sc="p"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 10h8"/></svg>인사하기</button>
+<button data-a="save" data-sc="p" hidden><svg viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500"/><path d="M12 20v-7M9.200 15.500L12 12.700l2.800 2.800"/></svg>저장하기</button>
 <button data-a="candle" data-sc="c"><svg viewBox="0 0 24 24"><path d="M12 3c1.8 2 2 3.6 0 5.2C10 6.6 10.2 5 12 3z"/><rect x="9.5" y="10" width="5" height="10" rx="1"/><path d="M6 21h12"/></svg>촛불 켜기</button>
 <button data-a="bell" data-sc="c"><svg viewBox="0 0 24 24"><path d="M6 17c1.2-1.4 1.5-3 1.5-6a4.5 4.5 0 0 1 9 0c0 3 .3 4.6 1.5 6z"/><path d="M5 17h14"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0"/><path d="M12 3v3.5"/></svg>종 치기</button>
 <button data-a="bible" data-sc="c"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M12 7v8M9 10h6"/></svg>성경 읽기</button>
@@ -306,12 +307,12 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <div id="toast" role="status"></div>
 <button id="rideOff" hidden>트레일에서 내리기</button>
 <canvas id="mini" width="264" height="264" hidden aria-label="미니맵 · 누르면 전체 지도"></canvas>
-<button id="bagBtn" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 9h14l1 11H4z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>내 소품</button>
+<button id="miniT" type="button" hidden></button>
 <div id="bigmap" hidden><div class="bmw"><div class="bmh"><b>도심당 지도</b><span>누른 곳으로 걸어가요</span><button id="bmX" class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div><canvas id="bigCv"></canvas></div></div>
 <style>
 #rideOff{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;padding:10px 18px;font:700 15px "Gowun Dodum",sans-serif;background:#f2c46d;color:#2a2e35;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #mini{position:absolute;top:10px;right:10px;width:132px;height:132px;border-radius:14px;background:rgba(14,20,34,.78);border:1px solid rgba(242,210,138,.45);z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
-#bagBtn{position:absolute;top:150px;right:10px;width:132px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(242,210,138,.6);border-radius:14px;background:rgba(20,27,44,.9);color:#f2d28a;font:700 15px "Gowun Dodum",sans-serif;z-index:4}#bagBtn.up{top:10px}#bagBtn[hidden]{display:none}
+#miniT{position:absolute;z-index:4;display:grid;place-items:center;padding:0;border:1px solid rgba(242,210,138,.6);background:rgba(20,27,44,.9);color:#f2d28a;box-sizing:border-box}#miniT svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#miniT{top:10px;right:10px;width:44px;height:44px;border-radius:13px}#miniT.op{top:146px;right:10px;width:44px;height:36px;border-radius:12px}#miniT[hidden],.gdopen #miniT,.fishing #miniT,.mopen #miniT,.bopen #miniT{display:none}
 #bigmap{position:absolute;inset:0;z-index:9;background:rgba(6,9,16,.72);display:grid;place-items:center}
 #bigmap[hidden]{display:none}
 .bmw{background:#141b2c;border:1px solid rgba(242,210,138,.4);border-radius:16px;padding:10px;max-height:calc(100% - 20px);display:flex;flex-direction:column}
@@ -322,10 +323,10 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1222q"></script>
-<script src="hymns.js?v=1222q"></script>
-<script src="fish.js?v=1222q"></script>
-<script src="garden.js?v=1222q"></script>
+<script src="content.js?v=1222r"></script>
+<script src="hymns.js?v=1222r"></script>
+<script src="fish.js?v=1222r"></script>
+<script src="garden.js?v=1222r"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -412,7 +413,7 @@ $('hyBtn').onclick=()=>{if(hymnOn)hymn(HY.mode);else{const m=LS.get('hymn','voic
 function hymnAuto(){const m=LS.get('hymn','voice');if(m!=='off')hymnStart(m==='inst'?'inst':'voice')}
 function stopHymn(){hymnOn=false;clearInterval(HY.timer);hymnEndSynth();HY.key='';if(HY.el&&!HY.el.paused)hyFade(0,500,()=>{if(!hymnOn)HY.el.pause()});hyLabel();setHymnBtn();pres()}
 document.addEventListener('pointerup',()=>{if(HY.el&&HY.wait&&hymnOn){HY.wait=false;HY.key='';hyTick()}},true);
-function setHymnBtn(){[['bHymn','voice','찬송가 듣기','찬송가 끄기'],['bInst','inst','반주만 듣기','반주 끄기']].forEach(([i,m,a,b])=>{const e=$(i),on=hymnOn&&HY.mode===m;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=on?b:a});const h=$('hyBtn');h.classList.toggle('on',hymnOn);h.querySelector('span').textContent=hymnOn?'찬송가 끄기':'찬송가 듣기'}
+function setHymnBtn(){[['bHymn','voice','찬송가 듣기','찬송가 끄기'],['bInst','inst','반주만 듣기','반주 끄기']].forEach(([i,m,a,b])=>{const e=$(i),on=hymnOn&&HY.mode===m;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=on?b:a});const h=$('hyBtn');h.classList.toggle('on',hymnOn);h.title=hymnOn?'찬송가 끄기':'찬송가 듣기';h.setAttribute('aria-label',h.title)}
 
 /* ================= actions ================= */
 let fx={goRoom(){},seatRandom(){},sparkle(){},hearts(){},bubble(){},enter(){},exit(){}};
@@ -567,13 +568,13 @@ const ACTS_UI={bible(){if(needEnter())return;document.querySelectorAll('.side').
  enterR(){if(needEnter())return;fx.goRoom('r')},gdSeed(){DSD_GARDEN.act('seed')},gdWater(){DSD_GARDEN.act('water')},gdHarvest(){DSD_GARDEN.act('harvest')},gdBasket(){DSD_GARDEN.act('basket')},gdZone(){DSD_GARDEN.act('zone')},enterS(){if(needEnter())return;fx.goRoom('s')},
  donate:()=>openDonate(),mural:()=>{if(window.openMural){openMural();DSD_STAT('mural_open')}},reports:()=>openReports(),menu:()=>openMenu(),photos(){openPhotos(me.sc==='r'?'meal':'study',0)},
  enterC(){if(needEnter())return;fx.enter()},exitC(){if(needEnter())return;fx.exit()},
- greet(){if(needEnter())return;openS('sGreet')},heart,
+ save(){if(window.DSD_SAVE)DSD_SAVE.open()},greet(){if(needEnter())return;openS('sGreet')},heart,
  pray:startPray,candle:lightCandle,bell(){if(needEnter())return;bell()},hymn(){if(needEnter())return;hymn('voice')},inst(){if(needEnter())return;hymn('inst')},
  notes(){renderNotes();openS('sNotes')}
 };
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DSD_FISH.stop();audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}const mine=PANEL[b.dataset.a]||[],same=mine.some(shown);if(window.DSD_BIBLE&&DSD_BIBLE.isOpen()){DSD_BIBLE.close();if(same)return}$('bigmap').hidden=true;document.querySelectorAll('.ov').forEach(o=>{if(!o.hidden){const x=o.querySelector('.exit');x&&x.click()}});if(b.dataset.a!=='go')$('goPop').hidden=true;if(same){mine.forEach(i=>{if(!shown(i))return;$(i).classList.contains('side')?closeS(i):$(i).hidden=true});panelSync();return}setTimeout(panelSync,60);ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
 $('goPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeGo();if(b.dataset.go)fx.goRoom(b.dataset.go)});
-function setRail(){document.body.classList.toggle('iny',me.sc==='y');document.body.classList.toggle('inc',me.sc==='c');$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(window.DSD_BIBLE&&DSD_BIBLE.isOpen())DSD_BIBLE.close();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':me.sc==='y'?'내 텃밭':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync()}
+function setRail(){document.body.classList.toggle('iny',me.sc==='y');document.body.classList.toggle('inc',me.sc==='c');$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(window.DSD_BIBLE&&DSD_BIBLE.isOpen())DSD_BIBLE.close();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':me.sc==='y'?'내 텃밭':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync();if(window.DSD_SAVE)DSD_SAVE.btn()}
 
 /* ================= who is here now: Supabase (own site) or Claude room (artifact) ================= */
 let room=null,peers=[],lastPres=0,presTimer=null,NET='solo';
@@ -601,7 +602,7 @@ function sbSend(force){
 function sbFx(k,i){if(sbCh)sbCh.send({type:'broadcast',event:'fx',payload:{id:myId,k,i}}).catch(()=>{})}
 function sbStart(cfg){
  try{
-  const cli=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{realtime:{params:{eventsPerSecond:8}}});
+  const cli=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{realtime:{params:{eventsPerSecond:8}},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dsd-rt'}});
   sbCh=cli.channel('forest-chapel',{config:{presence:{key:myId},broadcast:{self:false}}});
   sbCh.on('presence',{event:'sync'},()=>{
    const st=sbCh.presenceState(),seen=new Set();
@@ -1709,7 +1710,6 @@ window.DSD=Object.assign(window.DSD||{},{ACC,ACC_SLOTS,accState,accWear,normWear
 window.updRide=()=>{$('rideOff').hidden=!(me.ride&&me.sc==='p')};
 fx.board=()=>{if(me.sc!=='p'||me.ride)return;me.seat=-1;me.path=[];me.ride=true;updRide();toast('트레일에 탔어요. 천천히 한 바퀴 구경해요');pres(true)};
 $('rideOff').onclick=()=>{if(!me.ride)return;me.ride=false;const [x,z]=P.walk(me.x*.72,me.z);me.x=x;me.z=z;me.act='idle';updRide();toast('트레일에서 내렸어요');pres(true)};
-$('bagBtn').onclick=()=>{if(DSD.openBag)DSD.openBag()};
 /* ---------- 미니맵 ---------- */
 const MAPB=[
  {t:'r',x:-14,z:-26.2,w:28,h:11.8,c:'#e9e1d2',l:'예배당'},
@@ -1737,7 +1737,9 @@ function drawMap(cv,cx,cz,sc,full){const x=cv.getContext('2d'),W=cv.width,H=cv.h
  try{others().forEach(o=>{if(o.sc!=='p')return;x.fillStyle='#ffffff';x.beginPath();x.arc(X(o.x),Z(o.z),Math.max(3,.6*sc),0,7);x.fill()})}catch(e){}
  }const px=X(me.x),pz=Z(me.z),rr=Math.max(6,1*sc);x.save();x.translate(px,pz);x.rotate(-me.r);x.fillStyle=me.sc==='y'?'#ff5a3c':'#f2c46d';x.strokeStyle='#1d1f23';x.lineWidth=2;x.beginPath();x.moveTo(0,rr*1.6);x.lineTo(rr,-rr*.8);x.lineTo(-rr,-rr*.8);x.closePath();x.fill();x.stroke();x.restore();
  x.fillStyle=me.sc==='y'?'#7a1f0c':'#f2c46d';x.font=`700 ${Math.max(11,fs*.9)}px "Gowun Dodum",sans-serif`;x.fillText('나',px,pz-rr*2.2)}
-window.updMini=()=>{const show=entered&&(me.sc==='p'||me.sc==='y');$('mini').hidden=!show;$('bagBtn').hidden=!entered;$('hyBtn').hidden=!entered;$('bagBtn').classList.toggle('up',!show);if(!show)$('bigmap').hidden=true};
+window.updMini=()=>{const show=entered&&(me.sc==='p'||me.sc==='y');const op=LS.get('mini',1)!==0,T0=$('miniT');$('mini').hidden=!show||!op;T0.hidden=!show;T0.classList.toggle('op',op);T0.setAttribute('aria-label',op?'미니맵 접기':'미니맵 펼치기');T0.innerHTML=op?'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg>';$('hyBtn').hidden=!entered;if(!show)$('bigmap').hidden=true};
+/* 미니맵 접기·펼치기 (고른 상태를 기억해요) */
+$('miniT').onclick=()=>{LS.set('mini',LS.get('mini',1)!==0?0:1);updMini()};
 setInterval(()=>{if($('mini').hidden)return;drawMap($('mini'),me.x,me.z,264/60,false);if(!$('bigmap').hidden)drawBig()},150);
 let bigSc=1;function drawBig(){const cv=$('bigCv'),E=P.EXT||0;drawMap(cv,me.sc==='y'?3.5:-3.5,E/2,bigSc,true)}
 $('mini').onclick=()=>{const cv=$('bigCv'),E=P.EXT||0,availH=Math.min(innerHeight-90,900),availW=Math.min(innerWidth-40,900),wW=75,wH=E+72,dpr=Math.min(2,devicePixelRatio||1),s=Math.min(availW/wW,availH/wH);cv.style.width=(wW*s)+'px';cv.style.height=(wH*s)+'px';cv.width=Math.round(wW*s*dpr);cv.height=Math.round(wH*s*dpr);bigSc=s*dpr;$('bigmap').hidden=false;drawBig()};
@@ -1822,9 +1824,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222q"></script>
-<script src="bible.js?v=1222q"></script>
-<script src="mind.js?v=1222q"></script>
+<script src="mural.js?v=1222r"></script>
+<script src="bible.js?v=1222r"></script>
+<script src="mind.js?v=1222r"></script>
 <script>
 /* 첫 화면 모금 소개 + 방문 세기 */
 (()=>{const $=i=>document.getElementById(i),C=window.CENTER_CONTENT||{},t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),L=Array.isArray(C.ad)?C.ad:[],f=L.find(a=>a&&a.gate&&(!a.starts||t>=a.starts)&&(!a.ends||t<=a.ends)&&/^https:\/\/[^\s"'<>]+$/.test(a.link||''));
@@ -1850,6 +1852,7 @@ try{const K='dsd.seen',last=localStorage.getItem(K);if(!window.DSD_DB||localStor
 (async()=>{try{const db=window.DSD_DB;if(!db)return;const {data}=await db.auth.getSession();if(!data||!data.session)return;const r=await db.rpc('dsd_is_admin');if(r.data!==true)return;
  window.DSD_ALL=true;try{localStorage.setItem('dsd.nostat','1')}catch(e){}DSD.saveAcc(DSD.accState());if(localStorage.getItem('dsd.adm')!=='1'){localStorage.setItem('dsd.adm','1');DSD.toast('관리자로 확인됐어요. 소품을 모두 쓸 수 있어요')}}catch(e){}})();
 </script>
-<script src="alley.js?v=1222q"></script>
+<script src="alley.js?v=1222r"></script>
+<script src="save.js?v=1222r"></script>
 </body>
 </html>
