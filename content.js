@@ -51,8 +51,8 @@ window.CENTER_CONTENT = {
   },
 
   business: {                       // 사이트 하단 사업자 정보 (나중에 입력)
-    name: '',                       // 상호
-    ceo: '',                        // 대표자
+    name: '다벤크',                 // 상호
+    ceo: '김준섭',                  // 대표자
     bizNo: '',                      // 사업자등록번호
     salesNo: '',                    // 통신판매업 신고번호
     address: '',                    // 주소

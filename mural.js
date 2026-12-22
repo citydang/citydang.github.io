@@ -80,6 +80,7 @@ view.appendChild(ov);
 const mm=document.createElement('div');mm.id='mModal';mm.hidden=true;mm.innerHTML='<div class="mcard" id="mCard"></div>';view.appendChild(mm);
 mm.addEventListener('click',e=>{if(e.target===mm)closeModal()});
 function gateLegal(){const b=BIZ,has=Object.values(b).some(Boolean),v=x=>x?esc(x):'-';return `<a href="terms.html" target="_blank">이용약관</a> · <a href="refund.html" target="_blank">환불정책</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a>`+`<details class="biz"><summary>사업자 정보</summary>상호 ${v(b.name)} · 대표자 ${v(b.ceo)}<br>사업자등록번호 ${v(b.bizNo)} · 통신판매업 신고번호 ${v(b.salesNo)}<br>주소 ${v(b.address)} · 연락처 ${v(b.phone)}${has?'':'<br>(사업자 정보는 준비 중이에요)'}</details>`}
+function sellerLine(){const b=BIZ,v=x=>x?esc(x):'준비 중';return `<p class="meta seller">판매자 ${v(b.name)} (대표 ${v(b.ceo)}) · 사업자등록번호 ${v(b.bizNo)}</p>`}
 function legalHTML(){const b=BIZ,v=x=>x?esc(x):'준비 중';return `<a href="terms.html" target="_blank">이용약관</a> · <a href="refund.html" target="_blank">환불정책</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a><br>상호 ${v(b.name)} · 대표자 ${v(b.ceo)} · 사업자등록번호 ${v(b.bizNo)} · 통신판매업 신고번호 ${v(b.salesNo)} · 주소 ${v(b.address)} · 연락처 ${v(b.phone)}`}
 {const gl=$$('gLegal');if(gl)gl.innerHTML=gateLegal()}
 
@@ -165,7 +166,7 @@ function stepConfirm(){
   const n=sel.size,p=season.price,live=PAY.mode==='live'&&!!PAY.tossClientKey&&!!DB;
   modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>양 캐릭터</td><td>${esc(WL(pick).n)}</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
   <label class="agree"><input type="checkbox" id="mAg"> 구매 후 환불이 어렵습니다. 색이 칠해진 칸은 환불되지 않는다는 내용을 확인했어요</label>
-  <p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>
+  <p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
   <div class="acts"><button id="mB">이전</button><button class="pri" id="mPay" disabled>${live?'결제하기':'결제 준비 중이에요'}</button></div>
   ${isAdmin?'<div class="acts"><button id="mTest" disabled>테스트 결제 (관리자 전용)</button></div>':''}`);
   const ag=$$('mAg'),pay=$$('mPay'),tb=$$('mTest');ag.onchange=()=>{pay.disabled=!(ag.checked&&live);if(tb)tb.disabled=!ag.checked};
@@ -192,7 +193,7 @@ async function startPay(test){
 }
 function loadToss(){return new Promise((res,rej)=>{if(window.TossPayments)return res();const s=document.createElement('script');s.src='https://js.tosspayments.com/v2/standard';s.onload=res;s.onerror=()=>rej(new Error('PG_NOT_READY'));document.head.appendChild(s)})}
 function stepDone(ono,list,test){hl=new Set(list||[]);redraw();
-  modal(`<h4>구매가 완료됐어요${test?' (테스트)':''}</h4><p>고른 칸에 색이 칠해졌어요.</p><p class="meta">주문번호</p><p class="ono">${esc(ono)}</p><p class="meta">이 주문번호로 '주문 조회'에서 내 칸의 위치를 다시 볼 수 있어요. 이 기기에도 저장해 두었어요.</p>
+  modal(`<h4>구매가 완료됐어요${test?' (테스트)':''}</h4><p>고른 칸에 색이 칠해졌어요.</p><p class="meta">주문번호</p><p class="ono">${esc(ono)}</p><p class="meta">이 주문번호로 '주문 조회'에서 내 칸의 위치를 다시 볼 수 있어요. 이 기기에도 저장해 두었어요.</p>${sellerLine()}
   <div class="acts"><button id="mCp">주문번호 복사</button><button class="pri" id="mOk">내 칸 보기</button></div>`);
   $$('mCp').onclick=async()=>{try{await navigator.clipboard.writeText(ono);tw(0,'주문번호를 복사했어요')}catch(e){tw(0,'길게 눌러 복사해 주세요')}};$$('mOk').onclick=closeModal}
 function stepLookup(){const mine=myOrders();
