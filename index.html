@@ -82,6 +82,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 html,body{overscroll-behavior:none}
 /* 휴대폰: 페이지를 늘 맨 위가 아닌 곳에 두어, 아래로 끌어도 앱(카카오톡·스레드 등)이 창을 닫지 않게 해요. 화면은 고정이라 보이는 모습은 같아요 */
 html.hold{height:auto;overflow-y:scroll;scrollbar-width:none}html.hold::-webkit-scrollbar{display:none}html.hold body{height:calc(100vh + 600px);overflow:visible}
+/* 끄는 동작은 내용이 넘치는 창 안에서만. 페이지 자체는 끌리지도 늘어나지도 않아요 */
+html.hold,html.hold body,html.hold #view{touch-action:none}html.hold #app{height:var(--ah,100dvh);bottom:auto}
+html.hold :is(#gate,.side,.side2,.bag,.res,.bbd,.mcard,#gdPop,#svPop,textarea){touch-action:pan-y;overscroll-behavior:none}html.hold #rail{touch-action:pan-x;overscroll-behavior:none}
 .gbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;width:100%;max-width:520px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px}
 .gbox h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 4px;color:var(--gold2)}
 .gbox p{margin:0;color:var(--mute);font-size:13px}
@@ -1853,13 +1856,18 @@ try{const K='dsd.seen',last=localStorage.getItem(K);if(!window.DSD_DB||localStor
  const root=document.documentElement,Y=300,typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  if(navigator.maxTouchPoints>0&&window.top===window.self){root.classList.add('hold');
   const pin=()=>{if(!typing()&&Math.abs(window.scrollY-Y)>1)window.scrollTo(0,Y)};pin();
-  ['load','pageshow','resize','orientationchange','scroll'].forEach(k=>window.addEventListener(k,pin,{passive:true}));document.addEventListener('touchstart',pin,{passive:true,capture:true});document.addEventListener('focusout',()=>setTimeout(pin,250));document.addEventListener('visibilitychange',pin);setTimeout(pin,400);setTimeout(pin,1500)}
+  ['load','pageshow','resize','orientationchange','scroll'].forEach(k=>window.addEventListener(k,pin,{passive:true}));document.addEventListener('touchstart',pin,{passive:true,capture:true});document.addEventListener('focusout',()=>setTimeout(pin,250));document.addEventListener('visibilitychange',pin);setTimeout(pin,400);setTimeout(pin,1500);
+  /* 앱의 주소창이 접혔다 펴져도 끄는 동안에는 화면 크기를 바꾸지 않아요 */
+  let touching=false,tm=0;const fit=()=>{if(touching)return;root.style.setProperty('--ah',innerHeight+'px')},later=()=>{clearTimeout(tm);tm=setTimeout(fit,180)};fit();
+  document.addEventListener('touchstart',()=>{touching=true},{passive:true,capture:true});['touchend','touchcancel'].forEach(k=>document.addEventListener(k,e=>{if(!e.touches.length){touching=false;later()}},{passive:true,capture:true}));
+  ['resize','orientationchange','pageshow'].forEach(k=>window.addEventListener(k,later))}
  /* 2) 끄는 동작은 스크롤되는 창 안에서만 쓰고, 그 밖에서는 앱으로 넘기지 않기 */
- let sx=0,sy=0;const room=(n,down)=>{for(let p=n;p&&p!==document.body&&p!==root;p=p.parentElement){if(p.scrollHeight<=p.clientHeight+1||!/auto|scroll/.test(getComputedStyle(p).overflowY))continue;if(down?p.scrollTop>0:p.scrollTop+p.clientHeight<p.scrollHeight-1)return true}return false};
- document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;if(e.target.id==='scene'&&e.cancelable)e.preventDefault()},{passive:false});
- document.addEventListener('touchmove',e=>{if(!e.cancelable)return;const n=e.target;if(n.tagName==='CANVAS'){e.preventDefault();return}
-  if(e.touches.length>1||/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName))return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!dy||Math.abs(dy)<Math.abs(dx))return;
-  if(!room(n,dy>0))e.preventDefault()},{passive:false});
+ let sx=0,sy=0,ax='';
+ const room=(n,d,k)=>{for(let p=n;p&&p!==document.body&&p!==root;p=p.parentElement){const y=k==='y',max=y?p.scrollHeight-p.clientHeight:p.scrollWidth-p.clientWidth,at=y?p.scrollTop:p.scrollLeft;if(max<=1||!/auto|scroll/.test(getComputedStyle(p)[y?'overflowY':'overflowX']))continue;if(d>0?at>0:at<max-1)return true}return false};
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ax='';if(e.target.id==='scene'&&e.cancelable)e.preventDefault()},{passive:false});
+ document.addEventListener('touchmove',e=>{if(!e.cancelable)return;const n=e.target;if(n.tagName==='CANVAS'||e.touches.length>1){e.preventDefault();return}
+  if(n.type==='range')return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!dx&&!dy)return;if(!ax)ax=Math.abs(dy)>=Math.abs(dx)?'y':'x';
+  if(!room(n,ax==='y'?dy:dx,ax))e.preventDefault()},{passive:false});
 })();
 </script>
 <script>
