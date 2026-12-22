@@ -8,9 +8,9 @@ main{max-width:760px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;marg
 <nav><a href="./">← 도심당으로</a><a href="terms.html">이용약관</a><a href="refund.html">환불정책</a><a href="privacy.html">개인정보처리방침</a></nav>
 <h1>찬송 출처</h1><p class="sub">예배당에서 24시간 흐르는 찬송의 연주와 이용 조건이에요.</p>
 <p>곡은 저작권 보호 기간이 끝난 찬송과 성가이고, 녹음은 퍼블릭 도메인이거나 자유 이용이 허락된 음원이에요. 음원은 위키미디어 공용에서 재생하며, 곡의 시작 위치와 음량만 조절하고 내용은 바꾸지 않았어요. 연주자가 도심당을 후원하거나 보증한다는 뜻은 아니에요.</p>
-<div id="L"></div><script src="hymns.js?v=1222d"></script><script>
+<div id="L"></div><script src="hymns.js?v=1222f"></script><script>
 const LU={'PD':['퍼블릭 도메인','https://creativecommons.org/publicdomain/mark/1.0/deed.ko'],'CC0':['CC0','https://creativecommons.org/publicdomain/zero/1.0/deed.ko']};
 const el=(t,x,h)=>{const e=document.createElement(t);if(x)e.textContent=x;if(h){e.href=h;e.target='_blank';e.rel='noopener'}return e};
-[['찬송가 듣기','voice'],['반주만 듣기','inst']].forEach(([n,k])=>{document.getElementById('L').append(el('h2',n));const tb=el('table');HYMNS[k].forEach(s=>{const tr=el('tr'),a=el('td'),b=el('td'),p=s.f.split('/'),f=p[0]==='transcoded'?p[3]:p[2],m=s.l.match(/^CC (BY(?:-SA)?) (.+)$/),lu=LU[s.l]||['CC '+m[1]+' '+m[2],'https://creativecommons.org/licenses/'+m[1].toLowerCase()+'/'+m[2]+'/deed.ko'];
+[['찬송가 · 남성 독창','voice','m'],['찬송가 · 여성 독창','voice','f'],['찬송가 · 합창','voice','c'],['반주만 듣기','inst']].forEach(([n,k,g])=>{document.getElementById('L').append(el('h2',n));const tb=el('table');HYMNS[k].filter(h=>!g||h.g===g).forEach(s=>{const tr=el('tr'),a=el('td'),b=el('td'),p=s.f.split('/'),f=p[0]==='transcoded'?p[3]:p[2],m=s.l.match(/^CC (BY(?:-SA)?) (.+)$/),lu=LU[s.l]||['CC '+m[1]+' '+m[2],'https://creativecommons.org/licenses/'+m[1].toLowerCase()+'/'+m[2]+'/deed.ko'];
 a.style.width='46%';a.style.color='inherit';a.append(el('b',s.t));b.append(document.createTextNode(s.w+' · '),el('a',lu[0],lu[1]),document.createTextNode(' · '),el('a','원본','https://commons.wikimedia.org/wiki/File:'+f));tr.append(a,b);tb.append(tr)});document.getElementById('L').append(tb)});
 </script></main></body></html>

@@ -153,7 +153,9 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <div class="pv" id="pverse"></div>
 <label class="lbl" for="ptext">기도 제목 (선택 · 이 기기에만 저장돼요)</label>
 <textarea id="ptext" placeholder="오늘 마음에 있는 것을 적어 보세요"></textarea>
-<div class="row"><button class="pri" id="amen">아멘</button></div>
+<div class="row"><button id="pfind">마음에 맞는 말씀 보기</button><button id="pbible">성경 읽으며 기도하기</button></div>
+<div id="pmore" hidden></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="amen">아멘</button></div>
 </div>
 <div class="side" id="sVerse" hidden>
 <button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
@@ -162,10 +164,11 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <p class="verse" id="vtext"></p>
 <p class="ref" id="vref"></p>
 <div class="row"><button id="vnext">다른 말씀</button><button class="pri" id="vpray">이 말씀으로 기도하기</button></div>
+<div id="vmore" hidden></div>
 <div class="ask">
 <label class="lbl" for="vask">지금 마음을 적어 보세요</label>
 <textarea id="vask" maxlength="300" placeholder="예: 요즘 일이 많아 지치고 앞날이 걱정돼요"></textarea>
-<div class="row"><button class="pri" id="vfind">내 마음에 맞는 말씀 찾기</button></div>
+<div class="row"><button class="pri" id="vfind">내 마음에 맞는 말씀 찾기</button><button id="vbible">성경 읽기</button></div>
 <p class="note">적은 내용은 저장되거나 다른 곳으로 보내지지 않아요</p>
 </div>
 </div>
@@ -283,6 +286,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button class="main" data-a="pray" data-sc="c"><svg viewBox="0 0 24 24"><path d="M12 3c-1 2-1.4 4-1.4 6.5V15l-3 3.5"/><path d="M12 3c1 2 1.4 4 1.4 6.5V15l3 3.5"/><path d="M10.6 9.5 7 12.5v4"/><path d="M13.4 9.5l3.6 3v4"/></svg>기도하기</button>
 <button data-a="candle" data-sc="c"><svg viewBox="0 0 24 24"><path d="M12 3c1.8 2 2 3.6 0 5.2C10 6.6 10.2 5 12 3z"/><rect x="9.5" y="10" width="5" height="10" rx="1"/><path d="M6 21h12"/></svg>촛불 켜기</button>
 <button data-a="bell" data-sc="c"><svg viewBox="0 0 24 24"><path d="M6 17c1.2-1.4 1.5-3 1.5-6a4.5 4.5 0 0 1 9 0c0 3 .3 4.6 1.5 6z"/><path d="M5 17h14"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0"/><path d="M12 3v3.5"/></svg>종 치기</button>
+<button data-a="bible" data-sc="p c"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M12 7v8M9 10h6"/></svg>성경 읽기</button>
 <button data-a="verse"><svg viewBox="0 0 24 24"><path d="M4 5.5c2.5-1 5.5-1 8 .8 2.5-1.8 5.5-1.8 8-.8V19c-2.5-1-5.5-1-8 .8-2.5-1.8-5.5-1.8-8-.8z"/><path d="M12 6.3v13.5"/></svg>오늘의 말씀</button>
 <button data-a="exitC" data-sc="c r s g f"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>광장으로</button>
 </nav>
@@ -320,7 +324,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="content.js"></script>
-<script src="hymns.js?v=1222e"></script>
+<script src="hymns.js?v=1222f"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -339,7 +343,7 @@ const WOOL={
  black:{n:'까만 양',body:'#4a4344',face:'#efd8bb',leg:'#241f20'}
 };
 /* 성경전서 개역한글판(1961) — 2011년 저작재산권 보호기간 소멸 */
-const VERSES=[["여호와는 나의 목자시니 내가 부족함이 없으리로다", "시편 23:1"], ["수고하고 무거운 짐진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라", "마태복음 11:28"], ["아무것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라", "빌립보서 4:6-7"], ["두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라", "이사야 41:10"], ["평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것 같지 아니하니라 너희는 마음에 근심도 말고 두려워하지도 말라", "요한복음 14:27"], ["항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라", "데살로니가전서 5:16-18"], ["하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라", "시편 46:1"], ["사람이 마음으로 자기의 길을 계획할지라도 그 걸음을 인도하는 자는 여호와시니라", "잠언 16:9"], ["나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려 하는 생각이라", "예레미야 29:11"], ["오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리의 날개 치며 올라감 같을 것이요 달음박질하여도 곤비치 아니하겠고 걸어가도 피곤치 아니하리로다", "이사야 40:31"], ["내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올꼬 나의 도움이 천지를 지으신 여호와에게서로다", "시편 121:1-2"], ["너희 염려를 다 주께 맡겨 버리라 이는 저가 너희를 권고하심이니라", "베드로전서 5:7"], ["네 짐을 여호와께 맡겨 버리라 너를 붙드시고 의인의 요동함을 영영히 허락지 아니하시리로다", "시편 55:22"], ["우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라", "로마서 8:28"], ["내가 네게 명한 것이 아니냐 마음을 강하게 하고 담대히 하라 두려워 말며 놀라지 말라 네가 어디로 가든지 네 하나님 나 여호와가 너와 함께 하느니라 하시니라", "여호수아 1:9"], ["여호와는 나의 빛이요 나의 구원이시니 내가 누구를 두려워하리요 여호와는 내 생명의 능력이시니 내가 누구를 무서워하리요", "시편 27:1"], ["그러므로 내일 일을 위하여 염려하지 말라 내일 일은 내일 염려할 것이요 한 날 괴로움은 그 날에 족하니라", "마태복음 6:34"], ["하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라", "요한복음 3:16"], ["사랑은 오래 참고 사랑은 온유하며 투기하는 자가 되지 아니하며 사랑은 자랑하지 아니하며 교만하지 아니하며 무례히 행치 아니하며 자기의 유익을 구치 아니하며 성내지 아니하며 악한 것을 생각지 아니하며 불의를 기뻐하지 아니하며 진리와 함께 기뻐하고 모든 것을 참으며 모든 것을 믿으며 모든 것을 바라며 모든 것을 견디느니라", "고린도전서 13:4-7"], ["너의 길을 여호와께 맡기라 저를 의지하면 저가 이루시고", "시편 37:5"], ["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다", "예레미야애가 3:22-23"], ["예수 그리스도는 어제나 오늘이나 영원토록 동일하시니라", "히브리서 13:8"], ["내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라", "빌립보서 4:13"], ["지존자의 은밀한 곳에 거하는 자는 전능하신 자의 그늘 아래 거하리로다 내가 여호와를 가리켜 말하기를 저는 나의 피난처요 나의 요새요 나의 의뢰하는 하나님이라 하리니", "시편 91:1-2"]];
+const VERSES=[["여호와는 나의 목자시니 내가 부족함이 없으리로다", "시편 23:1"], ["수고하고 무거운 짐진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라", "마태복음 11:28"], ["아무것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라", "빌립보서 4:6-7"], ["두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라", "이사야 41:10"], ["평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것 같지 아니하니라 너희는 마음에 근심도 말고 두려워하지도 말라", "요한복음 14:27"], ["항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라", "데살로니가전서 5:16-18"], ["하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라", "시편 46:1"], ["사람이 마음으로 자기의 길을 계획할지라도 그 걸음을 인도하는 자는 여호와시니라", "잠언 16:9"], ["나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려 하는 생각이라", "예레미야 29:11"], ["오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리의 날개 치며 올라감 같을 것이요 달음박질하여도 곤비치 아니하겠고 걸어가도 피곤치 아니하리로다", "이사야 40:31"], ["내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올꼬 나의 도움이 천지를 지으신 여호와에게서로다", "시편 121:1-2"], ["너희 염려를 다 주께 맡겨 버리라 이는 저가 너희를 권고하심이니라", "베드로전서 5:7"], ["네 짐을 여호와께 맡겨 버리라 너를 붙드시고 의인의 요동함을 영영히 허락지 아니하시리로다", "시편 55:22"], ["우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라", "로마서 8:28"], ["내가 네게 명한 것이 아니냐 마음을 강하게 하고 담대히 하라 두려워 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라 하시니라", "여호수아 1:9"], ["여호와는 나의 빛이요 나의 구원이시니 내가 누구를 두려워하리요 여호와는 내 생명의 능력이시니 내가 누구를 무서워하리요", "시편 27:1"], ["그러므로 내일 일을 위하여 염려하지 말라 내일 일은 내일 염려할 것이요 한 날 괴로움은 그 날에 족하니라", "마태복음 6:34"], ["하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라", "요한복음 3:16"], ["사랑은 오래 참고 사랑은 온유하며 투기하는 자가 되지 아니하며 사랑은 자랑하지 아니하며 교만하지 아니하며 무례히 행치 아니하며 자기의 유익을 구치 아니하며 성내지 아니하며 악한 것을 생각지 아니하며 불의를 기뻐하지 아니하며 진리와 함께 기뻐하고 모든 것을 참으며 모든 것을 믿으며 모든 것을 바라며 모든 것을 견디느니라", "고린도전서 13:4-7"], ["너의 길을 여호와께 맡기라 저를 의지하면 저가 이루시고", "시편 37:5"], ["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다", "예레미야애가 3:22-23"], ["예수 그리스도는 어제나 오늘이나 영원토록 동일하시니라", "히브리서 13:8"], ["내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라", "빌립보서 4:13"], ["지존자의 은밀한 곳에 거하는 자는 전능하신 자의 그늘 아래 거하리로다 내가 여호와를 가리켜 말하기를 저는 나의 피난처요 나의 요새요 나의 의뢰하는 하나님이라 하리니", "시편 91:1-2"]];
 let vIdx=Math.abs(Math.floor(new Date(today).getTime()/864e5))%VERSES.length;
 const GREETS=['안녕하세요','평안하세요','반가워요','함께 기도해요','오늘도 힘내세요','감사합니다','축복합니다','아멘'];
 
@@ -361,11 +365,12 @@ $('greets').innerHTML=GREETS.map((g,i)=>`<button type="button" data-i="${i}">${g
 function saveStats(){LS.set('stats',stats);renderStats()}
 function renderStats(){$('mine').innerHTML=`오늘 기도 <b>${stats.todayN|0}</b>번 · 함께한 날 <b>${Math.max(1,stats.days|0)}</b>일`}
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
-const PANEL={verse:['sVerse'],menu:['sMenu'],photos:['sPhotos'],donate:['sDonate'],reports:['sReports'],greet:['sGreet'],pray:['sPray','sSeat'],go:['goPop'],dress:['dressOv'],wall:['wallOv'],shoot:['boothOv'],play:['clawOv']};
+const PANEL={bible:['bible'],verse:['sVerse'],menu:['sMenu'],photos:['sPhotos'],donate:['sDonate'],reports:['sReports'],greet:['sGreet'],pray:['sPray','sSeat'],go:['goPop'],dress:['dressOv'],wall:['wallOv'],shoot:['boothOv'],play:['clawOv']};
 const shown=id=>{const e=$(id);return !!e&&!e.hidden};
 function panelSync(){document.body.classList.toggle('sopen',[...document.querySelectorAll('.side')].some(s=>!s.hidden));document.querySelectorAll('#rail button').forEach(b=>{const p=PANEL[b.dataset.a];if(p)b.classList.toggle('on',p.some(shown))})}
 function openS(id){document.querySelectorAll('.side').forEach(s=>{if(s.id!==id&&!s.hidden)closeS(s.id)});$('goPop').hidden=true;$(id).hidden=false;panelSync()}
 function closeS(id){$(id).hidden=true;if(id==='sPray')endPray(false);panelSync()}
+window.DSD_PANEL=()=>panelSync();window.DSD_PRAY=()=>startPray();
 function closeGo(){$('goPop').hidden=true;panelSync()}
 document.querySelectorAll('.side').forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeS(s.id)}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.side:not([hidden])').forEach(s=>closeS(s.id))});
@@ -389,14 +394,15 @@ const HY={el:null,mode:'',key:'',off:0,synced:false,timer:0,fade:0,fails:0,synth
 window.DSD_HY=HY;const hyNow=()=>Date.now()+HY.off;
 async function hySync(){if(HY.synced)return;HY.synced=true;try{const a=Date.now(),r=await fetch('hymns.js?clock='+a,{method:'HEAD',cache:'no-store'}),b=Date.now(),d=Date.parse(r.headers.get('date')||'');if(d)HY.off=Math.abs(d+500-(a+b)/2)<1500?0:d+500-(a+b)/2}catch(e){}}
 function hyUnlock(){if(!HY.el){HY.el=new Audio();HY.el.preload='auto';HY.el.addEventListener('ended',()=>setTimeout(hyTick,300));HY.el.addEventListener('error',()=>{if(HY.el.dataset.k==='1'&&hymnOn)hyFail()});HY.el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const p=HY.el.play();p&&p.catch(()=>{});hySync()}}
-const hyVol=h=>clamp(Math.pow(10,(-22-h.d)/20),.12,1);
+const hyVol=h=>clamp(Math.pow(10,(-27-h.d)/20),.12,1)*(HY.duck?.22:1);
+window.DSD_DUCK=on=>{HY.duck=on;const A=HY.el;if(!A||!hymnOn||!HY.h)return;hyFade(hyVol(HY.h),500,()=>{if(on&&A.volume>.6){HY.hold=true;A.pause()}});if(!on&&HY.hold){HY.hold=false;HY.key='';hyTick()}};
 function hyFade(to,ms,then){clearInterval(HY.fade);const A=HY.el,from=A.volume,t0=Date.now();HY.fade=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);A.volume=clamp(from+(to-from)*k,0,1);if(k>=1){clearInterval(HY.fade);then&&then()}},50)}
 function hyPlay(){const p=HY.el.play();p&&p.then(()=>{HY.wait=false},e=>{if(e&&e.name==='NotAllowedError'&&!HY.wait){HY.wait=true;toast('화면을 한 번 누르면 찬송이 흘러나와요')}})}
-function hyFail(){HY.fails++;if(HY.fails>=3){HY.synth=true;HY.el.pause();hyLabel();if(!hymnNodes.length)organTune();return}HY.key='';const L=window.HYMNS[HY.mode].filter(h=>h!==HY.h);const c=window.hymnAt(HY.mode,hyNow());hyLoad(L[(HY.fails*5)%L.length],0,c.key)}
+function hyFail(){HY.fails++;if(HY.fails>=3){HY.synth=true;HY.el.pause();hyLabel();if(!hymnNodes.length)organTune();return}const c=window.hymnAt(HY.mode,hyNow()),L=window.HYMNS[HY.mode].filter(h=>h!==HY.h&&(!h.x||HY.h.x));hyLoad(L[(HY.fails*5)%L.length],0,c.key)}
 function hyLoad(h,pos,key){const A=HY.el;HY.h=h;HY.key=key;HY.len=h.s;clearInterval(HY.fade);A.dataset.k='1';A.volume=0;A.src='https://upload.wikimedia.org/wikipedia/commons/'+h.f;const my=key;
  A.onloadedmetadata=()=>{if(HY.key!==my||!hymnOn)return;const c=window.hymnAt(HY.mode,hyNow()),p=c.key===my&&c.h===h?c.pos:pos;if(p>1.5&&p<A.duration-1)A.currentTime=p};
  A.onplaying=()=>{HY.fails=0;if(HY.key!==my)return;hyFade(hyVol(h),1400);const c=window.hymnAt(HY.mode,hyNow());if(c.key===my&&c.h===h&&Math.abs(A.currentTime-c.pos)>3&&c.pos<A.duration-2&&!A.dataset.fix){A.dataset.fix='1';A.currentTime=c.pos+.4}};delete A.dataset.fix;hyPlay();hyLabel()}
-function hyTick(){if(!hymnOn||HY.synth||!HY.el)return;const c=window.hymnAt(HY.mode,hyNow());if(c.key!==HY.key){if(c.pos>c.h.s)return;hyLoad(c.h,c.pos,c.key)}else if(HY.el.paused&&!HY.el.ended&&!HY.wait)hyPlay()}
+function hyTick(){if(HY.hold||!hymnOn||HY.synth||!HY.el)return;const c=window.hymnAt(HY.mode,hyNow());if(c.key!==HY.key){if(c.pos>c.h.s)return;hyLoad(c.h,c.pos,c.key)}else if(HY.el.paused&&!HY.el.ended&&!HY.wait)hyPlay()}
 function hyLabel(){const e=$('nowH');e.hidden=!hymnOn;if(!hymnOn)return;const h=HY.h;e.textContent='';const b=document.createElement('span'),q=document.createElement('small');if(HY.synth||!h){b.textContent='♪ 나 같은 죄인 살리신';q.textContent='오르간 반주'}else{b.textContent='♪ '+h.t;q.textContent=h.w+' · 출처 보기'}e.append(b,q)}
 function hymnStart(mode){hyUnlock();audio();if(!window.HYMNS)return;hymnEndSynth();HY.mode=mode;HY.key='';HY.fails=0;HY.synth=false;hymnOn=true;hyTick();if(!HY.key)hyLabel();clearInterval(HY.timer);HY.timer=setInterval(hyTick,1000);setHymnBtn();pres()}
 function hymnEndSynth(){clearTimeout(hymnEnd);hymnNodes.forEach(o=>{try{o.stop()}catch(e){}});hymnNodes=[]}
@@ -413,11 +419,11 @@ function lightCandle(){if(needEnter())return;stats.candles=(stats.candles|0)+1;s
 let curV=VERSES[vIdx];
 function setVerse(){$('vtext').textContent=curV[0];$('vref').textContent=curV[1]+' (개역한글판)'}
 function showVerse(){setVerse();openS('sVerse')}
-$('vnext').onclick=()=>{vIdx=(vIdx+1+Math.floor(Math.random()*(VERSES.length-1)))%VERSES.length;curV=VERSES[vIdx];$('vfor').hidden=true;setVerse()};
+$('vnext').onclick=()=>{vIdx=(vIdx+1+Math.floor(Math.random()*(VERSES.length-1)))%VERSES.length;curV=VERSES[vIdx];$('vfor').hidden=true;$('vmore').hidden=true;setVerse()};
 /* 마음에 맞는 말씀 찾기 — 적은 글의 낱말로 마음 상태를 고르고 개역한글판 구절을 골라 줘요 (저장·전송 없음) */
-const THEMES={"worry": [["아무것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라", "빌립보서 4:6-7"], ["그러므로 내일 일을 위하여 염려하지 말라 내일 일은 내일 염려할 것이요 한 날 괴로움은 그 날에 족하니라", "마태복음 6:34"], ["너희 염려를 다 주께 맡겨 버리라 이는 저가 너희를 권고하심이니라", "베드로전서 5:7"], ["네 짐을 여호와께 맡겨 버리라 너를 붙드시고 의인의 요동함을 영영히 허락지 아니하시리로다", "시편 55:22"], ["주께서 심지가 견고한 자를 평강에 평강으로 지키시리니 이는 그가 주를 의뢰함이니이다", "이사야 26:3"]], "fear": [["두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라", "이사야 41:10"], ["내가 네게 명한 것이 아니냐 마음을 강하게 하고 담대히 하라 두려워 말며 놀라지 말라 네가 어디로 가든지 네 하나님 나 여호와가 너와 함께 하느니라 하시니라", "여호수아 1:9"], ["여호와는 나의 빛이요 나의 구원이시니 내가 누구를 두려워하리요 여호와는 내 생명의 능력이시니 내가 누구를 무서워하리요", "시편 27:1"], ["내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다", "시편 23:4"], ["하나님이 우리에게 주신 것은 두려워하는 마음이 아니요 오직 능력과 사랑과 근신하는 마음이니", "디모데후서 1:7"]], "sad": [["여호와는 마음이 상한 자에게 가까이 하시고 중심에 통회하는 자를 구원하시는도다", "시편 34:18"], ["애통하는 자는 복이 있나니 저희가 위로를 받을 것임이요", "마태복음 5:4"], ["모든 눈물을 그 눈에서 씻기시매 다시 사망이 없고 애통하는 것이나 곡하는 것이나 아픈 것이 다시 있지 아니하리니 처음 것들이 다 지나갔음이러라", "요한계시록 21:4"], ["그 노염은 잠깐이요 그 은총은 평생이로다 저녁에는 울음이 기숙할지라도 아침에는 기쁨이 오리로다", "시편 30:5"], ["상심한 자를 고치시며 저희 상처를 싸매시는도다", "시편 147:3"]], "tired": [["수고하고 무거운 짐진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라", "마태복음 11:28"], ["오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리의 날개 치며 올라감 같을 것이요 달음박질하여도 곤비치 아니하겠고 걸어가도 피곤치 아니하리로다", "이사야 40:31"], ["내게 이르시기를 내 은혜가 네게 족하도다 이는 내 능력이 약한 데서 온전하여짐이라 하신지라 이러므로 도리어 크게 기뻐함으로 나의 여러 약한 것들에 대하여 자랑하리니 이는 그리스도의 능력으로 내게 머물게 하려 함이라", "고린도후서 12:9"], ["우리가 선을 행하되 낙심하지 말지니 피곤하지 아니하면 때가 이르매 거두리라", "갈라디아서 6:9"], ["내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올꼬 나의 도움이 천지를 지으신 여호와에게서로다", "시편 121:1-2"]], "lonely": [["너는 마음을 강하게 하고 담대히 하라 그들을 두려워 말라 그들 앞에서 떨지 말라 이는 네 하나님 여호와 그가 너와 함께 행하실 것임이라 반드시 너를 떠나지 아니하시며 버리지 아니하시리라 하고", "신명기 31:6"], ["내 부모는 나를 버렸으나 여호와는 나를 영접하시리이다", "시편 27:10"], ["돈을 사랑치 말고 있는 바를 족한 줄로 알라 그가 친히 말씀하시기를 내가 과연 너희를 버리지 아니하고 과연 너희를 떠나지 아니하리라 하셨느니라", "히브리서 13:5"], ["내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라 하시니라", "마태복음 28:20"], ["여인이 어찌 그 젖 먹는 자식을 잊겠으며 자기 태에서 난 아들을 긍휼히 여기지 않겠느냐 그들은 혹시 잊을지라도 나는 너를 잊지 아니할 것이라", "이사야 49:15"]], "way": [["너는 마음을 다하여 여호와를 의뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라", "잠언 3:5-6"], ["사람이 마음으로 자기의 길을 계획할지라도 그 걸음을 인도하는 자는 여호와시니라", "잠언 16:9"], ["내가 너의 갈 길을 가르쳐 보이고 너를 주목하여 훈계하리로다", "시편 32:8"], ["주의 말씀은 내 발에 등이요 내 길에 빛이니이다", "시편 119:105"], ["나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려 하는 생각이라", "예레미야 29:11"], ["너희가 우편으로 치우치든지 좌편으로 치우치든지 네 뒤에서 말소리가 네 귀에 들려 이르기를 이것이 정로니 너희는 이리로 행하라 할 것이며", "이사야 30:21"]], "thanks": [["항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라", "데살로니가전서 5:16-18"], ["이 날은 여호와의 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다", "시편 118:24"], ["감사함으로 그 문에 들어가며 찬송함으로 그 궁정에 들어가서 그에게 감사하며 그 이름을 송축할지어다", "시편 100:4"], ["주 안에서 항상 기뻐하라 내가 다시 말하노니 기뻐하라", "빌립보서 4:4"]], "relation": [["서로 인자하게 하며 불쌍히 여기며 서로 용서하기를 하나님이 그리스도 안에서 너희를 용서하심과 같이 하라", "에베소서 4:32"], ["누가 뉘게 혐의가 있거든 서로 용납하여 피차 용서하되 주께서 너희를 용서하신 것과 같이 너희도 그리하고", "골로새서 3:13"], ["할 수 있거든 너희로서는 모든 사람으로 더불어 평화하라", "로마서 12:18"], ["내 사랑하는 형제들아 너희가 알거니와 사람마다 듣기는 속히 하고 말하기는 더디 하며 성내기도 더디 하라 사람의 성내는 것이 하나님의 의를 이루지 못함이니라", "야고보서 1:19-20"], ["유순한 대답은 분노를 쉬게 하여도 과격한 말은 노를 격동하느니라", "잠언 15:1"]], "guilt": [["만일 우리가 우리 죄를 자백하면 저는 미쁘시고 의로우사 우리 죄를 사하시며 모든 불의에서 우리를 깨끗케 하실 것이요", "요한일서 1:9"], ["여호와께서 말씀하시되 오라 우리가 서로 변론하자 너희 죄가 주홍 같을지라도 눈과 같이 희어질 것이요 진홍같이 붉을지라도 양털같이 되리라", "이사야 1:18"], ["그러므로 이제 그리스도 예수 안에 있는 자에게는 결코 정죄함이 없나니", "로마서 8:1"], ["그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새 것이 되었도다", "고린도후서 5:17"], ["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다", "예레미야애가 3:22-23"]], "sick": [["여호와여 주는 나의 찬송이시오니 나를 고치소서 그리하시면 내가 낫겠나이다 나를 구원하소서 그리하시면 내가 구원을 얻으리이다", "예레미야 17:14"], ["내 영혼아 여호와를 송축하며 그 모든 은택을 잊지 말지어다 저가 네 모든 죄악을 사하시며 네 모든 병을 고치시며", "시편 103:2-3"], ["그가 찔림은 우리의 허물을 인함이요 그가 상함은 우리의 죄악을 인함이라 그가 징계를 받음으로 우리가 평화를 누리고 그가 채찍에 맞음으로 우리가 나음을 입었도다", "이사야 53:5"], ["여호와께서 쇠약한 병상에서 저를 붙드시고 저의 병중 그 자리를 다 고쳐 펴시나이다", "시편 41:3"]], "work": [["무슨 일을 하든지 마음을 다하여 주께 하듯 하고 사람에게 하듯 하지 말라", "골로새서 3:23"], ["너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라", "마태복음 6:33"], ["나의 하나님이 그리스도 예수 안에서 영광 가운데 그 풍성한 대로 너희 모든 쓸 것을 채우시리라", "빌립보서 4:19"], ["너의 길을 여호와께 맡기라 저를 의지하면 저가 이루시고", "시편 37:5"], ["너의 행사를 여호와께 맡기라 그리하면 너의 경영하는 것이 이루리라", "잠언 16:3"]], "family": [["자식은 여호와의 주신 기업이요 태의 열매는 그의 상급이로다", "시편 127:3"], ["모든 겸손과 온유로 하고 오래 참음으로 사랑 가운데서 서로 용납하고", "에베소서 4:2"], ["가로되 주 예수를 믿으라 그리하면 너와 네 집이 구원을 얻으리라 하고", "사도행전 16:31"], ["마땅히 행할 길을 아이에게 가르치라 그리하면 늙어도 그것을 떠나지 아니하리라", "잠언 22:6"]], "love": [["사랑은 오래 참고 사랑은 온유하며 투기하는 자가 되지 아니하며 사랑은 자랑하지 아니하며 교만하지 아니하며 무례히 행치 아니하며 자기의 유익을 구치 아니하며 성내지 아니하며 악한 것을 생각지 아니하며 불의를 기뻐하지 아니하며 진리와 함께 기뻐하고 모든 것을 참으며 모든 것을 믿으며 모든 것을 바라며 모든 것을 견디느니라", "고린도전서 13:4-7"], ["사랑 안에 두려움이 없고 온전한 사랑이 두려움을 내어쫓나니 두려움에는 형벌이 있음이라 두려워하는 자는 사랑 안에서 온전히 이루지 못하였느니라", "요한일서 4:18"], ["내 계명은 곧 내가 너희를 사랑한 것같이 너희도 서로 사랑하라 하는 이것이니라", "요한복음 15:12"], ["사랑은 이웃에게 악을 행치 아니하나니 그러므로 사랑은 율법의 완성이니라", "로마서 13:10"]], "hope": [["보라 내가 새 일을 행하리니 이제 나타낼 것이라 너희가 그것을 알지 못하겠느냐 정녕히 내가 광야에 길과 사막에 강을 내리니", "이사야 43:19"], ["소망의 하나님이 모든 기쁨과 평강을 믿음 안에서 너희에게 충만케 하사 성령의 능력으로 소망이 넘치게 하시기를 원하노라", "로마서 15:13"], ["믿음은 바라는 것들의 실상이요 보지 못하는 것들의 증거니", "히브리서 11:1"], ["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다", "예레미야애가 3:22-23"]], "general": [["여호와는 나의 목자시니 내가 부족함이 없으리로다", "시편 23:1"], ["평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것 같지 아니하니라 너희는 마음에 근심도 말고 두려워하지도 말라", "요한복음 14:27"], ["우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라", "로마서 8:28"], ["여호와는 네게 복을 주시고 너를 지키시기를 원하며 여호와는 그 얼굴로 네게 비취사 은혜 베푸시기를 원하며 여호와는 그 얼굴을 네게로 향하여 드사 평강 주시기를 원하노라 할지니라 하라", "민수기 6:24-26"]]};
+const THEMES={"worry": [["아무것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라", "빌립보서 4:6-7"], ["그러므로 내일 일을 위하여 염려하지 말라 내일 일은 내일 염려할 것이요 한 날 괴로움은 그 날에 족하니라", "마태복음 6:34"], ["너희 염려를 다 주께 맡겨 버리라 이는 저가 너희를 권고하심이니라", "베드로전서 5:7"], ["네 짐을 여호와께 맡겨 버리라 너를 붙드시고 의인의 요동함을 영영히 허락지 아니하시리로다", "시편 55:22"], ["주께서 심지가 견고한 자를 평강에 평강으로 지키시리니 이는 그가 주를 의뢰함이니이다", "이사야 26:3"]], "fear": [["두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라", "이사야 41:10"], ["내가 네게 명한 것이 아니냐 마음을 강하게 하고 담대히 하라 두려워 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라 하시니라", "여호수아 1:9"], ["여호와는 나의 빛이요 나의 구원이시니 내가 누구를 두려워하리요 여호와는 내 생명의 능력이시니 내가 누구를 무서워하리요", "시편 27:1"], ["내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다", "시편 23:4"], ["하나님이 우리에게 주신 것은 두려워하는 마음이 아니요 오직 능력과 사랑과 근신하는 마음이니", "디모데후서 1:7"]], "sad": [["여호와는 마음이 상한 자에게 가까이 하시고 중심에 통회하는 자를 구원하시는도다", "시편 34:18"], ["애통하는 자는 복이 있나니 저희가 위로를 받을 것임이요", "마태복음 5:4"], ["모든 눈물을 그 눈에서 씻기시매 다시 사망이 없고 애통하는 것이나 곡하는 것이나 아픈 것이 다시 있지 아니하리니 처음 것들이 다 지나갔음이러라", "요한계시록 21:4"], ["그 노염은 잠깐이요 그 은총은 평생이로다 저녁에는 울음이 기숙할지라도 아침에는 기쁨이 오리로다", "시편 30:5"], ["상심한 자를 고치시며 저희 상처를 싸매시는도다", "시편 147:3"]], "tired": [["수고하고 무거운 짐진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라", "마태복음 11:28"], ["오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리의 날개 치며 올라감 같을 것이요 달음박질하여도 곤비치 아니하겠고 걸어가도 피곤치 아니하리로다", "이사야 40:31"], ["내게 이르시기를 내 은혜가 네게 족하도다 이는 내 능력이 약한 데서 온전하여짐이라 하신지라 이러므로 도리어 크게 기뻐함으로 나의 여러 약한 것들에 대하여 자랑하리니 이는 그리스도의 능력으로 내게 머물게 하려 함이라", "고린도후서 12:9"], ["우리가 선을 행하되 낙심하지 말지니 피곤하지 아니하면 때가 이르매 거두리라", "갈라디아서 6:9"], ["내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올꼬 나의 도움이 천지를 지으신 여호와에게서로다", "시편 121:1-2"]], "lonely": [["너는 마음을 강하게 하고 담대히 하라 그들을 두려워 말라 그들 앞에서 떨지 말라 이는 네 하나님 여호와 그가 너와 함께 행하실 것임이라 반드시 너를 떠나지 아니하시며 버리지 아니하시리라 하고", "신명기 31:6"], ["내 부모는 나를 버렸으나 여호와는 나를 영접하시리이다", "시편 27:10"], ["돈을 사랑치 말고 있는 바를 족한 줄로 알라 그가 친히 말씀하시기를 내가 과연 너희를 버리지 아니하고 과연 너희를 떠나지 아니하리라 하셨느니라", "히브리서 13:5"], ["내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라 볼지어다 내가 세상 끝날까지 너희와 항상 함께 있으리라 하시니라", "마태복음 28:20"], ["여인이 어찌 그 젖 먹는 자식을 잊겠으며 자기 태에서 난 아들을 긍휼히 여기지 않겠느냐 그들은 혹시 잊을지라도 나는 너를 잊지 아니할 것이라", "이사야 49:15"]], "way": [["너는 마음을 다하여 여호와를 의뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라", "잠언 3:5-6"], ["사람이 마음으로 자기의 길을 계획할지라도 그 걸음을 인도하는 자는 여호와시니라", "잠언 16:9"], ["내가 너의 갈 길을 가르쳐 보이고 너를 주목하여 훈계하리로다", "시편 32:8"], ["주의 말씀은 내 발에 등이요 내 길에 빛이니이다", "시편 119:105"], ["나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려 하는 생각이라", "예레미야 29:11"], ["너희가 우편으로 치우치든지 좌편으로 치우치든지 네 뒤에서 말소리가 네 귀에 들려 이르기를 이것이 정로니 너희는 이리로 행하라 할 것이며", "이사야 30:21"]], "thanks": [["항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라", "데살로니가전서 5:16-18"], ["이 날은 여호와의 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다", "시편 118:24"], ["감사함으로 그 문에 들어가며 찬송함으로 그 궁정에 들어가서 그에게 감사하며 그 이름을 송축할지어다", "시편 100:4"], ["주 안에서 항상 기뻐하라 내가 다시 말하노니 기뻐하라", "빌립보서 4:4"]], "relation": [["서로 인자하게 하며 불쌍히 여기며 서로 용서하기를 하나님이 그리스도 안에서 너희를 용서하심과 같이 하라", "에베소서 4:32"], ["누가 뉘게 혐의가 있거든 서로 용납하여 피차 용서하되 주께서 너희를 용서하신 것과 같이 너희도 그리하고", "골로새서 3:13"], ["할 수 있거든 너희로서는 모든 사람으로 더불어 평화하라", "로마서 12:18"], ["내 사랑하는 형제들아 너희가 알거니와 사람마다 듣기는 속히 하고 말하기는 더디 하며 성내기도 더디 하라 사람의 성내는 것이 하나님의 의를 이루지 못함이니라", "야고보서 1:19-20"], ["유순한 대답은 분노를 쉬게 하여도 과격한 말은 노를 격동하느니라", "잠언 15:1"]], "guilt": [["만일 우리가 우리 죄를 자백하면 저는 미쁘시고 의로우사 우리 죄를 사하시며 모든 불의에서 우리를 깨끗케 하실 것이요", "요한일서 1:9"], ["여호와께서 말씀하시되 오라 우리가 서로 변론하자 너희 죄가 주홍 같을지라도 눈과 같이 희어질 것이요 진홍같이 붉을지라도 양털같이 되리라", "이사야 1:18"], ["그러므로 이제 그리스도 예수 안에 있는 자에게는 결코 정죄함이 없나니", "로마서 8:1"], ["그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새 것이 되었도다", "고린도후서 5:17"], ["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다", "예레미야애가 3:22-23"]], "sick": [["여호와여 주는 나의 찬송이시오니 나를 고치소서 그리하시면 내가 낫겠나이다 나를 구원하소서 그리하시면 내가 구원을 얻으리이다", "예레미야 17:14"], ["내 영혼아 여호와를 송축하며 그 모든 은택을 잊지 말지어다 저가 네 모든 죄악을 사하시며 네 모든 병을 고치시며", "시편 103:2-3"], ["그가 찔림은 우리의 허물을 인함이요 그가 상함은 우리의 죄악을 인함이라 그가 징계를 받음으로 우리가 평화를 누리고 그가 채찍에 맞음으로 우리가 나음을 입었도다", "이사야 53:5"], ["여호와께서 쇠약한 병상에서 저를 붙드시고 저의 병중 그 자리를 다 고쳐 펴시나이다", "시편 41:3"]], "work": [["무슨 일을 하든지 마음을 다하여 주께 하듯 하고 사람에게 하듯 하지 말라", "골로새서 3:23"], ["너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라", "마태복음 6:33"], ["나의 하나님이 그리스도 예수 안에서 영광 가운데 그 풍성한 대로 너희 모든 쓸 것을 채우시리라", "빌립보서 4:19"], ["너의 길을 여호와께 맡기라 저를 의지하면 저가 이루시고", "시편 37:5"], ["너의 행사를 여호와께 맡기라 그리하면 너의 경영하는 것이 이루리라", "잠언 16:3"]], "family": [["자식은 여호와의 주신 기업이요 태의 열매는 그의 상급이로다", "시편 127:3"], ["모든 겸손과 온유로 하고 오래 참음으로 사랑 가운데서 서로 용납하고", "에베소서 4:2"], ["가로되 주 예수를 믿으라 그리하면 너와 네 집이 구원을 얻으리라 하고", "사도행전 16:31"], ["마땅히 행할 길을 아이에게 가르치라 그리하면 늙어도 그것을 떠나지 아니하리라", "잠언 22:6"]], "love": [["사랑은 오래 참고 사랑은 온유하며 투기하는 자가 되지 아니하며 사랑은 자랑하지 아니하며 교만하지 아니하며 무례히 행치 아니하며 자기의 유익을 구치 아니하며 성내지 아니하며 악한 것을 생각지 아니하며 불의를 기뻐하지 아니하며 진리와 함께 기뻐하고 모든 것을 참으며 모든 것을 믿으며 모든 것을 바라며 모든 것을 견디느니라", "고린도전서 13:4-7"], ["사랑 안에 두려움이 없고 온전한 사랑이 두려움을 내어쫓나니 두려움에는 형벌이 있음이라 두려워하는 자는 사랑 안에서 온전히 이루지 못하였느니라", "요한일서 4:18"], ["내 계명은 곧 내가 너희를 사랑한 것같이 너희도 서로 사랑하라 하는 이것이니라", "요한복음 15:12"], ["사랑은 이웃에게 악을 행치 아니하나니 그러므로 사랑은 율법의 완성이니라", "로마서 13:10"]], "hope": [["보라 내가 새 일을 행하리니 이제 나타낼 것이라 너희가 그것을 알지 못하겠느냐 정녕히 내가 광야에 길과 사막에 강을 내리니", "이사야 43:19"], ["소망의 하나님이 모든 기쁨과 평강을 믿음 안에서 너희에게 충만케 하사 성령의 능력으로 소망이 넘치게 하시기를 원하노라", "로마서 15:13"], ["믿음은 바라는 것들의 실상이요 보지 못하는 것들의 증거니", "히브리서 11:1"], ["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다", "예레미야애가 3:22-23"]], "general": [["여호와는 나의 목자시니 내가 부족함이 없으리로다", "시편 23:1"], ["평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것 같지 아니하니라 너희는 마음에 근심도 말고 두려워하지도 말라", "요한복음 14:27"], ["우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라", "로마서 8:28"], ["여호와는 네게 복을 주시고 너를 지키시기를 원하며 여호와는 그 얼굴로 네게 비취사 은혜 베푸시기를 원하며 여호와는 그 얼굴을 네게로 향하여 드사 평강 주시기를 원하노라 할지니라 하라", "민수기 6:24-26"]]};
 const MOOD={
- crisis:{w:['죽고 싶','죽고싶','자살','사라지고 싶','사라지고싶','끝내고 싶','살기 싫','살고 싶지','삶을 끝'],l:'',c:''},
+ crisis:{w:['죽고 싶','죽고싶','자살','사라지고 싶','사라지고싶','끝내고 싶','살기 싫','살고 싶지','삶을 끝','죽어버리','죽는 게','자해','목숨','극단적','없어지고 싶','없어지고싶','죽을래','안 깨어났'],l:'',c:''},
  worry:{w:['걱정','불안','염려','초조','긴장','잠이 안','잠을 못','불면','조마','막막','어떡하','어떻게 하지','신경 쓰'],l:'걱정과 불안 속에 있는 분께',c:'걱정이 많은 하루였나 봐요. 그 무게를 잠시 내려놓아도 괜찮아요'},
  fear:{w:['무서','무섭','두려','겁','공포','떨려','떨리'],l:'두려운 마음이 드는 분께',c:'두려운 마음이 드는 건 자연스러운 일이에요. 혼자 견디지 않아도 돼요'},
  sad:{w:['슬프','슬퍼','슬픔','우울','눈물','울고','울었','울어','상실','떠나보','돌아가셨','잃었','잃어','이별','헤어','마음이 아프','속상','서러','허전'],l:'마음이 아픈 분께',c:'많이 아프셨겠어요. 울어도 괜찮아요, 위로가 곁에 있어요'},
@@ -437,19 +443,24 @@ let lastFound='';
 function findVerse(text){
  const t=' '+text.replace(/\s+/g,' ')+' ';
  if(MOOD.crisis.w.some(w=>t.includes(w)))return{k:'crisis',v:THEMES.sad[0]};
- let best='general',bs=0;
- for(const k in MOOD){if(k==='crisis')continue;const sc=MOOD[k].w.reduce((n,w)=>n+(t.includes(w)?1:0),0);if(sc>bs){bs=sc;best=k}}
- const pool=THEMES[best].filter(v=>v[1]!==lastFound);const v=pool[Math.floor(Math.random()*pool.length)]||THEMES[best][0];lastFound=v[1];
- return{k:best,v};
+ const sc=Object.keys(MOOD).filter(k=>k!=='crisis').map((k,i)=>[k,MOOD[k].w.reduce((n,w)=>n+(t.includes(w)?1:0),0)+(/thanks|love|hope/.test(k)?-.1:k==='sad'?.05:0),i]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+ const k=sc[0]?sc[0][0]:'general',k2=sc[1]&&sc[1][1]>=.9?sc[1][0]:'',m=MOOD[k]||{l:'오늘 당신에게',c:'어떤 마음이든 괜찮아요. 적어 주신 마음 곁에 이 말씀을 놓아 드려요'};
+ const pool=THEMES[k].filter(v=>v[1]!==lastFound);const v=pool[Math.floor(Math.random()*pool.length)]||THEMES[k][0];lastFound=v[1];
+ return{k,v,label:m.l,words:[m.c+'.'].concat(k2?[MOOD[k2].c+'.']:[])};
 }
+function crisisBox(box){box.innerHTML='';const b=document.createElement('b');b.textContent='지금 많이 힘드시군요';const tel=n=>{const a=document.createElement('a');a.href='tel:'+n;a.textContent=n;return a};box.append(b,'여기까지 적어 주셔서 고마워요. 이 마음을 혼자 견디지 않으셨으면 해요. 지금 바로 이야기 나눌 수 있는 곳이 있어요. 자살예방상담전화 ',tel('109'),' (24시간). 당장 위험하다면 ',tel('119'),'에 연락해 주세요. 가까이 있는 믿을 만한 사람에게 "지금 같이 있어 줘"라고 말해 보는 것도 좋아요.')}
 $('vfind').onclick=()=>{
- const text=$('vask').value.trim();const box=$('vfor');
+ const text=$('vask').value.trim(),box=$('vfor'),more=$('vmore');
  if(!text){toast('먼저 지금 마음을 적어 주세요');$('vask').focus();return}
- const r=findVerse(text);curV=r.v;setVerse();box.innerHTML='';
- if(r.k==='crisis'){const b=document.createElement('b');b.textContent='지금 많이 힘드시군요';box.append(b,'혼자 견디지 마시고 지금 바로 이야기 나눌 수 있는 곳에 연락해 주세요. 자살예방상담전화 ');const a=document.createElement('a');a.href='tel:109';a.textContent='109';box.append(a,' (24시간)')}
- else{const m=MOOD[r.k]||{l:'오늘 당신에게',c:'어떤 마음이든 괜찮아요. 오늘 당신에게 이 말씀을 드려요'};const b=document.createElement('b');b.textContent=m.l||'오늘 당신에게';box.append(b,m.c||'어떤 마음이든 괜찮아요. 오늘 당신에게 이 말씀을 드려요')}
- box.hidden=false;chime(true);$('sVerse').scrollTop=0;
+ const r=findVerse(text);curV=r.v;setVerse();more.innerHTML='';
+ if(r.k==='crisis')crisisBox(box);else{box.innerHTML='';const b=document.createElement('b');b.textContent=r.label;box.append(b,'적어 주신 마음에 이 말씀을 드려요');DSD_MIND.render(more,r,text)}
+ box.hidden=false;more.hidden=r.k==='crisis';chime(true);$('sVerse').scrollTop=0;
 };
+$('pfind').onclick=()=>{const text=$('ptext').value.trim(),more=$('pmore');if(!text){toast('먼저 마음을 적어 주세요');$('ptext').focus();return}
+ const r=findVerse(text);if(r.k==='crisis'){more.innerHTML='';const d=document.createElement('div');d.className='hx';crisisBox(d);more.append(d)}
+ else{curV=r.v;const pv=$('pverse');pv.textContent=r.v[0];const s=document.createElement('small');s.textContent=r.v[1]+' (개역한글판)';pv.append(s);DSD_MIND.render(more,r,text)}
+ more.hidden=false;chime(true);(r.k==='crisis'?more:$('pverse')).scrollIntoView({block:'start',behavior:'smooth'})};
+$('pbible').onclick=()=>{DSD_BIBLE.open();panelSync()};$('vbible').onclick=()=>{DSD_BIBLE.open();panelSync()};
 $('vpray').onclick=()=>{$('sVerse').hidden=true;startPray()};
 let prayT0=0,prayTick=null;
 let pickMode=false;
@@ -465,7 +476,7 @@ function beginPray(){
  const v=curV,pv=$('pverse');pv.textContent=v[0];const s=document.createElement('small');s.textContent=v[1]+' (개역한글판)';pv.append(s);
  prayT0=Date.now();$('ptime').textContent='0:00';clearInterval(prayTick);
  prayTick=setInterval(()=>{const s=Math.floor((Date.now()-prayT0)/1000);$('ptime').textContent=Math.floor(s/60)+':'+pad(s%60)},1000);
- openS('sPray');
+ $('pmore').hidden=true;openS('sPray');
 }
 function endPray(amen){
  clearInterval(prayTick);
@@ -557,7 +568,7 @@ function heart(){if(needEnter())return;me.emo=(me.emo|0)+1;fx.hearts(me.x,me.y+1
 $('seatRand').onclick=()=>{$('sSeat').hidden=true;fx.seatRandom()};
 $('seatPick').onclick=()=>{$('sSeat').hidden=true;pickMode=true;toast('앉고 싶은 의자를 눌러 주세요')};
 $('seatHere').onclick=()=>{$('sSeat').hidden=true;beginPray()};
-const ACTS_UI={go(){if(needEnter())return;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});$('goPop').hidden=false;panelSync()},enterG(){if(needEnter())return;fx.goRoom('g')},enterF(){if(needEnter())return;fx.goRoom('f')},play(){if(needEnter())return;goUse('head')},shoot(){if(needEnter())return;goUse('b1')},wall(){if(needEnter())return;goUse('wall')},dress:()=>{if(window.DSD&&DSD.openDress)DSD.openDress()},
+const ACTS_UI={bible(){if(needEnter())return;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden&&s.id!=='sPray')closeS(s.id)});DSD_BIBLE.open();panelSync()},go(){if(needEnter())return;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});$('goPop').hidden=false;panelSync()},enterG(){if(needEnter())return;fx.goRoom('g')},enterF(){if(needEnter())return;fx.goRoom('f')},play(){if(needEnter())return;goUse('head')},shoot(){if(needEnter())return;goUse('b1')},wall(){if(needEnter())return;goUse('wall')},dress:()=>{if(window.DSD&&DSD.openDress)DSD.openDress()},
  enterR(){if(needEnter())return;fx.goRoom('r')},enterS(){if(needEnter())return;fx.goRoom('s')},
  donate:()=>openDonate(),mural:()=>{if(window.openMural)openMural()},reports:()=>openReports(),menu:()=>openMenu(),photos(){openPhotos(me.sc==='r'?'meal':'study',0)},
  enterC(){if(needEnter())return;fx.enter()},exitC(){if(needEnter())return;fx.exit()},
@@ -565,9 +576,9 @@ const ACTS_UI={go(){if(needEnter())return;document.querySelectorAll('.side').for
  pray:startPray,candle:lightCandle,bell(){if(needEnter())return;bell()},hymn(){if(needEnter())return;hymn('voice')},inst(){if(needEnter())return;hymn('inst')},
  verse:showVerse,notes(){renderNotes();openS('sNotes')}
 };
-$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}const mine=PANEL[b.dataset.a]||[],same=mine.some(shown);$('bigmap').hidden=true;document.querySelectorAll('.ov').forEach(o=>{if(!o.hidden){const x=o.querySelector('.exit');x&&x.click()}});if(b.dataset.a!=='go')$('goPop').hidden=true;if(same){mine.forEach(i=>{if(!shown(i))return;$(i).classList.contains('side')?closeS(i):$(i).hidden=true});panelSync();return}setTimeout(panelSync,60);ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}const mine=PANEL[b.dataset.a]||[],same=mine.some(shown);if(window.DSD_BIBLE&&DSD_BIBLE.isOpen()){DSD_BIBLE.close();if(same)return}$('bigmap').hidden=true;document.querySelectorAll('.ov').forEach(o=>{if(!o.hidden){const x=o.querySelector('.exit');x&&x.click()}});if(b.dataset.a!=='go')$('goPop').hidden=true;if(same){mine.forEach(i=>{if(!shown(i))return;$(i).classList.contains('side')?closeS(i):$(i).hidden=true});panelSync();return}setTimeout(panelSync,60);ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
 $('goPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeGo();if(b.dataset.go)fx.goRoom(b.dataset.go)});
-function setRail(){$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync()}
+function setRail(){$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(window.DSD_BIBLE&&DSD_BIBLE.isOpen())DSD_BIBLE.close();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync()}
 
 /* ================= who is here now: Supabase (own site) or Claude room (artifact) ================= */
 let room=null,peers=[],lastPres=0,presTimer=null,NET='solo';
@@ -1504,9 +1515,9 @@ const canvasRO=new ResizeObserver(resize);canvasRO.observe(cv);
 const ptrs=new Map();let drag=null,pinch0=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=curCam();
  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,az:c.az,el:c.el,moved:false};
- if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)/c.rad;if(drag)drag.moved=true}});
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))*c.rad;if(drag)drag.moved=true}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=curCam();
- if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(d/pinch0,c.radBase*.4,c.radBase*4);placeCam();return}
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(pinch0/Math.max(20,d),c.radBase*.4,c.radBase*4);placeCam();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.moved=true;
  if(drag.moved){c.az=drag.az-dx*.002;c.el=clamp(drag.el+dy*.0017,me.sc==='p'?.08:.12,1.2);placeCam()}});
 function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved){if(shown('goPop'))closeGo();else tap(e)};drag=null;pinch0=0}}
@@ -1746,7 +1757,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222e"></script>
-<script src="alley.js?v=1222e"></script>
+<script src="mural.js?v=1222f"></script>
+<script src="bible.js?v=1222f"></script>
+<script src="mind.js?v=1222f"></script>
+<script src="alley.js?v=1222f"></script>
 </body>
 </html>

@@ -1,29 +1,73 @@
 /* 도심당 24시간 찬송 방송 — 곡 목록
    · 곡(작사·작곡)은 저작권 보호 기간이 끝난 찬송·성가만, 녹음은 퍼블릭 도메인 또는 자유 이용 허락(CC0 / CC BY / CC BY-SA)만 넣어요
-   · f: 위키미디어 공용 파일 경로, t: 제목, w: 연주, l: 이용 조건, s: 길이(초), d: 평균 음량(dB), x: 1이면 12월(성탄)에만
+   · f: 위키미디어 공용 파일 경로, t: 제목, w: 연주, l: 이용 조건, s: 길이(초), d: 평균 음량(dB), x: 1이면 12월(성탄)에만, g: 목소리(m 남성 독창 · f 여성 독창 · c 합창)
    · 곡을 더할 때는 music.html(출처 안내)에도 자동으로 나와요 */
 window.HYMNS={
  voice:[
-  {f:'transcoded/2/21/Amazing_Grace_US_Marine_Band.ogg/Amazing_Grace_US_Marine_Band.ogg.mp3',t:'나 같은 죄인 살리신',w:'메조소프라노 세라 셰필드 · 미 해병대 군악대',l:'PD',s:234.2,d:-28.9},
-  {f:'transcoded/0/00/The_National_Chorus_of_Korea_-_Handel%27s_Messiah%2C_HWV_56_-_XLIV._Hallelujah.ogg/The_National_Chorus_of_Korea_-_Handel%27s_Messiah%2C_HWV_56_-_XLIV._Hallelujah.ogg.mp3',t:'할렐루야 (헨델 메시아)',w:'국립합창단',l:'CC BY 3.0',s:210.8,d:-22.2},
-  {f:'transcoded/a/ae/Panis_Angelicus_Cesar_Frank.webm/Panis_Angelicus_Cesar_Frank.webm.mp3',t:'생명의 양식 (프랑크)',w:'아호츠 아르기악 합창단',l:'CC0',s:215.9,d:-16.1},
-  {f:'transcoded/2/29/Tallis_-_If_ye_love_me.ogg/Tallis_-_If_ye_love_me.ogg.mp3',t:'너희가 나를 사랑하면 (탈리스)',w:'코로 산타 파치엔차',l:'CC BY 3.0',s:129.4,d:-17.6},
-  {f:'transcoded/8/8b/Mozart_-_Vesperae_Solemmes_de_Confessore_-_Laudate_Dominum.ogg/Mozart_-_Vesperae_Solemmes_de_Confessore_-_Laudate_Dominum.ogg.mp3',t:'주를 찬양하라 (모차르트)',w:'2006년 공연 실황 · 앨 골드스타인 컬렉션',l:'CC BY-SA 2.0',s:242.4,d:-26.8},
-  {f:'transcoded/2/2e/The_strife_is_o%27er.ogg/The_strife_is_o%27er.ogg.mp3',t:'싸움은 모두 끝나고',w:'성 시몬과 유다 대성당 합창단',l:'CC BY 3.0',s:166.5,d:-21.8},
-  {f:'transcoded/7/77/Ave_verum_Mozart_Senftenberg2008.ogg/Ave_verum_Mozart_Senftenberg2008.ogg.mp3',t:'거룩하신 주의 몸 (모차르트)',w:'젠프텐베르크 합창단과 관현악단',l:'CC BY-SA 3.0',s:145.8,d:-21.2},
-  {f:'8/8f/Amazing_Grace_%28vocalist_with_guitar%29_-_Southern_Aire_-_United_States_Air_Force_Reserve_Band.mp3',t:'나 같은 죄인 살리신 (독창과 기타)',w:'미 공군 예비군 군악대 서던 에어',l:'PD',s:130.3,d:-17.5},
-  {f:'transcoded/d/db/Cantique_de_Jean_Racine_-_Choeur_et_orchestre.ogg/Cantique_de_Jean_Racine_-_Choeur_et_orchestre.ogg.mp3',t:'장 라신의 찬가 (포레)',w:'사우스민스터 교회 합창단과 앙상블 아르케아',l:'CC BY-SA 3.0',s:327.8,d:-28.5},
-  {f:'transcoded/5/59/Let_saints_on_earth_in_concert_sing.ogg/Let_saints_on_earth_in_concert_sing.ogg.mp3',t:'땅의 성도 함께 노래해',w:'인디애나폴리스 성 바울 교회 성가대',l:'CC0',s:126.3,d:-16.6},
-  {f:'transcoded/4/41/Eternal_Father_-_U.S._Navy_Band.ogg/Eternal_Father_-_U.S._Navy_Band.ogg.mp3',t:'영원하신 아버지 (무반주 합창)',w:'미 해군 군악대 시 챈터스',l:'PD',s:61.7,d:-29.9},
-  {f:'transcoded/a/a0/Silent_Night_%28choral%29.ogg/Silent_Night_%28choral%29.ogg.mp3',t:'고요한 밤 거룩한 밤',w:'미 육군 군악대 합창단',l:'PD',s:149.9,d:-19.2,x:1},
-  {f:'transcoded/c/c9/U.S._Army_Band_-_Lo_How_a_Rose.ogg/U.S._Army_Band_-_Lo_How_a_Rose.ogg.mp3',t:'이새의 뿌리에서',w:'미 육군 군악대 합창단',l:'PD',s:130.2,d:-20.4,x:1},
-  {f:'transcoded/4/43/U.S._Army_Band_-_Hark%21_The_Herald_Angels_Sing.ogg/U.S._Army_Band_-_Hark%21_The_Herald_Angels_Sing.ogg.mp3',t:'천사 찬송하기를',w:'미 육군 군악대 합창단',l:'PD',s:111.5,d:-17.7,x:1},
-  {f:'transcoded/4/4b/Joy_To_The_World.ogg/Joy_To_The_World.ogg.mp3',t:'기쁘다 구주 오셨네',w:'미 육군 군악대 합창단',l:'PD',s:74.6,d:-16.5,x:1},
-  {f:'transcoded/7/7c/U.S._Army_Band_-_Ges%C3%B9_Bambino.ogg/U.S._Army_Band_-_Ges%C3%B9_Bambino.ogg.mp3',t:'아기 예수 (피에트로 욘)',w:'미 육군 군악대 합창단',l:'PD',s:284.1,d:-15.9,x:1},
-  {f:'e/e5/O_Little_Town_of_Bethlehem_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'오 베들레헴 작은 골',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:70,d:-21,x:1},
-  {f:'b/b9/It_Came_Upon_a_Midnight_Clear_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'그 맑고 환한 밤중에',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:109,d:-21,x:1},
-  {f:'8/8e/Silent_Night_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'고요한 밤 거룩한 밤',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:197.5,d:-23,x:1},
-  {f:'d/d4/I_Saw_Three_Ships_-_O_Come_All_Ye_Faithful_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'세 척의 배 · 참 반가운 성도여',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:193,d:-21,x:1}
+  {f:'transcoded/2/21/Amazing_Grace_US_Marine_Band.ogg/Amazing_Grace_US_Marine_Band.ogg.mp3',t:'나 같은 죄인 살리신',w:'메조소프라노 세라 셰필드 · 미 해병대 군악대',l:'PD',s:234.2,d:-28.9,g:'f'},
+  {f:'transcoded/0/00/The_National_Chorus_of_Korea_-_Handel%27s_Messiah%2C_HWV_56_-_XLIV._Hallelujah.ogg/The_National_Chorus_of_Korea_-_Handel%27s_Messiah%2C_HWV_56_-_XLIV._Hallelujah.ogg.mp3',t:'할렐루야 (헨델 메시아)',w:'국립합창단',l:'CC BY 3.0',s:210.8,d:-22.2,g:'c'},
+  {f:'transcoded/a/ae/Panis_Angelicus_Cesar_Frank.webm/Panis_Angelicus_Cesar_Frank.webm.mp3',t:'생명의 양식 (프랑크)',w:'아호츠 아르기악 합창단',l:'CC0',s:215.9,d:-16.1,g:'c'},
+  {f:'transcoded/2/29/Tallis_-_If_ye_love_me.ogg/Tallis_-_If_ye_love_me.ogg.mp3',t:'너희가 나를 사랑하면 (탈리스)',w:'코로 산타 파치엔차',l:'CC BY 3.0',s:129.4,d:-17.6,g:'c'},
+  {f:'transcoded/8/8b/Mozart_-_Vesperae_Solemmes_de_Confessore_-_Laudate_Dominum.ogg/Mozart_-_Vesperae_Solemmes_de_Confessore_-_Laudate_Dominum.ogg.mp3',t:'주를 찬양하라 (모차르트)',w:'2006년 공연 실황 · 앨 골드스타인 컬렉션',l:'CC BY-SA 2.0',s:242.4,d:-26.8,g:'f'},
+  {f:'transcoded/2/2e/The_strife_is_o%27er.ogg/The_strife_is_o%27er.ogg.mp3',t:'싸움은 모두 끝나고',w:'성 시몬과 유다 대성당 합창단',l:'CC BY 3.0',s:166.5,d:-21.8,g:'c'},
+  {f:'transcoded/7/77/Ave_verum_Mozart_Senftenberg2008.ogg/Ave_verum_Mozart_Senftenberg2008.ogg.mp3',t:'거룩하신 주의 몸 (모차르트)',w:'젠프텐베르크 합창단과 관현악단',l:'CC BY-SA 3.0',s:145.8,d:-21.2,g:'c'},
+  {f:'8/8f/Amazing_Grace_%28vocalist_with_guitar%29_-_Southern_Aire_-_United_States_Air_Force_Reserve_Band.mp3',t:'나 같은 죄인 살리신 (독창과 기타)',w:'미 공군 예비군 군악대 서던 에어',l:'PD',s:130.3,d:-17.5,g:'c'},
+  {f:'transcoded/d/db/Cantique_de_Jean_Racine_-_Choeur_et_orchestre.ogg/Cantique_de_Jean_Racine_-_Choeur_et_orchestre.ogg.mp3',t:'장 라신의 찬가 (포레)',w:'사우스민스터 교회 합창단과 앙상블 아르케아',l:'CC BY-SA 3.0',s:327.8,d:-28.5,g:'c'},
+  {f:'transcoded/5/59/Let_saints_on_earth_in_concert_sing.ogg/Let_saints_on_earth_in_concert_sing.ogg.mp3',t:'땅의 성도 함께 노래해',w:'인디애나폴리스 성 바울 교회 성가대',l:'CC0',s:126.3,d:-16.6,g:'c'},
+  {f:'transcoded/4/41/Eternal_Father_-_U.S._Navy_Band.ogg/Eternal_Father_-_U.S._Navy_Band.ogg.mp3',t:'영원하신 아버지 (무반주 합창)',w:'미 해군 군악대 시 챈터스',l:'PD',s:61.7,d:-29.9,g:'c'},
+  {f:'transcoded/a/a0/Silent_Night_%28choral%29.ogg/Silent_Night_%28choral%29.ogg.mp3',t:'고요한 밤 거룩한 밤',w:'미 육군 군악대 합창단',l:'PD',s:149.9,d:-19.2,x:1,g:'c'},
+  {f:'transcoded/c/c9/U.S._Army_Band_-_Lo_How_a_Rose.ogg/U.S._Army_Band_-_Lo_How_a_Rose.ogg.mp3',t:'이새의 뿌리에서',w:'미 육군 군악대 합창단',l:'PD',s:130.2,d:-20.4,x:1,g:'c'},
+  {f:'transcoded/4/43/U.S._Army_Band_-_Hark%21_The_Herald_Angels_Sing.ogg/U.S._Army_Band_-_Hark%21_The_Herald_Angels_Sing.ogg.mp3',t:'천사 찬송하기를',w:'미 육군 군악대 합창단',l:'PD',s:111.5,d:-17.7,x:1,g:'c'},
+  {f:'transcoded/4/4b/Joy_To_The_World.ogg/Joy_To_The_World.ogg.mp3',t:'기쁘다 구주 오셨네',w:'미 육군 군악대 합창단',l:'PD',s:74.6,d:-16.5,x:1,g:'c'},
+  {f:'transcoded/7/7c/U.S._Army_Band_-_Ges%C3%B9_Bambino.ogg/U.S._Army_Band_-_Ges%C3%B9_Bambino.ogg.mp3',t:'아기 예수 (피에트로 욘)',w:'미 육군 군악대 합창단',l:'PD',s:284.1,d:-15.9,x:1,g:'c'},
+  {f:'e/e5/O_Little_Town_of_Bethlehem_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'오 베들레헴 작은 골',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:70,d:-21,x:1,g:'c'},
+  {f:'b/b9/It_Came_Upon_a_Midnight_Clear_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'그 맑고 환한 밤중에',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:109,d:-21,x:1,g:'c'},
+  {f:'8/8e/Silent_Night_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'고요한 밤 거룩한 밤',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:197.5,d:-23,x:1,g:'c'},
+  {f:'d/d4/I_Saw_Three_Ships_-_O_Come_All_Ye_Faithful_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3',t:'세 척의 배 · 참 반가운 성도여',w:'미 공군 군악대 싱잉 서전츠',l:'PD',s:193,d:-21,x:1,g:'c'},
+  {f:'transcoded/c/ce/Handel_-_Messiah_-_Rejoice_Greatly.ogg/Handel_-_Messiah_-_Rejoice_Greatly.ogg.mp3',t:'크게 기뻐하라 (헨델 메시아)',w:'소프라노 크리스티나 피카르디 · 어드벤트 실내악단',l:'CC BY-SA 2.0',s:271.5,d:-26.4,g:'f'},
+  {f:'transcoded/0/05/Handel_-_Messiah_-_How_Beautiful_Are_the_Feet.ogg/Handel_-_Messiah_-_How_Beautiful_Are_the_Feet.ogg.mp3',t:'아름다운 발걸음 (헨델 메시아)',w:'소프라노 크리스티나 피카르디 · 어드벤트 실내악단',l:'CC BY-SA 2.0',s:153.2,d:-23.0,g:'f'},
+  {f:'transcoded/a/a2/Handel_-_messiah_-_20_he_shall_feed_his_flock.ogg/Handel_-_messiah_-_20_he_shall_feed_his_flock.ogg.mp3',t:'주는 목자시니 (헨델 메시아)',w:'여성 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:398.2,d:-34.9,g:'f'},
+  {f:'transcoded/d/d3/Handel_-_messiah_-_23_he_was_despised.ogg/Handel_-_messiah_-_23_he_was_despised.ogg.mp3',t:'주는 멸시를 당하셨네 (헨델 메시아)',w:'알토 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:526.9,d:-34.2,g:'f'},
+  {f:'transcoded/3/38/Handel_-_messiah_-_09_o_thou_that_tellest_good_tidings_to_zion.ogg/Handel_-_messiah_-_09_o_thou_that_tellest_good_tidings_to_zion.ogg.mp3',t:'기쁜 소식 전하는 자여 (헨델 메시아)',w:'알토 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:348.5,d:-32.0,g:'f'},
+  {f:'transcoded/0/0b/Haydn_-_The_Creation_%28Dalal%29_-_9_With_verdure_clad.oga/Haydn_-_The_Creation_%28Dalal%29_-_9_With_verdure_clad.oga.mp3',t:'푸른 들판에 (하이든 천지창조)',w:'소프라노 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:328.1,d:-34.8,g:'f'},
+  {f:'transcoded/3/32/Haydn_-_The_Creation_%28Dalal%29_-_16_On_mighty_pens.oga/Haydn_-_The_Creation_%28Dalal%29_-_16_On_mighty_pens.oga.mp3',t:'힘찬 날개로 (하이든 천지창조)',w:'소프라노 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:484.5,d:-33.1,g:'f'},
+  {f:'transcoded/5/5c/Haydn_-_The_Creation_%28Dalal%29_-_5_The_marv%27lous_work.oga/Haydn_-_The_Creation_%28Dalal%29_-_5_The_marv%27lous_work.oga.mp3',t:'놀라우신 솜씨 (하이든 천지창조)',w:'소프라노 독창과 합창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:127.3,d:-23.8,g:'f'},
+  {f:'transcoded/2/29/Johannes_Brahms_-_Op.45_Ein_Deutsches_Requiem_-_%2805%29_Ihr_habt_nun_Traurigkeit.ogg/Johannes_Brahms_-_Op.45_Ein_Deutsches_Requiem_-_%2805%29_Ihr_habt_nun_Traurigkeit.ogg.mp3',t:'너희 근심이 기쁨이 되리라 (브람스)',w:'소프라노 독창 · 홀든 콘소트 합창단과 관현악단',l:'CC BY-SA 2.0',s:394.6,d:-28.4,g:'f'},
+  {f:'transcoded/c/c8/Vivaldi_-_Motet_for_Soprano_and_Orchestra_-_1._Larghetto.ogg/Vivaldi_-_Motet_for_Soprano_and_Orchestra_-_1._Larghetto.ogg.mp3',t:'참 평화 (비발디 모테트)',w:'소프라노 크리스티나 피카르디 · 어드벤트 실내악단',l:'CC BY-SA 2.0',s:446.8,d:-24.2,g:'f'},
+  {f:'transcoded/1/1e/Vivaldi_-_Motet_for_Soprano_and_Orchestra_-_3._Allegro.ogg/Vivaldi_-_Motet_for_Soprano_and_Orchestra_-_3._Allegro.ogg.mp3',t:'알렐루야 (비발디 모테트)',w:'소프라노 크리스티나 피카르디 · 어드벤트 실내악단',l:'CC BY-SA 2.0',s:174.0,d:-22.4,g:'f'},
+  {f:'transcoded/1/1d/Exsultate%2C_jubilate_-_IV._Alleluja_-_United_States_Army_Field_Band.opus/Exsultate%2C_jubilate_-_IV._Alleluja_-_United_States_Army_Field_Band.opus.mp3',t:'알렐루야 (모차르트)',w:'소프라노 레이철 파버 · 미 육군 야전 군악대',l:'PD',s:159.7,d:-25.7,g:'f'},
+  {f:'transcoded/3/31/Mozart_-_vesperae_de_dominica._5._laudate_dominum.ogg/Mozart_-_vesperae_de_dominica._5._laudate_dominum.ogg.mp3',t:'주를 찬양하라 (모차르트 주일 저녁기도)',w:'소프라노 독창 · MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:312.3,d:-27.9,g:'f'},
+  {f:'transcoded/c/c7/Bach_-_Christmas_Oratorio_%28Dalal%29_-_04_Bereite_dich%2C_Zion.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_04_Bereite_dich%2C_Zion.ogg.mp3',t:'시온아 준비하라 (바흐 크리스마스 오라토리오)',w:'알토 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:323.8,d:-29.9,x:1,g:'f'},
+  {f:'transcoded/3/34/Bach_-_Christmas_Oratorio_%28Dalal%29_-_31_Schliesse_mein_Herze.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_31_Schliesse_mein_Herze.ogg.mp3',t:'내 마음에 간직하라 (바흐 크리스마스 오라토리오)',w:'알토 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:294.2,d:-31.2,x:1,g:'f'},
+  {f:'transcoded/6/6b/Handel_-_messiah_-_02_comfort_ye.ogg/Handel_-_messiah_-_02_comfort_ye.ogg.mp3',t:'내 백성을 위로하라 (헨델 메시아)',w:'테너 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:171.1,d:-27.6,g:'m'},
+  {f:'transcoded/a/a2/Handel_-_messiah_-_03_ev%27ry_valley.ogg/Handel_-_messiah_-_03_ev%27ry_valley.ogg.mp3',t:'모든 골짜기 높아지리라 (헨델 메시아)',w:'테너 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:212.4,d:-27.0,g:'m'},
+  {f:'transcoded/c/cb/Handel_-_messiah_-_05_thus_saith_the_lord.ogg/Handel_-_messiah_-_05_thus_saith_the_lord.ogg.mp3',t:'만군의 주가 말씀하시되 (헨델 메시아)',w:'베이스 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:77.8,d:-30.7,g:'m'},
+  {f:'transcoded/e/e7/Handel_-_messiah_-_11_the_people_that_walked_in_darkness.ogg/Handel_-_messiah_-_11_the_people_that_walked_in_darkness.ogg.mp3',t:'어둠에 행하던 백성이 (헨델 메시아)',w:'베이스 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:196.0,d:-29.7,g:'m'},
+  {f:'transcoded/7/7e/Handel_-_messiah_-_40_why_do_the_nations.ogg/Handel_-_messiah_-_40_why_do_the_nations.ogg.mp3',t:'어찌하여 열방이 (헨델 메시아)',w:'베이스 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:153.3,d:-29.7,g:'m'},
+  {f:'transcoded/0/0e/Handel_-_messiah_-_43_thou_shalt_break_them.ogg/Handel_-_messiah_-_43_thou_shalt_break_them.ogg.mp3',t:'주께서 깨뜨리시리라 (헨델 메시아)',w:'테너 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:129.0,d:-26.9,g:'m'},
+  {f:'transcoded/a/ab/Handel_-_messiah_-_29_thy_rebuke_hath_broken_his_heart.ogg/Handel_-_messiah_-_29_thy_rebuke_hath_broken_his_heart.ogg.mp3',t:'상하신 주의 마음 (헨델 메시아)',w:'테너 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:106.9,d:-32.5,g:'m'},
+  {f:'transcoded/c/c5/Haydn_-_The_Creation_%28Dalal%29_-_7_Rolling_in_foaming_billows.oga/Haydn_-_The_Creation_%28Dalal%29_-_7_Rolling_in_foaming_billows.oga.mp3',t:'거품 이는 물결 (하이든 천지창조)',w:'베이스 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:283.1,d:-35.6,g:'m'},
+  {f:'transcoded/1/17/Haydn_-_The_Creation_%28Dalal%29_-_23_In_native_worth.oga/Haydn_-_The_Creation_%28Dalal%29_-_23_In_native_worth.oga.mp3',t:'귀하고 존엄하게 (하이든 천지창조)',w:'테너 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:232.1,d:-34.1,g:'m'},
+  {f:'transcoded/3/31/Haydn_-_The_Creation_%28Dalal%29_-_13_In_splendour_bright.oga/Haydn_-_The_Creation_%28Dalal%29_-_13_In_splendour_bright.oga.mp3',t:'찬란한 해가 뜨네 (하이든 천지창조)',w:'테너 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:173.5,d:-29.3,g:'m'},
+  {f:'transcoded/e/e5/Haydn_-_The_Creation_%28Dalal%29_-_21_And_God_said%2C_let_the_earth_bring_forth.oga/Haydn_-_The_Creation_%28Dalal%29_-_21_And_God_said%2C_let_the_earth_bring_forth.oga.mp3',t:'땅은 생물을 내라 (하이든 천지창조)',w:'베이스 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:219.9,d:-30.8,g:'m'},
+  {f:'transcoded/d/d9/Haydn_-_The_Creation_%28Dalal%29_-_3_Now_vanish_before_the_holy_beams.oga/Haydn_-_The_Creation_%28Dalal%29_-_3_Now_vanish_before_the_holy_beams.oga.mp3',t:'거룩한 빛 앞에 (하이든 천지창조)',w:'테너 독창과 합창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:241.1,d:-36.8,g:'m'},
+  {f:'transcoded/f/f0/Johannes_Brahms_-_Op.45_Ein_Deutsches_Requiem_-_%2803%29_Herr%2C_lehre_doch_mich.ogg/Johannes_Brahms_-_Op.45_Ein_Deutsches_Requiem_-_%2803%29_Herr%2C_lehre_doch_mich.ogg.mp3',t:'주여 알게 하소서 (브람스)',w:'바리톤 독창과 합창 · 홀든 콘소트 합창단과 관현악단',l:'CC BY-SA 2.0',s:534.2,d:-32.6,g:'m'},
+  {f:'transcoded/5/51/Bach_-_Christmas_Oratorio_%28Dalal%29_-_08_Grosser_Herr.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_08_Grosser_Herr.ogg.mp3',t:'위대하신 주 (바흐 크리스마스 오라토리오)',w:'베이스 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:321.1,d:-26.8,x:1,g:'m'},
+  {f:'transcoded/c/c4/Bach_-_Christmas_Oratorio_%28Dalal%29_-_15_Frohe_Hirten.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_15_Frohe_Hirten.ogg.mp3',t:'기쁜 목자들아 (바흐 크리스마스 오라토리오)',w:'테너 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:226.3,d:-30.2,x:1,g:'m'},
+  {f:'transcoded/8/81/Praise%2C_my_soul%2C_the_King_of_heaven.ogg/Praise%2C_my_soul%2C_the_King_of_heaven.ogg.mp3',t:'내 영혼아 하늘의 왕을 찬양하라',w:'인디애나폴리스 성 바울 교회 성가대',l:'CC0',s:150.0,d:-19.3,g:'c'},
+  {f:'transcoded/f/ff/Haydn_-_The_Creation_%28Dalal%29_-_14_The_heavens_are_telling.oga/Haydn_-_The_Creation_%28Dalal%29_-_14_The_heavens_are_telling.oga.mp3',t:'하늘은 주의 영광을 말하고 (하이든 천지창조)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:249.9,d:-24.2,g:'c'},
+  {f:'transcoded/d/d7/Haydn_-_The_Creation_%28Dalal%29_-_11_Awake_the_harp.oga/Haydn_-_The_Creation_%28Dalal%29_-_11_Awake_the_harp.oga.mp3',t:'깨어라 거문고여 (하이든 천지창조)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:135.1,d:-23.7,g:'c'},
+  {f:'transcoded/3/38/Haydn_-_The_Creation_%28Dalal%29_-_27_Achieved_is_the_glorious_work.oga/Haydn_-_The_Creation_%28Dalal%29_-_27_Achieved_is_the_glorious_work.oga.mp3',t:'위대한 일 이루셨네 (하이든 천지창조)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:184.6,d:-24.4,g:'c'},
+  {f:'transcoded/6/62/Haydn_-_The_Creation_%28Dalal%29_-_33_Sing_the_Lord%2C_ye_voices_all.oga/Haydn_-_The_Creation_%28Dalal%29_-_33_Sing_the_Lord%2C_ye_voices_all.oga.mp3',t:'모두 주를 노래하라 (하이든 천지창조)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:225.9,d:-21.0,g:'c'},
+  {f:'transcoded/e/ee/Johannes_Brahms_-_Op.45_Ein_Deutsches_Requiem_-_%2804%29_Wie_lieblich_sind_deine_Wohnungen.ogg/Johannes_Brahms_-_Op.45_Ein_Deutsches_Requiem_-_%2804%29_Wie_lieblich_sind_deine_Wohnungen.ogg.mp3',t:'주의 장막이 사랑스럽나이다 (브람스)',w:'홀든 콘소트 합창단과 관현악단',l:'CC BY-SA 2.0',s:327.3,d:-31.7,g:'c'},
+  {f:'transcoded/3/39/Handel_-_messiah_-_04_and_the_glory_of_the_lord.ogg/Handel_-_messiah_-_04_and_the_glory_of_the_lord.ogg.mp3',t:'주의 영광 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:157.1,d:-21.5,g:'c'},
+  {f:'transcoded/1/18/Handel_-_messiah_-_12_for_unto_us_a_child_is_born.ogg/Handel_-_messiah_-_12_for_unto_us_a_child_is_born.ogg.mp3',t:'우리를 위해 나셨다 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:258.5,d:-32.0,g:'c'},
+  {f:'transcoded/2/2d/Parry_-_I_was_Glad_%28No_Vivats%29.oga/Parry_-_I_was_Glad_%28No_Vivats%29.oga.mp3',t:'주의 집에 올라가자 (패리)',w:'노터데임 성가대',l:'CC BY 3.0',s:296.1,d:-21.8,g:'c'},
+  {f:'transcoded/6/60/Bach_-_cantata_140._1._chorus.ogg/Bach_-_cantata_140._1._chorus.ogg.mp3',t:'눈 뜨라 부르는 소리 있어 (바흐)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:347.4,d:-23.8,g:'c'},
+  {f:'transcoded/4/42/Bach_-_cantata_140._7._chorale.ogg/Bach_-_cantata_140._7._chorale.ogg.mp3',t:'주께 영광의 노래 (바흐)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:98.7,d:-20.8,g:'c'},
+  {f:'transcoded/8/8c/Kyrie_de_Tomas_Luis_de_Victoria.webm/Kyrie_de_Tomas_Luis_de_Victoria.webm.mp3',t:'주여 불쌍히 여기소서 (빅토리아)',w:'아호츠 아르기악 합창단',l:'CC0',s:112.8,d:-14.2,g:'c'},
+  {f:'transcoded/6/6e/Come%2C_thou_redeemer_of_the_earth.ogg/Come%2C_thou_redeemer_of_the_earth.ogg.mp3',t:'오소서 땅의 구속주여',w:'인디애나폴리스 성 바울 교회 성가대',l:'CC0',s:180.6,d:-17.1,x:1,g:'c'},
+  {f:'transcoded/0/00/Bach_-_Christmas_Oratorio_%28Dalal%29_-_12_Brich_an_o_schones_Morgenlicht.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_12_Brich_an_o_schones_Morgenlicht.ogg.mp3',t:'밝아 오라 아름다운 아침 빛 (바흐)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:77.5,d:-19.9,x:1,g:'c'}
  ],
  inst:[
   {f:'transcoded/5/54/Amazing_Grace_%28USAFB_strings%29.ogg/Amazing_Grace_%28USAFB_strings%29.ogg.mp3',t:'나 같은 죄인 살리신 (현악)',w:'미 공군 군악대 스트롤링 스트링스',l:'PD',s:125,d:-18.3},
@@ -40,12 +84,33 @@ window.HYMNS={
   {f:'transcoded/3/3e/HWW_Joy_To_The_World.ogg/HWW_Joy_To_The_World.ogg.mp3',t:'기쁘다 구주 오셨네',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:91.3,d:-22.1,x:1},
   {f:'transcoded/6/6a/HWW_Oh_Come_All_Ye_Faithful.ogg/HWW_Oh_Come_All_Ye_Faithful.ogg.mp3',t:'참 반가운 성도여',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:188.9,d:-29.2,x:1},
   {f:'7/7e/Silent_Nights_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3',t:'고요한 밤 거룩한 밤',w:'미 공군 로키산맥 군악대',l:'PD',s:162.1,d:-21.8,x:1},
-  {f:'transcoded/d/d3/Joy_to_the_World_%28piano%29.ogg/Joy_to_the_World_%28piano%29.ogg.mp3',t:'기쁘다 구주 오셨네 (피아노)',w:'Orthologist',l:'PD',s:122.5,d:-12.6,x:1}
+  {f:'transcoded/d/d3/Joy_to_the_World_%28piano%29.ogg/Joy_to_the_World_%28piano%29.ogg.mp3',t:'기쁘다 구주 오셨네 (피아노)',w:'Orthologist',l:'PD',s:122.5,d:-12.6,x:1},
+  {f:'transcoded/3/36/HWW_Amazing_Grace.ogg/HWW_Amazing_Grace.ogg.mp3',t:'나 같은 죄인 살리신 (회중 반주)',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:158.6,d:-26.7},
+  {f:'transcoded/1/1c/HWW_The_Lords_My_Shepherd_Crimond.ogg/HWW_The_Lords_My_Shepherd_Crimond.ogg.mp3',t:'주는 나의 목자 (크리먼드)',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:166.7,d:-27.8},
+  {f:'transcoded/e/e0/HWW_The_Lords_my_shepherd_Brother_James_Air.ogg/HWW_The_Lords_my_shepherd_Brother_James_Air.ogg.mp3',t:'여호와는 나의 목자 (제임스의 노래)',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:155.7,d:-26.1},
+  {f:'transcoded/7/78/HWW_Love_divine_all_loves_excelling.ogg/HWW_Love_divine_all_loves_excelling.ogg.mp3',t:'하나님의 크신 사랑',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:232.6,d:-28.9},
+  {f:'transcoded/5/5d/HWW_The_Churchs_one_foundation.ogg/HWW_The_Churchs_one_foundation.ogg.mp3',t:'교회의 참된 터는',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:192.5,d:-26.7},
+  {f:'transcoded/b/b1/HWW_To_God_Be_The_Glory.ogg/HWW_To_God_Be_The_Glory.ogg.mp3',t:'하나님께 영광을',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:179.0,d:-27.2},
+  {f:'transcoded/c/ce/HWW_O_God_our_help_in_ages_past.ogg/HWW_O_God_our_help_in_ages_past.ogg.mp3',t:'예부터 도움 되시고',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:158.6,d:-27.2},
+  {f:'transcoded/5/56/HWW_When_I_survey_the_wondrous_cross_%28Rockingham_LM%29.ogg/HWW_When_I_survey_the_wondrous_cross_%28Rockingham_LM%29.ogg.mp3',t:'주 달려 죽은 십자가',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:167.2,d:-34.3},
+  {f:'transcoded/9/90/HWW_There_is_a_green_hill_far_away.ogg/HWW_There_is_a_green_hill_far_away.ogg.mp3',t:'저 멀리 푸른 언덕에',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:133.8,d:-25.5},
+  {f:'transcoded/f/f1/HWW_Ride_on_ride_on_in_majesty.ogg/HWW_Ride_on_ride_on_in_majesty.ogg.mp3',t:'왕의 위엄으로 나아가소서',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:137.5,d:-26.1},
+  {f:'transcoded/2/2e/HWW_What_child_is_this.ogg/HWW_What_child_is_this.ogg.mp3',t:'저 아기 잠이 들었네',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:134.2,d:-29.8,x:1},
+  {f:'transcoded/9/97/HWW_Away_in_a_manger.ogg/HWW_Away_in_a_manger.ogg.mp3',t:'그 어린 주 예수',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:127.6,d:-16.6,x:1},
+  {f:'transcoded/6/63/HWW_Once_in_royal_Davids_City.ogg/HWW_Once_in_royal_Davids_City.ogg.mp3',t:'옛날 임금 다윗 성에',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:141.6,d:-30.5,x:1},
+  {f:'transcoded/2/25/HWW_Silent_Night.ogg/HWW_Silent_Night.ogg.mp3',t:'고요한 밤 거룩한 밤 (회중 반주)',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:150.0,d:-30.3,x:1},
+  {f:'transcoded/c/ce/HWW_It_came_upon_a_midnight_clear_3v.ogg/HWW_It_came_upon_a_midnight_clear_3v.ogg.mp3',t:'그 맑고 환한 밤중에',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:140.6,d:-27.4,x:1},
+  {f:'transcoded/c/ce/HWW_While_shepherds_watch_their_flocks.ogg/HWW_While_shepherds_watch_their_flocks.ogg.mp3',t:'한밤에 양을 치는 자',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:141.7,d:-25.0,x:1},
+  {f:'transcoded/5/5e/HWW_Go_tell_it_on_the_mountain.ogg/HWW_Go_tell_it_on_the_mountain.ogg.mp3',t:'산 위에 올라가서',w:'리처드 어윈 (Hymns Without Words)',l:'CC BY-SA 4.0',s:180.6,d:-25.0,x:1},
+  {f:'transcoded/c/c4/Sheep_May_Safely_Graze_BWV_208.ogg/Sheep_May_Safely_Graze_BWV_208.ogg.mp3',t:'양들은 평화로이 풀을 뜯고 (바흐)',w:'케빈 매클라우드 (incompetech.com)',l:'CC BY 2.0',s:237.5,d:-24.9}
  ]
 };
-/* 서버 시각(ms) → 지금 흐르는 곡과 위치. 같은 시각이면 누구에게나 같은 곡, 같은 부분이 나와요 */
-window.hymnAt=(ch,now)=>{const k=now+9*3600e3,day=Math.floor(k/864e5),sec=(k-day*864e5)/1000,dec=new Date(k).getUTCMonth()===11;
- const L=window.HYMNS[ch].filter(h=>dec||!h.x),GAP=3,tot=L.reduce((a,h)=>a+h.s+GAP,0),cyc=Math.floor(sec/tot);let p=sec-cyc*tot,r=(day*131+cyc*17+7)>>>0;
- const O=L.slice();for(let i=O.length-1;i>0;i--){r=(Math.imul(r,1664525)+1013904223)>>>0;const j=Math.floor(r/4294967296*(i+1));[O[i],O[j]]=[O[j],O[i]]}
- for(let i=1;i<O.length;i++)if(O[i].t.slice(0,6)===O[i-1].t.slice(0,6)){const j=(i+Math.ceil(O.length/2))%O.length;[O[i],O[j]]=[O[j],O[i]]}
- for(let i=0;i<O.length;i++){if(p<O[i].s+GAP)return{h:O[i],pos:p,key:day+'.'+cyc+'.'+i,next:O[(i+1)%O.length]};p-=O[i].s+GAP}return{h:O[0],pos:0,key:'x'}};
+/* 서버 시각(ms) → 지금 흐르는 곡과 위치. 같은 시각이면 누구에게나 같은 곡, 같은 부분이 나와요
+   · 찬송가: 남성 독창 → 여성 독창 → 합창 순서로 번갈아 나와요. 한 갈래의 곡을 다 틀기 전에는 같은 곡이 다시 나오지 않아요 */
+(()=>{const C={};
+const shuf=(L,r)=>{const O=L.slice();r=r>>>0;for(let i=O.length-1;i>0;i--){r=(Math.imul(r,1664525)+1013904223)>>>0;const j=Math.floor(r/4294967296*(i+1));[O[i],O[j]]=[O[j],O[i]]}return O};
+const dayList=(ch,day,dec)=>{const k=ch+day;if(C[k])return C[k];const L=window.HYMNS[ch].filter(h=>dec||!h.x),G=ch==='voice'?['m','f','c'].map(g=>L.filter(h=>h.g===g)):[L],P=G.map(()=>[]),out=[];let t=0,n=0,lt='';
+ while(t<86400){const g=n%G.length;if(!P[g].length)P[g]=shuf(G[g],day*131+g*7+3);let q=P[g].shift();if(P[g].length&&q.t.slice(0,6)===lt){P[g].push(q);q=P[g].shift()}lt=q.t.slice(0,6);out.push([t,q]);t+=q.s+3;n++}
+ return C[k]=out};
+window.hymnDay=dayList;
+window.hymnAt=(ch,now)=>{const k=now+9*3600e3,day=Math.floor(k/864e5),sec=(k-day*864e5)/1000,D=dayList(ch,day,new Date(k).getUTCMonth()===11);let a=0,b=D.length-1;while(a<b){const m=(a+b+1)>>1;D[m][0]<=sec?a=m:b=m-1}return{h:D[a][1],pos:sec-D[a][0],key:day+'.'+a}}})();
