@@ -224,23 +224,25 @@ async function stepSettle(){modal(`<h4>벽화 정산</h4><p class="meta">불러�
 let tex=null,plaqueTex=null,plaqueCv=null;
 function build3D(){
   const D=window.DSD3D;if(!D)return;const {P,T,box,M}=D;const prevB=D.getB();D.setB(P);
-  const g=new T.Group();g.position.set(0,0,24);g.rotation.y=Math.PI;g.scale.setScalar(.8);P.scene.add(g);
-  const wallM=M('#e8e2d6',{roughness:.85}),dk=M('#2a2e35',{metalness:.5,roughness:.4});
-  box(21,15.5,4,wallM,0,7.75,0,g,'mural');box(21.6,.5,4.6,dk,0,15.75,0,g);box(21.4,.4,.5,dk,0,.2,2.1,g);
-  box(12.8,12.8,.25,dk,-3.2,8.7,2.1,g,'mural');
+  /* 예배당 지붕 위 벽화 (광장 쪽을 바라봄) */
+  const g=new T.Group();g.position.set(0,12.7,-15.6);P.scene.add(g);
+  const dk=M('#2a2e35',{metalness:.5,roughness:.4});
+  [-5.2,5.2].forEach(x=>box(.35,1.6,.35,dk,x,.8,-.3,g));
+  box(12.4,12.4,.3,dk,0,7.6,-.2,g,'mural');
   const mc=document.createElement('canvas');mc.width=mc.height=1024;tex=new T.CanvasTexture(mc);tex.anisotropy=4;
-  const mp=new T.Mesh(new T.PlaneGeometry(12.2,12.2),new T.MeshBasicMaterial({map:tex}));mp.position.set(-3.2,8.7,2.24);mp.userData.hit='mural';P.hits.push(mp);g.add(mp);
+  const mp=new T.Mesh(new T.PlaneGeometry(11.8,11.8),new T.MeshBasicMaterial({map:tex}));mp.position.set(0,7.6,-.03);mp.userData.hit='mural';P.hits.push(mp);g.add(mp);
   plaqueCv=document.createElement('canvas');plaqueCv.width=1024;plaqueCv.height=96;plaqueTex=new T.CanvasTexture(plaqueCv);
-  const pq=new T.Mesh(new T.PlaneGeometry(12.2,1.15),new T.MeshBasicMaterial({map:plaqueTex}));pq.position.set(-3.2,1.55,2.24);pq.userData.hit='mural';P.hits.push(pq);g.add(pq);
-  const board=(w,h,y,hit,draw)=>{box(w+.3,h+.3,.2,dk,6.9,y,2.1,g,hit);const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));m.position.set(6.9,y,2.22);m.userData.hit=hit;P.hits.push(m);g.add(m);return{c,t,draw}};
+  box(12.4,1.15,.25,dk,0,.95,-.15,g,'mural');
+  const pq=new T.Mesh(new T.PlaneGeometry(12.1,1),new T.MeshBasicMaterial({map:plaqueTex}));pq.position.set(0,.95,0);pq.userData.hit='mural';P.hits.push(pq);g.add(pq);
+  const board=(bx,w,h,y,hit,draw)=>{box(w+.3,h+.3,.2,dk,bx,y,-.1,g,hit);box(.25,y-h/2,.25,dk,bx,(y-h/2)/2,-.2,g);const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);draw(c.getContext('2d'),c.width,c.height);const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));m.position.set(bx,y,.01);m.userData.hit=hit;P.hits.push(m);g.add(m);return{c,t,draw}};
   const F='"Gowun Dodum",sans-serif';
-  const info=board(5.6,7,10.6,'muralInfo',(x,w,h)=>{x.fillStyle='#fbf8f1';x.fillRect(0,0,w,h);x.fillStyle='#d9ad55';x.fillRect(0,0,w,10);x.fillStyle='#2a2e35';x.textAlign='center';x.font=`700 44px ${F}`;x.fillText('벽화 안내',w/2,74);
+  const info=board(-9.6,5.6,7,4.6,'muralInfo',(x,w,h)=>{x.fillStyle='#fbf8f1';x.fillRect(0,0,w,h);x.fillStyle='#d9ad55';x.fillRect(0,0,w,10);x.fillStyle='#2a2e35';x.textAlign='center';x.font=`700 44px ${F}`;x.fillText('벽화 안내',w/2,74);
     const L=['칸 1개 1,000원','구매하면 벽화에 색이 칠해집니다','판매 수익은 도심당 운영에 쓰이며,','일부는 센터에 기부합니다','시즌이 끝나면 실제 기부액과','기부 영수증을 \'벽화 정산\'에 공개합니다','구매 후에는 환불이 어렵습니다'];
     x.textAlign='left';L.forEach((t,i)=>{const y=150+i*68+(i>=3?12:0)+(i>=5?12:0)+(i>=6?12:0);x.fillStyle=i===0?'#b07a1e':'#333';x.font=`${i===0?700:400} ${i===0?34:28}px ${F}`;x.fillText(t,34,y)});
     x.fillStyle='#2a2e35';x.fillRect(w/2-150,h-92,300,62);x.fillStyle='#f2d28a';x.textAlign='center';x.font=`700 28px ${F}`;x.fillText('눌러서 벽화 보기',w/2,h-52)});
-  board(5.6,3.4,4.2,'muralSettle',(x,w,h)=>{x.fillStyle='#22304f';x.fillRect(0,0,w,h);x.fillStyle='#f2d28a';x.textAlign='center';x.font=`700 46px "Gowun Batang",serif`;x.fillText('벽화 정산',w/2,84);x.fillStyle='#e8e3d6';x.font=`400 26px ${F}`;x.fillText('시즌별 판매 · 기부 내역과',w/2,140);x.fillText('기부 영수증을 공개해요',w/2,178);x.fillStyle='#f2d28a';x.fillRect(w/2-120,h-74,240,50);x.fillStyle='#22304f';x.font=`700 24px ${F}`;x.fillText('눌러서 보기',w/2,h-41)});
+  board(9.6,5.6,3.4,2.8,'muralSettle',(x,w,h)=>{x.fillStyle='#22304f';x.fillRect(0,0,w,h);x.fillStyle='#f2d28a';x.textAlign='center';x.font=`700 46px "Gowun Batang",serif`;x.fillText('벽화 정산',w/2,84);x.fillStyle='#e8e3d6';x.font=`400 26px ${F}`;x.fillText('시즌별 판매 · 기부 내역과',w/2,140);x.fillText('기부 영수증을 공개해요',w/2,178);x.fillStyle='#f2d28a';x.fillRect(w/2-120,h-74,240,50);x.fillStyle='#22304f';x.font=`700 24px ${F}`;x.fillText('눌러서 보기',w/2,h-41)});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[info].forEach(b=>{b.draw(b.c.getContext('2d'),b.c.width,b.c.height);b.t.needsUpdate=true});draw3D()});
-  if(P.cam){P.cam.occ=null;(P.cam.solids=P.cam.solids||[]).push([-8.8,8.8,13,22.1,25.9])}
+  if(P.cam)P.cam.occ=null;
   D.setB(prevB);draw3D();
 }
 function draw3D(){if(!tex||!season)return;render(tex.image.getContext('2d'),1024,{});tex.needsUpdate=true;
