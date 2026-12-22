@@ -42,7 +42,8 @@ const css=document.createElement('style');css.textContent=`
 .bag{flex:1;overflow:auto;padding:calc(66px + env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column;gap:8px}.bag>*{width:100%;max-width:760px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;flex:none}.bag h4{margin:8px 0 0;color:#f2d28a;font:700 16px ${F}}.bag h3 b{color:#fff}#bagOv{z-index:14;background:rgba(8,11,20,.97)}#clawOv{background:rgba(8,11,20,.94)}
 #toast{z-index:40!important}
 @media (orientation:landscape) and (max-height:560px){.play .tabs{position:absolute;top:12px;left:50%;transform:translateX(-50%)}.play .foot{display:none}.mach{width:min(100%,860px);grid-template:"p g a" minmax(0,1fr) / 172px minmax(0,1fr) 122px}}
-.ov .cnt{position:absolute;inset:0;display:grid;place-items:center;font:700 140px/1 ${F};color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none}
+.ov .thumbs.four{grid-template-columns:repeat(4,1fr)}.ov .row.two{display:grid;grid-template-columns:1fr 1fr}
+.ov .shr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ov .shr .big:first-child{grid-column:1/-1}.ov .big.ig{background:#c8327e;color:#fff}.ov .big.kk{background:#fee500;color:#191600}
 .ov .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
 .ov .thumbs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .ov .thumbs button{border:2px solid transparent;border-radius:10px;padding:0;background:#1f2a44;overflow:hidden;color:#e8e3d6;font:12px ${F}}
@@ -232,65 +233,63 @@ function bgCanvas(k){if(bgCache[k])return bgCache[k];let c=null;try{c=D.snap&&D.
  return bgCache[k]=c}
 let poseCache={};
 function poseImg(p){const key=p+'|'+D.me().wool+'|'+D.accSig(D.accWear());if(poseCache[key])return poseCache[key];const im=lambShot({pose:p,size:800,ang:-.35});const c=document.createElement('canvas');c.width=c.height=800;c.getContext('2d').drawImage(im,0,0);return poseCache[key]=c}
-const TXC=[['#ffffff','흰색'],['#2a2e35','검정'],['#ffd86b','노랑'],['#ff6f9f','분홍'],['#7fd4ff','하늘']];
-function drawText(x,W,H,o){const L=String(o.t||'').split('\n').slice(0,3).filter(s=>s.trim());o.box=null;if(!L.length)return;let fs=W*.066*o.s;x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
- const f=()=>{x.font=`700 ${fs}px ${F}`};f();let mw=Math.max(...L.map(s=>x.measureText(s).width));if(mw>W*.94){fs*=W*.94/mw;f();mw=W*.94}
- const lh=fs*1.25,h=lh*L.length,cx=o.x*W,cy=o.y*H;x.strokeStyle=o.c==='#2a2e35'?'rgba(255,255,255,.95)':'rgba(25,28,38,.85)';x.lineWidth=fs*.2;
- L.forEach((s,i)=>{const y=cy-h/2+lh*(i+.5);x.strokeText(s,cx,y);x.fillStyle=o.c;x.fillText(s,cx,y)});x.restore();o.box=[cx-mw/2-14,cy-h/2-10,cx+mw/2+14,cy+h/2+10]}
-function shootCut(c,bgKey,pose,pos,txt){const W=c.width,H=c.height,x=c.getContext('2d');x.drawImage(bgCanvas(bgKey),0,0,W,H);
+const PEN=[['#ffffff','흰색'],['#2a2e35','검정'],['#ff3f5f','빨강'],['#ff8fc0','분홍'],['#ffd23f','노랑'],['#43b56a','초록'],['#3f9fe8','파랑'],['#8a5fd0','보라']];
+function shootCut(c,bgKey,pose,pos,ink){const W=c.width,H=c.height,x=c.getContext('2d');x.drawImage(bgCanvas(bgKey),0,0,W,H);
  const s=H*1.08;x.save();x.translate(W/2+pos.x*W,H*.86+pos.y*H);x.scale(pos.s,pos.s);x.translate(-W/2,-H*.86);
  x.fillStyle='rgba(20,20,35,.24)';x.beginPath();x.ellipse(W/2,H*.86,W*.13,H*.03,0,0,7);x.fill();
  if(pose==='pray')poseDeco(x,W,H,pose);x.drawImage(poseImg(pose),(W-s)/2,H-s*.97,s,s);if(pose!=='pray')poseDeco(x,W,H,pose);x.restore();
- if(txt)drawText(x,W,H,txt)}
+ if(ink)x.drawImage(ink,0,0,W,H)}
 
 /* ---------- 네컷사진 ---------- */
 D.openBooth=()=>{const el=overlay('boothOv');const CW=720,CH=540;bgCache={};poseCache={};
  const S={same:true,bgs:['fountain','fountain','fountain','fountain'],poses:['hello','heart','jump','wink'],cut:0,frame:'cream',layout:'strip',shots:[null,null,null,null],step:1,busy:false,
-  pos:[0,1,2,3].map(()=>({x:0,y:0,s:1})),txt:[0,1,2,3].map(()=>({t:'',x:.5,y:.24,s:1,c:'#ffffff'}))};
- el.innerHTML=`${EXIT}<div class="stage"><canvas id="bCv" width="${CW}" height="${CH}" class="bcv"></canvas><div class="cnt" id="bCnt"></div><div class="flash" id="bFl"></div></div>
+  pos:[0,1,2,3].map(()=>({x:0,y:0,s:1})),ink:[0,1,2,3].map(()=>({st:[],cv:null})),mode:'move',pen:{c:'#ff3f5f',w:10,er:false}};
+ el.innerHTML=`${EXIT}<div class="stage"><canvas id="bCv" width="${CW}" height="${CH}" class="bcv"></canvas><div class="flash" id="bFl"></div></div>
  <div class="side2" id="bSide"></div>`;
  el.hidden=false;let alive=true;el.querySelector('.exit').onclick=()=>{alive=false;close(el)};
  const cv=$('bCv'),side=$('bSide');
- const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
- const btn=(cls,text,fn,on)=>{const b=mk('button',cls,text);if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
- const cutArgs=k=>[S.bgs[k],S.poses[k],S.pos[k],S.txt[k]];
+ const cutArgs=k=>[S.bgs[k],S.poses[k],S.pos[k],S.ink[k].cv];
  const preview=()=>{const k=S.cut;if(S.shots[k])cv.getContext('2d').drawImage(S.shots[k],0,0);else shootCut(cv,...cutArgs(k))};
  const update=k=>{if(S.shots[k])shootCut(S.shots[k],...cutArgs(k));if(k===S.cut)preview()};
- /* 화면을 끌어서 양·글 옮기기 */
+ /* 그리기: 선을 투명한 판에 그려 사진 위에 얹어요 */
+ const inkCv=k=>{const q=S.ink[k];if(!q.cv){q.cv=document.createElement('canvas');q.cv.width=CW;q.cv.height=CH}return q.cv};
+ const seg=(x,t,i)=>{const p=t.p,a=p[i-1]||p[0],b=p[i],m=(q,r)=>[(q[0]+r[0])/2,(q[1]+r[1])/2];x.globalCompositeOperation=t.er?'destination-out':'source-over';x.strokeStyle=t.c;x.lineWidth=t.w;x.lineCap=x.lineJoin='round';x.beginPath();if(i===0){x.moveTo(b[0],b[1]);x.lineTo(b[0]+.1,b[1])}else{const s0=i>1?m(p[i-2],a):a,e=m(a,b);x.moveTo(s0[0],s0[1]);x.quadraticCurveTo(a[0],a[1],e[0],e[1])}x.stroke();x.globalCompositeOperation='source-over'};
+ const redraw=k=>{const x=inkCv(k).getContext('2d');x.clearRect(0,0,CW,CH);S.ink[k].st.forEach(t=>t.p.forEach((_,i)=>seg(x,t,i)));update(k)};
+ /* 사진 위에서 끌기: 양 옮기기 또는 그리기 */
  let drag=null,raf=0;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
- const canDrag=()=>(S.step===2||S.step===3)&&!S.busy;
- cv.onpointerdown=e=>{if(!canDrag())return;e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const [u,v]=pt(e),t=S.txt[S.cut],b=t.box,isT=b&&u*CW>=b[0]&&u*CW<=b[2]&&v*CH>=b[1]&&v*CH<=b[3];const o=isT?t:S.pos[S.cut];drag={o,isT,u,v,x:o.x,y:o.y,k:S.cut};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
- cv.onpointermove=e=>{if(!drag)return;const [u,v]=pt(e),cl=(n,a,b)=>Math.max(a,Math.min(b,n));const nx=drag.x+u-drag.u,ny=drag.y+v-drag.v;if(drag.isT){drag.o.x=cl(nx,.05,.95);drag.o.y=cl(ny,.05,.95)}else{drag.o.x=cl(nx,-.5,.5);drag.o.y=cl(ny,-.6,.35)}
-  if(!raf){const k=drag.k;raf=requestAnimationFrame(()=>{raf=0;if(alive)update(k)})}};
- cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+ const canDrag=()=>(S.step===2||S.step===3)&&!S.busy;const later=k=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(alive)update(k)})};
+ cv.onpointerdown=e=>{if(!canDrag()||drag)return;e.preventDefault();const [u,v]=pt(e),k=S.cut;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(S.mode==='draw'){const t={c:S.pen.c,w:S.pen.er?S.pen.w*2.4:S.pen.w,er:S.pen.er,p:[[u*CW,v*CH]]};S.ink[k].st.push(t);seg(inkCv(k).getContext('2d'),t,0);drag={id:e.pointerId,k,t};later(k)}else{const o=S.pos[k];drag={id:e.pointerId,k,o,u,v,x:o.x,y:o.y}}};
+ cv.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.t){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];(ev.length?ev:[e]).forEach(q=>{const [u,v]=pt(q),t=drag.t,l=t.p[t.p.length-1],n=[u*CW,v*CH];if(Math.hypot(n[0]-l[0],n[1]-l[1])<2)return;t.p.push(n);seg(inkCv(drag.k).getContext('2d'),t,t.p.length-1)})}
+  else{const [u,v]=pt(e),cl=(n,a,b)=>Math.max(a,Math.min(b,n));drag.o.x=cl(drag.x+u-drag.u,-.5,.5);drag.o.y=cl(drag.y+v-drag.v,-.6,.35)}later(drag.k)};
+ cv.onpointerup=cv.onpointercancel=e=>{if(!drag||drag.id!==e.pointerId)return;const k=drag.k,t=drag.t;drag=null;if(t)redraw(k)};
  const bgThumbs=sel=>{const w=mk('div','thumbs');BGS.forEach(([k,n],i)=>{const b=btn('',null,()=>{if(S.same){S.bgs=[k,k,k,k];S.shots=[null,null,null,null]}else{S.bgs[S.cut]=k;S.shots[S.cut]=null}render()},sel===k);const c=document.createElement('canvas');c.width=160;c.height=120;
    const put=()=>{if(alive)c.getContext('2d').drawImage(bgCanvas(k),0,0,160,120)};if(bgCache[k])put();else setTimeout(put,60+i*90);b.append(c,document.createTextNode(n));w.append(b)});return w};
  const cutTabs=()=>{const r=mk('div','row');for(let i=0;i<4;i++)r.append(btn('chip',(i+1)+'컷',()=>{S.cut=i;render()},S.cut===i));return r};
  const slider=(label,o,min,max)=>{const l=mk('label','sl',label),i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=.05;i.value=o.s;i.oninput=()=>{o.s=+i.value;update(S.cut)};l.append(i);return l};
- const editor=()=>{const k=S.cut,p=S.pos[k],t=S.txt[k],w=mk('div','edit');
-  w.append(mk('p','mt','사진 속 양이나 글을 손가락(마우스)으로 끌면 원하는 곳으로 옮겨져요.'),slider('양 크기',p,.4,1.6));
-  const ta=document.createElement('textarea');ta.id='bTx';ta.rows=2;ta.maxLength=40;ta.placeholder='사진에 넣을 글을 직접 써 보세요';ta.value=t.t;ta.setAttribute('aria-label','사진에 넣을 글');ta.oninput=()=>{t.t=ta.value;update(k)};w.append(ta);
-  const cs=mk('div','row');TXC.forEach(([c,n])=>{const b=btn('dot','',()=>{t.c=c;cs.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));update(k)},t.c===c);b.style.background=c;b.setAttribute('aria-label','글자 '+n);cs.append(b)});w.append(cs,slider('글자 크기',t,.5,2.2));
-  const r=mk('div','row');r.append(btn('chip','글을 네 컷 모두에',()=>{S.txt=S.txt.map(()=>({...t}));for(let i=0;i<4;i++)update(i);D.toast('네 컷 모두에 글을 넣었어요')}),btn('chip','위치 처음으로',()=>{Object.assign(p,{x:0,y:0,s:1});Object.assign(t,{x:.5,y:.24,s:1});update(k);render()}));w.append(r);return w};
+ const editor=()=>{const k=S.cut,p=S.pos[k],w=mk('div','edit'),m=mk('div','row two');[['draw','그리기'],['move','양 옮기기']].forEach(([q,n])=>m.append(btn('chip',n,()=>{S.mode=q;render()},S.mode===q)));w.append(m);
+  if(S.mode==='move'){const l=mk('label','sl','양 크기'),i=document.createElement('input');i.type='range';i.min=.4;i.max=1.6;i.step=.05;i.value=p.s;i.oninput=()=>{p.s=+i.value;update(k)};l.append(i);w.append(mk('p','mt','사진 속 양을 끌면 원하는 곳으로 옮겨져요.'),l,btn('chip','양 위치 처음으로',()=>{Object.assign(p,{x:0,y:0,s:1});update(k);render()}));return w}
+  w.append(mk('p','mt','사진 위에 손가락이나 마우스로 그려 보세요.'));
+  const cs=mk('div','row');PEN.forEach(([c,n])=>{const b=btn('dot','',()=>{S.pen.c=c;S.pen.er=false;render()},!S.pen.er&&S.pen.c===c);b.style.background=c;b.setAttribute('aria-label',n+' 펜');cs.append(b)});
+  const ws=mk('div','row');[['가늘게',5],['보통',10],['굵게',22]].forEach(([n,q])=>ws.append(btn('chip',n,()=>{S.pen.w=q;render()},S.pen.w===q)));ws.append(btn('chip','지우개',()=>{S.pen.er=!S.pen.er;render()},S.pen.er));
+  const us=mk('div','row');us.append(btn('chip','한 획 취소',()=>{S.ink[k].st.pop();redraw(k)}),btn('chip','모두 지우기',()=>{S.ink[k].st=[];redraw(k)}));w.append(cs,ws,us);return w};
  const render=()=>{if(!alive)return;const top=side.scrollTop,same=side.dataset.st===String(S.step);side.dataset.st=S.step;side.innerHTML='';cv.style.cursor=canDrag()?'grab':'';
-  side.append(mk('h3','','도심당 네컷사진'),mk('p','mt',['','1. 배경 고르기','2. 포즈·위치·글 정하기','3. 촬영','4. 프레임 고르기'][S.step]));
+  side.append(mk('h3','','도심당 네컷사진'),mk('p','mt',['','1. 배경 고르기','2. 포즈와 위치 정하기','3. 그리고 꾸미기','4. 프레임 고르기'][S.step]));
   if(S.step===1){const m=mk('div','row');[['같은 배경',true],['컷마다 다르게',false]].forEach(([t,v])=>m.append(btn('chip',t,()=>{S.same=v;if(v)S.bgs=S.bgs.map(()=>S.bgs[S.cut]);render()},S.same===v)));side.append(m);
    if(!S.same)side.append(cutTabs());side.append(bgThumbs(S.bgs[S.cut]),btn('big','다음 · 포즈 고르기',()=>{S.step=2;S.cut=0;render()}))}
   if(S.step===2){side.append(cutTabs());const r=mk('div','row');POSES.forEach(([k,n])=>r.append(btn('chip',n,()=>{S.poses[S.cut]=k;render()},S.poses[S.cut]===k)));
-   side.append(r,editor(),btn('big','촬영 시작 (3초 카운트)',()=>{S.step=3;shootAll()}),btn('big sub','이전',()=>{S.step=1;S.shots=[null,null,null,null];render()}))}
-  if(S.step===3){side.append(mk('p','mt',S.busy?'찍고 있어요. 잠시만 기다려 주세요.':'컷을 눌러 확인해요. 양과 글은 찍은 뒤에도 옮길 수 있어요.'));const g=mk('div','thumbs');
+   side.append(r,editor(),btn('big','바로 촬영하기',()=>{S.step=3;S.mode='draw';shootAll()}),btn('big sub','이전',()=>{S.step=1;S.shots=[null,null,null,null];render()}))}
+  if(S.step===3){const g=mk('div','thumbs four');
    S.shots.forEach((sh,i)=>{const b=btn('',null,()=>{if(S.busy)return;S.cut=i;render()},S.cut===i);if(sh){const c=document.createElement('canvas');c.width=160;c.height=120;c.getContext('2d').drawImage(sh,0,0,160,120);b.append(c)}b.append(document.createTextNode((i+1)+'컷'));g.append(b)});side.append(g);
-   if(!S.busy){if(S.shots.every(Boolean))side.append(btn('big','다음 · 프레임 고르기',()=>{S.step=4;render()}));const r=mk('div','row');POSES.forEach(([k,n])=>r.append(btn('chip',n,()=>{S.poses[S.cut]=k;update(S.cut);render()},S.poses[S.cut]===k)));side.append(btn('big sub',(S.cut+1)+'컷 다시 찍기',()=>shootOne(S.cut)),r,editor())}}
+   if(!S.busy){const r=mk('div','row');POSES.forEach(([k,n])=>r.append(btn('chip',n,()=>{S.poses[S.cut]=k;update(S.cut);render()},S.poses[S.cut]===k)));side.append(editor(),btn('big','다음 · 프레임 고르기',()=>{S.step=4;render()}),mk('p','mt','이 컷의 포즈 바꾸기'),r)}}
   if(S.step===4){const f=mk('div','row');FRAMES.forEach(([k,n])=>f.append(btn('chip',n,()=>{S.frame=k;render()},S.frame===k)));
    const l=mk('div','row');[['strip','세로 네 칸 (스토리)'],['grid','2×2 (게시물)']].forEach(([k,n])=>l.append(btn('chip',n,()=>{S.layout=k;render()},S.layout===k)));
    side.append(f,l,btn('big','완성 · 저장과 공유',finish),btn('big sub','사진 고치러 가기',()=>{S.step=3;render()}));
    const fin=compose();const x=cv.getContext('2d');x.fillStyle='#141b2c';x.fillRect(0,0,CW,CH);const s=Math.min(CW/fin.width,CH/fin.height);x.drawImage(fin,(CW-fin.width*s)/2,(CH-fin.height*s)/2,fin.width*s,fin.height*s);return}
   preview();if(same)side.scrollTop=top};
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- const snapOne=async i=>{S.cut=i;S.shots[i]=null;render();const cnt=$('bCnt');for(const n of [3,2,1]){if(!alive)return;cnt.textContent=n;await sleep(1000)}if(!alive)return;cnt.textContent='';
-  const c=document.createElement('canvas');c.width=CW;c.height=CH;shootCut(c,...cutArgs(i));S.shots[i]=c;const fl=$('bFl');fl.style.transition='none';fl.style.opacity=.9;requestAnimationFrame(()=>{fl.style.transition='opacity .4s';fl.style.opacity=0});render();await sleep(500)};
- const shootOne=async i=>{if(S.busy)return;S.busy=true;await snapOne(i);S.busy=false;render()};
- const shootAll=async()=>{if(S.busy)return;S.busy=true;S.shots=[null,null,null,null];for(let i=0;i<4;i++){await snapOne(i);if(!alive)return}S.cut=0;S.busy=false;render()};
+ /* 기다림 없이 바로 네 컷 촬영 */
+ const shootAll=async()=>{if(S.busy)return;S.busy=true;S.shots=[null,null,null,null];const fl=$('bFl');for(let i=0;i<4;i++){S.cut=i;const c=document.createElement('canvas');c.width=CW;c.height=CH;shootCut(c,...cutArgs(i));S.shots[i]=c;render();fl.style.transition='none';fl.style.opacity=.85;void fl.offsetWidth;fl.style.transition='opacity .2s';fl.style.opacity=0;await sleep(230);if(!alive)return}S.cut=0;S.busy=false;render()};
  const compose=()=>{const fr={cream:{bg:'#f6efe2',fg:'#5a3a22',ac:'#c9a14a'},navy:{bg:'#1f2a44',fg:'#f2d28a',ac:'#f2c46d'},xmas:{bg:'#b3283a',fg:'#ffffff',ac:'#2f6142'},ny:{bg:'#fffaf0',fg:'#b3283a',ac:'#e0a83a'}}[S.frame];
   const cw=640,ch=480,m=32,gap=20,foot=120;const grid=S.layout==='grid';const W=grid?m*2+cw*2+gap:m*2+cw,H=grid?m+ch*2+gap+foot:m+ch*4+gap*3+foot;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=fr.bg;x.fillRect(0,0,W,H);
@@ -304,15 +303,21 @@ D.openBooth=()=>{const el=overlay('boothOv');const CW=720,CH=540;bgCache={};pose
  const finish=()=>{const url=compose().toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const file=new File([u8],'citydang-4cut-'+Date.now()+'.jpg',{type:'image/jpeg'}),inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|everytimeApp/i.test(navigator.userAgent);
   let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const r=mk('div','res');r.innerHTML=`<div class="card"><h3>사진이 완성됐어요</h3><img id="fImg" alt="도심당 네컷사진">
-   ${can?'<button class="big" id="fShare">인스타 · 카톡으로 공유</button><p class="mt">공유 창에서 인스타그램이나 카카오톡을 고르세요.</p>':'<button class="big" id="fCopy">사진 복사</button><p class="mt">이 브라우저에서는 바로 공유할 수 없어요. 사진을 복사해 카톡 대화창에 붙여넣거나, 저장한 뒤 인스타에 올려 주세요.</p>'}
+   <div class="shr"><button class="big" id="fShare">공유하기</button><button class="big ig" id="fIg">인스타그램</button><button class="big kk" id="fKk">카카오톡</button></div>
    <div class="row" style="justify-content:center"><button class="chip" id="fSave">사진 저장</button><button class="chip" id="fLink">도심당 링크 복사</button><button class="chip" id="fOk">닫기</button></div>
-   <p class="mt" id="fMsg">${inApp?'인스타·카톡 안에서 열면 저장과 공유가 막힐 수 있어요. 사진을 <b>길게 눌러 저장</b>하거나, 메뉴에서 다른 브라우저로 열어 주세요.':'저장이 안 되면 사진을 <b>길게 눌러 저장</b>하세요.'}</p>
+   <p class="mt" id="fMsg">${inApp?'인스타·카톡 안에서 열면 저장과 공유가 막힐 수 있어요. 사진을 <b>길게 눌러 저장</b>하거나, 메뉴에서 다른 브라우저로 열어 주세요.':mobile?'버튼을 누르면 휴대폰의 공유 창이 열려요. 보낼 앱을 고르면 사진이 전달돼요.':'사진을 저장하거나 복사해서 보낼 수 있어요.'}</p>
    <p class="mt" style="color:#f2d28a">2호실에는 새로운 이웃을 기다리는 자리가 있어요.</p></div>`;
   el.appendChild(r);$('fImg').src=url;$('fOk').onclick=()=>r.remove();const msg=t=>{$('fMsg').textContent=t};
-  $('fSave').onclick=()=>{try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)}catch(e){}msg('저장을 시작했어요. 저장되지 않았다면 사진을 길게 눌러 저장하세요.')};
+  const dl=()=>{try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)}catch(e){}};
+  $('fSave').onclick=()=>{dl();msg('저장을 시작했어요. 저장되지 않았다면 사진을 길게 눌러 저장하세요.')};
   $('fLink').onclick=async()=>{try{await navigator.clipboard.writeText('https://citydang.github.io');msg('링크를 복사했어요.')}catch(e){msg('복사가 막혔어요. 주소는 citydang.github.io 예요.')}};
-  if(can)$('fShare').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e&&e.name!=='AbortError')msg('이 화면에서는 공유가 막혀 있어요. 사진을 저장한 뒤 올려 주세요.')}};
-  else $('fCopy').onclick=async()=>{try{const png=new Promise((ok,no)=>compose().toBlob(b=>b?ok(b):no(),'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);msg('사진을 복사했어요. 카톡 대화창에 붙여넣기(Ctrl+V) 하세요.')}catch(e){msg('복사가 막혔어요. 사진 저장을 눌러 주세요.')}}};
+  const copy=async t=>{try{const png=new Promise((ok,no)=>compose().toBlob(b=>b?ok(b):no(),'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);msg(t)}catch(e){dl();msg('사진 저장을 시작했어요. 저장한 사진을 대화창이나 게시물에 올려 주세요.')}};
+  const sheet=async app=>{msg(app?`공유 창에서 ${app}을 고르세요.`:'공유 창에서 보낼 앱을 고르세요.');try{await navigator.share({files:[file]})}catch(e){if(e&&e.name!=='AbortError'){dl();msg('이 화면에서는 공유 창이 막혀 있어요. 사진을 길게 눌러 저장한 뒤 올려 주세요.')}}};
+  const noSheet=app=>{dl();msg(`이 화면에서는 공유 창을 열 수 없어요. 사진을 길게 눌러 저장한 뒤 ${app}에 올려 주세요.`)};
+  $('fShare').onclick=()=>can?sheet(''):mobile?noSheet('앱'):copy('사진을 복사했어요. 원하는 곳에 붙여넣기(Ctrl+V) 하세요.');
+  $('fIg').onclick=()=>{if(mobile){can?sheet('인스타그램'):noSheet('인스타그램');return}dl();window.open('https://www.instagram.com/','_blank','noopener');msg('사진을 저장하고 인스타그램을 열었어요. [만들기]에서 저장한 사진을 고르세요.')};
+  $('fKk').onclick=()=>{if(mobile){can?sheet('카카오톡'):noSheet('카카오톡');return}copy('사진을 복사했어요. 카카오톡 대화창에 붙여넣기(Ctrl+V) 하세요.')}};
  render()};
 })();
