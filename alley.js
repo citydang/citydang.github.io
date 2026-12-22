@@ -293,7 +293,7 @@ D.openBooth=(bg0)=>{const el=overlay('boothOv');const CW=720,CH=540;bgCache={};p
   x.fillStyle=fr.fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 40px ${FB}`;x.fillText('도심당',W/2,H-foot/2-14);x.font=`400 24px ${F}`;x.fillText(ds+'  ·  citydang.github.io',W/2,H-foot/2+26);return c};
  /* 완성: 공유 · 저장 */
  const finish=()=>{const url=compose().toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const file=new File([u8],'citydang-4cut-'+Date.now()+'.jpg',{type:'image/jpeg'}),inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|everytimeApp/i.test(navigator.userAgent);
+  const file=new File([u8],'citydang-4cut-'+Date.now()+'.jpg',{type:'image/jpeg'}),inApp=/KAKAOTALK|Barcelona|Threads|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|everytimeApp/i.test(navigator.userAgent);
   let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const r=mk('div','res');r.innerHTML=`<div class="card"><h3>사진이 완성됐어요</h3><img id="fImg" alt="도심당 네컷사진">
