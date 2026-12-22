@@ -42,6 +42,18 @@ window.CENTER_CONTENT = {
     title: '다벤크&보뭉',
     link: 'https://www.lotteon.com/p/display/seller/sellerShop/LO10171167'
   },
+  /* 1~6호실 매장 — 호실마다 후원 모집을 하나씩 넣어요. title이 비어 있으면 '후원 공고 모집 중'으로 보여요
+     쓸 수 있는 칸: name 매장 이름 · title 모집 제목 · desc 설명(줄바꿈은 \n) · period 기간 · img 안내판 사진(photos/… 또는 https) ·
+                    link 참여 페이지 · btn 버튼 글자 · account 기관 후원 계좌 · contact 문의 · photos: [{src, cap}] · color '#rrggbb'
+     예) 2: { title: '겨울 이불 나눔', desc: '…', period: '1/1 ~ 1/31', img: 'photos/room-02.jpg', link: 'https://…', btn: '함께하기' } */
+  rooms: {
+    1: { name: '식당', sub: '아이들의 따뜻한 한 끼' },
+    2: {},
+    3: {},
+    4: { name: '공부방', sub: '아이들의 배움과 체험' },
+    5: {},
+    6: {}
+  },
   apply: {                          // 광장 '후원 공고 신청' 팻말 → 사업계획서 메일 접수
     form: 'https://forms.gle/HRndDBhu32gHAdV98',  // 구글폼 주소 (넣으면 게시판을 눌렀을 때 구글폼이 열려요)
     email: 'kimjunseob4425@naver.com'  // 신청서를 받을 메일 주소
