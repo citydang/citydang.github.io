@@ -224,22 +224,27 @@ async function stepSettle(){modal(`<h4>벽화 정산</h4><p class="meta">불러�
 let tex=null,plaqueTex=null,plaqueCv=null;
 function build3D(){
   const D=window.DSD3D;if(!D)return;const {P,T,box,M}=D;const prevB=D.getB();D.setB(P);
-  /* 식당과 예배당 사이(북서쪽 모퉁이)에 서서 광장 가운데를 바라보는 벽화 */
-  const gx=-15,gz=-9.8,g=new T.Group();g.position.set(gx,0,gz);g.rotation.y=.5;P.scene.add(g);
-  const dk=M('#2a2e35',{metalness:.5,roughness:.4}),stoneM=M('#d8d0c0',{roughness:.7});
-  box(8.6,.5,1.6,stoneM,0,.25,-.2,g);
-  [-3.6,3.6].forEach(x=>box(.3,9.6,.3,dk,x,4.8,-.35,g));
-  box(8.2,8.2,.3,dk,0,5.7,-.2,g,'mural');
+  /* 식당 북동쪽 모서리 ~ 예배당 남서쪽 모서리를 잇는 대각선에 딱 맞춘 벽화 */
+  const A={x:-18.3,z:-6.5},Bc={x:-14.1,z:-14.5},L=Math.hypot(Bc.x-A.x,Bc.z-A.z),rot=Math.atan2(A.z-Bc.z,Bc.x-A.x);
+  const g=new T.Group();g.position.set((A.x+Bc.x)/2,0,(A.z+Bc.z)/2);g.rotation.y=rot;P.scene.add(g);
+  const W=L-.1,dk=M('#2a2e35',{metalness:.5,roughness:.4}),stoneM=M('#d8d0c0',{roughness:.7});
+  box(W,.45,1.3,stoneM,0,.225,-.25,g);
+  [-W/2+.18,W/2-.18].forEach(x=>box(.32,W+1.7,.32,dk,x,(W+1.7)/2,-.42,g));
+  const S2=W-.7;
+  box(S2+.4,S2+.4,.3,dk,0,1.75+S2/2,-.2,g,'mural');
   const mc=document.createElement('canvas');mc.width=mc.height=1024;tex=new T.CanvasTexture(mc);tex.anisotropy=4;
-  const mp=new T.Mesh(new T.PlaneGeometry(7.7,7.7),new T.MeshBasicMaterial({map:tex}));mp.position.set(0,5.7,-.03);mp.userData.hit='mural';P.hits.push(mp);g.add(mp);
-  box(8.2,1.06,.22,dk,0,1.05,-.12,g);
+  const mp=new T.Mesh(new T.PlaneGeometry(S2,S2),new T.MeshBasicMaterial({map:tex}));mp.position.set(0,1.75+S2/2,-.03);mp.userData.hit='mural';P.hits.push(mp);g.add(mp);
+  box(W-.4,1.1,.22,dk,0,1.08,-.12,g);
   plaqueCv=document.createElement('canvas');plaqueCv.width=1024;plaqueCv.height=250;plaqueTex=new T.CanvasTexture(plaqueCv);
-  const pq=new T.Mesh(new T.PlaneGeometry(3.7,.9),new T.MeshBasicMaterial({map:plaqueTex}));pq.position.set(0,1.05,.0);pq.userData.hit='mural';P.hits.push(pq);g.add(pq);
+  const pw=W-.4-2*2.3-.2;
+  const pq=new T.Mesh(new T.PlaneGeometry(pw,.92),new T.MeshBasicMaterial({map:plaqueTex}));pq.position.set(0,1.08,0);pq.userData.hit='mural';P.hits.push(pq);g.add(pq);
   const F='"Gowun Dodum",sans-serif';
-  const btn=(bx,hit,bg,fg,t1,t2)=>{const c=document.createElement('canvas');c.width=512;c.height=232;const x=c.getContext('2d');const draw=()=>{x.fillStyle=bg;x.fillRect(0,0,512,232);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 64px ${F}`;x.fillText(t1,256,86);x.font=`400 34px ${F}`;x.globalAlpha=.85;x.fillText(t2,256,166);x.globalAlpha=1};draw();
-    const t=new T.CanvasTexture(c);const m=new T.Mesh(new T.PlaneGeometry(2.05,.9),new T.MeshBasicMaterial({map:t}));m.position.set(bx,1.05,0);m.userData.hit=hit;P.hits.push(m);g.add(m);return{t,draw}};
-  const b1=btn(-2.95,'muralInfo','#fbf8f1','#2a2e35','벽화 안내','칸 1개 1,000원'),b2=btn(2.95,'muralSettle','#22304f','#f2d28a','벽화 정산','판매·기부 공개');
+  const btn=(bx,hit,bg,fg,t1,t2)=>{const c=document.createElement('canvas');c.width=512;c.height=206;const x=c.getContext('2d');const draw=()=>{x.fillStyle=bg;x.fillRect(0,0,512,206);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 66px ${F}`;x.fillText(t1,256,78);x.font=`400 36px ${F}`;x.globalAlpha=.85;x.fillText(t2,256,152);x.globalAlpha=1};draw();
+    const t=new T.CanvasTexture(c);const m=new T.Mesh(new T.PlaneGeometry(2.3,.92),new T.MeshBasicMaterial({map:t}));m.position.set(bx,1.08,0);m.userData.hit=hit;P.hits.push(m);g.add(m);return{t,draw}};
+  const bx=pw/2+.1+1.15;
+  const b1=btn(-bx,'muralInfo','#fbf8f1','#2a2e35','벽화 안내','칸 1개 1,000원'),b2=btn(bx,'muralSettle','#22304f','#f2d28a','벽화 정산','판매·기부 공개');
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[b1,b2].forEach(b=>{b.draw();b.t.needsUpdate=true});draw3D()});
+  if(P.addObs)P.addObs(g.position.x,g.position.z,W/2,.75,rot);
   if(P.cam)P.cam.occ=null;
   D.setB(prevB);draw3D();
 }

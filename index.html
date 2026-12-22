@@ -898,7 +898,37 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  });
  P.cam={target:new T.Vector3(0,1,4),az:0,el:.5,rad:14,radBase:14,follow:true,solids:[[-15.6,15.6,12.8,-27,-14.4],[-32,-18.5,9,-6.5,6.5],[15.5,31,14.5,-11,11],...roomSolids]};
  window.DSD3D={P,T,box,M,setB:v=>{B=v},getB:()=>B};
- P.walk=(x,z)=>{if(z>7&&Math.abs(x)<=10.6){return[x,Math.min(z,46)]}if(z>9){return[clamp(x,-10.6,10.6),Math.min(z,46)]}const r=Math.hypot(x,z);const inSteps=Math.abs(x)<2.6&&z<-11&&z>-14.2,inW=Math.abs(z)<2.2&&x<-11&&x>-19.1,inE=Math.abs(z)<2.2&&x>11&&x<16;if(r>12.4&&!inSteps&&!inW&&!inE){x*=12.4/r;z*=12.4/r}return[x,z]};
+ /* 이동: 블록 안 어디든 (건물·분수만 피해서) */
+ P.obs=[];P.addObs=(cx,cz,hw,hd,rot=0)=>P.obs.push({cx,cz,hw,hd,c:Math.cos(rot),s:Math.sin(rot)});
+ P.inObs=(x,z,m=.35)=>P.obs.find(o=>{const dx=x-o.cx,dz=z-o.cz,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hw+m&&Math.abs(lz)<o.hd+m});
+ P.addObs(0,-20.4,14.3,6);P.addObs(-24.5,0,6.3,6.6);P.addObs(23.5,0,7.2,10.2);P.addObs(0,0,2.9,2.9);
+ [[-1,16],[-1,30],[1,16],[1,30]].forEach(([sd,z])=>P.addObs(sd*21.5,z,5.7,6.2));
+ P.walk=(x,z)=>{x=clamp(x,-31,31);z=clamp(z,-31,55);for(let k=0;k<3;k++){const o=P.inObs(x,z,.4);if(!o)break;const dx=x-o.cx,dz=z-o.cz;let lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;const px=o.hw+.45-Math.abs(lx),pz=o.hd+.45-Math.abs(lz);if(px<pz)lx=Math.sign(lx||1)*(o.hw+.45);else lz=Math.sign(lz||1)*(o.hd+.45);x=o.cx+lx*o.c+lz*o.s;z=o.cz-lx*o.s+lz*o.c}return[clamp(x,-31,31),clamp(z,-31,55)]};
+ /* 건물을 돌아가는 길 찾기 (모서리 잇기) */
+ P.clear=(ax,az,bx,bz)=>{const n=Math.max(2,Math.ceil(Math.hypot(bx-ax,bz-az)/.3));for(let i=1;i<n;i++){const t=i/n;if(P.inObs(ax+(bx-ax)*t,az+(bz-az)*t,.3))return false}return true};
+ P.route=(ax,az,bx,bz)=>{if(P.clear(ax,az,bx,bz))return[];const N=[{x:ax,z:az},{x:bx,z:bz}];
+  P.obs.forEach(o=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>{const lx=u*(o.hw+.8),lz=v*(o.hd+.8),x=o.cx+lx*o.c+lz*o.s,z=o.cz-lx*o.s+lz*o.c;if(Math.abs(x)<31.5&&z>-31.5&&z<55.5&&!P.inObs(x,z,.3))N.push({x,z})}));
+  const dist=N.map(()=>1e9),prev=N.map(()=>-1),done=N.map(()=>false);dist[0]=0;
+  for(;;){let u=-1;for(let i=0;i<N.length;i++)if(!done[i]&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i;if(u<0||u===1)break;done[u]=true;
+   for(let v=0;v<N.length;v++){if(done[v])continue;const d=dist[u]+Math.hypot(N[v].x-N[u].x,N[v].z-N[u].z);if(d<dist[v]&&P.clear(N[u].x,N[u].z,N[v].x,N[v].z)){dist[v]=d;prev[v]=u}}}
+  if(prev[1]<0)return[];const out=[];for(let v=prev[1];v>0;v=prev[v])out.unshift({x:N[v].x,z:N[v].z});return out};
+ /* 바닥에 군데군데 쌓인 눈 */
+ {const blob=canvasTex(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);for(let i=0;i<9;i++){const cx=60+rnd()*136,cy=60+rnd()*136,r=30+rnd()*50,g=x.createRadialGradient(cx,cy,r*.2,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.96)');g.addColorStop(.7,'rgba(250,252,255,.85)');g.addColorStop(1,'rgba(250,252,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}});
+  const sm=new T.MeshLambertMaterial({color:'#ffffff',map:blob,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+  const pg=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);let n=0;
+  for(let t=0;t<400&&n<90;t++){const x=(rnd()-.5)*62,z=-30+rnd()*85;if(P.inObs(x,z,.8))continue;if(Math.hypot(x,z)<3.6)continue;const sc=1.6+rnd()*3.4;const m=new T.Mesh(pg,sm);m.position.set(x,.035+rnd()*.004,z);m.rotation.y=rnd()*6.28;m.scale.set(sc,1,sc*(.6+rnd()*.6));m.receiveShadow=true;S.add(m);n++}}
+ /* 눈사람 */
+ {const snowM=M('#fbfdff',{roughness:.95}),coalM=M('#1c1c1f'),carM=M('#f07a28'),scarfM=M('#c8333a'),stickM=M('#5a3a22');
+  const snowman=(x,z,ry,hat)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);const hit='snowman';
+   mesh(new T.SphereGeometry(.78,20,16),snowM,0,.7,0,g,hit);mesh(new T.SphereGeometry(.55,20,16),snowM,0,1.68,0,g,hit);mesh(new T.SphereGeometry(.38,20,16),snowM,0,2.38,0,g,hit);
+   [-.13,.13].forEach(ex=>mesh(new T.SphereGeometry(.05,8,6),coalM,ex,2.47,.33,g));[0,1,2].forEach(i=>mesh(new T.SphereGeometry(.055,8,6),coalM,0,1.92-i*.22,.52-i*.02,g));
+   const nose=mesh(new T.ConeGeometry(.06,.32,10),carM,0,2.38,.5,g);nose.rotation.x=Math.PI/2;
+   const sc=new T.Mesh(new T.TorusGeometry(.4,.09,8,20),scarfM);sc.rotation.x=Math.PI/2;sc.position.set(0,2.08,0);g.add(sc);box(.16,.5,.06,scarfM,.2,1.85,.38,g);
+   [-1,1].forEach(sd=>{const a=cyl(.03,.03,1.1,stickM,sd*.85,1.9,0,g);a.rotation.z=sd*-.9});
+   if(hat){cyl(.32,.32,.05,coalM,0,2.7,0,g);cyl(.22,.22,.42,coalM,0,2.93,0,g);cyl(.225,.225,.08,scarfM,0,2.78,0,g)}
+   P.addObs(x,z,.8,.8)};
+  snowman(9.2,-7.4,-.9,true);snowman(-7.6,23,.9,false);}
+
  P.spawn={x:0,z:9,r:Math.PI};
 }
 
@@ -1230,12 +1260,12 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,az:c.az,el:c.el,moved:false};
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y)/c.rad;if(drag)drag.moved=true}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=curCam();
- if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(d/pinch0,c.radBase*.4,c.radBase*2.4);placeCam();return}
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(d/pinch0,c.radBase*.4,c.radBase*4);placeCam();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.moved=true;
  if(drag.moved){c.az=drag.az-dx*.002;c.el=clamp(drag.el+dy*.0017,me.sc==='p'?.08:.12,1.2);placeCam()}});
 function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved)tap(e);drag=null;pinch0=0}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
-cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(c.rad*(1+e.deltaY*.001),c.radBase*.4,c.radBase*2.4);placeCam()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(c.rad*(1+e.deltaY*.001),c.radBase*.4,c.radBase*4);placeCam()},{passive:false});
 
 /* ---------- tapping & walking ---------- */
 const ray=new T.Raycaster(),ndc=new T.Vector2(),floorPlane=new T.Plane(new T.Vector3(0,1,0),0);
@@ -1253,6 +1283,7 @@ function tap(e){
  const h=ray.intersectObjects(S.hits,false)[0];
  if(h){const k=h.object.userData.hit;
   if(k==='bell'){bell();return}if(k==='organ'){hymn();return}if(k==='candle'){lightCandle();return}if(k==='verse'){showVerse();return}
+  if(k==='snowman'){toast('눈사람이 반갑게 인사해요. 따뜻한 겨울 보내세요');return}
   if(typeof k==='string'&&/^room\d$/.test(k)){toast(k.slice(4)+'호실은 공사 중이에요. 새로운 공간이 곧 들어와요');return}
   if(k==='door'){if(me.sc==='p'){walkTo(0,-12.8,'enter')}else if(me.sc==='c'){walkTo(0,10.1,'exit')}else{walkTo(0,7.4,'exit')}return}
   if(k==='cafe'){walkTo(-18.5,0,'enterR');return}
@@ -1287,6 +1318,7 @@ function walkTo(x,z,goal){
  const pth=leavePath();const lp=lastPt(pth);
  if(me.sc==='c'&&crossesRows(lp.z,z)&&!(Math.abs(lp.x)<LANE&&Math.abs(x)<LANE)){const outer=Math.abs(lp.x)>5.1&&Math.abs(x)>5.1&&Math.sign(lp.x)===Math.sign(x);if(!outer)pth.push({x:0,z:lp.z},{x:0,z})}
  const ob=SC[me.sc].obst;if(ob){for(const r of ob){if(x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])z=r[3]+.6}const a=lastPt(pth);const hitR=ob.find(r=>{for(let t=.05;t<1;t+=.05){const px=a.x+(x-a.x)*t,pz=a.z+(z-a.z)*t;if(px>r[0]&&px<r[1]&&pz>r[2]&&pz<r[3])return true}return false});if(hitR){const fz=hitR[3]+.7;pth.push({x:a.x,z:Math.max(a.z,fz)},{x,z:Math.max(z,fz)})}}
+ if(me.sc==='p'&&P.obs){const a=lastPt(pth),route=P.route(a.x,a.z,x,z);route.forEach(q=>pth.push(q))}
  pth.push({x,z});me.path=pth;me.target=-1;me.goal=goal||''}
 const groundY=(sc,x,z)=>(sc==='r'||sc==='s')?0:sc==='c'?((z<=-7)?.6:(Math.abs(x)<=3&&z<=-6.5)?.4:(Math.abs(x)<=3&&z<=-6)?.2:0):(Math.abs(x)<3&&z<-12.6?Math.min(.54,(-12.6-z)*.4):0);
 
@@ -1331,7 +1363,7 @@ function frame(now){
    me.act='walk';if(d>.01)me.r=Math.atan2(dx,dz);
    if(d<=sp){me.x=p.x;me.z=p.z;me.path.shift();
     if(!me.path.length){if(me.target>=0){me.seat=me.target;me.act='sit';me.r=S.seats[me.seat].r;if(me.goal==='pray'){me.goal='';setTimeout(beginPray,300)}}else{me.act='idle';if(me.goal==='enter')fx.enter();else if(me.goal==='exit')fx.exit();else if(me.goal==='enterR')switchTo('r');else if(me.goal==='enterS')switchTo('s');me.goal=''}}}
-   else{me.x+=dx/d*sp;me.z+=dz/d*sp}
+   else{const nx=me.x+dx/d*sp,nz=me.z+dz/d*sp;if(me.sc==='p'&&P.inObs&&!me.goal&&P.inObs(nx,nz)){if(!P.inObs(nx,me.z))me.x=nx;else if(!P.inObs(me.x,nz))me.z=nz;else{me.path=[];me.act='idle'}}else{me.x=nx;me.z=nz}}
    if(me.sc==='p'){const r=Math.hypot(me.x,me.z);if(r<3.1&&r>0){me.x*=3.1/r;me.z*=3.1/r}}
    pres();
   }
