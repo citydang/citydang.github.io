@@ -273,7 +273,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button class="main" data-a="pray" data-sc="p c"><svg viewBox="0 0 24 24"><path d="M12 3c-1 2-1.4 4-1.4 6.5V15l-3 3.5"/><path d="M12 3c1 2 1.4 4 1.4 6.5V15l3 3.5"/><path d="M10.6 9.5 7 12.5v4"/><path d="M13.4 9.5l3.6 3v4"/></svg>기도하기</button>
 <button data-a="candle" data-sc="c"><svg viewBox="0 0 24 24"><path d="M12 3c1.8 2 2 3.6 0 5.2C10 6.6 10.2 5 12 3z"/><rect x="9.5" y="10" width="5" height="10" rx="1"/><path d="M6 21h12"/></svg>촛불 켜기</button>
 <button data-a="bell" data-sc="c"><svg viewBox="0 0 24 24"><path d="M6 17c1.2-1.4 1.5-3 1.5-6a4.5 4.5 0 0 1 9 0c0 3 .3 4.6 1.5 6z"/><path d="M5 17h14"/><path d="M10.5 20a1.6 1.6 0 0 0 3 0"/><path d="M12 3v3.5"/></svg>종 치기</button>
-<button data-a="bible" data-sc="p c"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M12 7v8M9 10h6"/></svg>성경 읽기</button>
+<button data-a="bible" data-sc="c"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M12 7v8M9 10h6"/></svg>성경 읽기</button>
 <button data-a="exitC" data-sc="c r s g f"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>광장으로</button>
 </nav>
 <style>
@@ -310,7 +310,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="content.js"></script>
-<script src="hymns.js?v=1222g"></script>
+<script src="hymns.js?v=1222h"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -380,15 +380,14 @@ const HY={el:null,mode:'',key:'',off:0,synced:false,timer:0,fade:0,fails:0,synth
 window.DSD_HY=HY;const hyNow=()=>Date.now()+HY.off;
 async function hySync(){if(HY.synced)return;HY.synced=true;try{const a=Date.now(),r=await fetch('hymns.js?clock='+a,{method:'HEAD',cache:'no-store'}),b=Date.now(),d=Date.parse(r.headers.get('date')||'');if(d)HY.off=Math.abs(d+500-(a+b)/2)<1500?0:d+500-(a+b)/2}catch(e){}}
 function hyUnlock(){if(!HY.el){HY.el=new Audio();HY.el.preload='auto';HY.el.addEventListener('ended',()=>setTimeout(hyTick,300));HY.el.addEventListener('error',()=>{if(HY.el.dataset.k==='1'&&hymnOn)hyFail()});HY.el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const p=HY.el.play();p&&p.catch(()=>{});hySync()}}
-const hyVol=h=>clamp(Math.pow(10,(-27-h.d)/20),.12,1)*(HY.duck?.22:1);
-window.DSD_DUCK=on=>{HY.duck=on;const A=HY.el;if(!A||!hymnOn||!HY.h)return;hyFade(hyVol(HY.h),500,()=>{if(on&&A.volume>.6){HY.hold=true;A.pause()}});if(!on&&HY.hold){HY.hold=false;HY.key='';hyTick()}};
+const hyVol=h=>clamp(Math.pow(10,(-27-h.d)/20),.12,1);
 function hyFade(to,ms,then){clearInterval(HY.fade);const A=HY.el,from=A.volume,t0=Date.now();HY.fade=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);A.volume=clamp(from+(to-from)*k,0,1);if(k>=1){clearInterval(HY.fade);then&&then()}},50)}
 function hyPlay(){const p=HY.el.play();p&&p.then(()=>{HY.wait=false},e=>{if(e&&e.name==='NotAllowedError'&&!HY.wait){HY.wait=true;toast('화면을 한 번 누르면 찬송이 흘러나와요')}})}
 function hyFail(){HY.fails++;if(HY.fails>=3){HY.synth=true;HY.el.pause();hyLabel();if(!hymnNodes.length)organTune();return}const c=window.hymnAt(HY.mode,hyNow()),L=window.HYMNS[HY.mode].filter(h=>h!==HY.h&&(!h.x||HY.h.x));hyLoad(L[(HY.fails*5)%L.length],0,c.key)}
 function hyLoad(h,pos,key){const A=HY.el;HY.h=h;HY.key=key;HY.len=h.s;clearInterval(HY.fade);A.dataset.k='1';A.volume=0;A.src='https://upload.wikimedia.org/wikipedia/commons/'+h.f;const my=key;
  A.onloadedmetadata=()=>{if(HY.key!==my||!hymnOn)return;const c=window.hymnAt(HY.mode,hyNow()),p=c.key===my&&c.h===h?c.pos:pos;if(p>1.5&&p<A.duration-1)A.currentTime=p};
  A.onplaying=()=>{HY.fails=0;if(HY.key!==my)return;hyFade(hyVol(h),1400);const c=window.hymnAt(HY.mode,hyNow());if(c.key===my&&c.h===h&&Math.abs(A.currentTime-c.pos)>3&&c.pos<A.duration-2&&!A.dataset.fix){A.dataset.fix='1';A.currentTime=c.pos+.4}};delete A.dataset.fix;hyPlay();hyLabel()}
-function hyTick(){if(HY.hold||!hymnOn||HY.synth||!HY.el)return;const c=window.hymnAt(HY.mode,hyNow());if(c.key!==HY.key){if(c.pos>c.h.s)return;hyLoad(c.h,c.pos,c.key)}else if(HY.el.paused&&!HY.el.ended&&!HY.wait)hyPlay()}
+function hyTick(){if(!hymnOn||HY.synth||!HY.el)return;const c=window.hymnAt(HY.mode,hyNow());if(c.key!==HY.key){if(c.pos>c.h.s)return;hyLoad(c.h,c.pos,c.key)}else if(HY.el.paused&&!HY.el.ended&&!HY.wait)hyPlay()}
 function hyLabel(){const e=$('nowH');e.hidden=!hymnOn;if(!hymnOn)return;const h=HY.h;e.textContent='';const b=document.createElement('span'),q=document.createElement('small');if(HY.synth||!h){b.textContent='♪ 나 같은 죄인 살리신';q.textContent='오르간 반주'}else{b.textContent='♪ '+h.t;q.textContent=h.w+' · 출처 보기'}e.append(b,q)}
 function hymnStart(mode){hyUnlock();audio();if(!window.HYMNS)return;hymnEndSynth();HY.mode=mode;HY.key='';HY.fails=0;HY.synth=false;hymnOn=true;hyTick();if(!HY.key)hyLabel();clearInterval(HY.timer);HY.timer=setInterval(hyTick,1000);setHymnBtn();pres()}
 function hymnEndSynth(){clearTimeout(hymnEnd);hymnNodes.forEach(o=>{try{o.stop()}catch(e){}});hymnNodes=[]}
@@ -1271,7 +1270,12 @@ const ACC={hat:{slot:'head',n:'털모자'},beret:{slot:'head',n:'베레모'},wre
  pearl:{slot:'neck',n:'진주 목걸이'},heartneck:{slot:'neck',n:'하트 목걸이'},
  gift:{slot:'body',n:'선물 꾸러미'},cocoa:{slot:'body',n:'코코아'},umbrella:{slot:'body',n:'우산'},lantern:{slot:'body',n:'작은 등불'},
  fstar:{slot:'fur',n:'별 핀'},fheart:{slot:'fur',n:'하트 핀'},fflower:{slot:'fur',n:'꽃 핀'},fribbon:{slot:'fur',n:'리본 핀'},fsnow:{slot:'fur',n:'눈꽃 핀'},fbutter:{slot:'fur',n:'나비 핀'},fberry:{slot:'fur',n:'딸기 핀'},fbutton:{slot:'fur',n:'단추'},fcross:{slot:'fur',n:'십자가 핀'},frainbow:{slot:'fur',n:'무지개 핀'},fclover:{slot:'fur',n:'네잎클로버'},fnote:{slot:'fur',n:'음표 핀'},
- backpack:{slot:'body',n:'작은 배낭'},bungeo:{slot:'body',n:'붕어빵'},flashlight:{slot:'body',n:'손전등'},balloon:{slot:'body',n:'풍선'}};
+ backpack:{slot:'body',n:'작은 배낭'},bungeo:{slot:'body',n:'붕어빵'},flashlight:{slot:'body',n:'손전등'},balloon:{slot:'body',n:'풍선'},
+ strawhat:{slot:'head',n:'밀짚모자'},party:{slot:'head',n:'고깔모자'},bunny:{slot:'head',n:'토끼 귀'},chick:{slot:'head',n:'병아리 모자'},
+ starglass:{slot:'face',n:'별 안경'},goldglass:{slot:'face',n:'금테 안경'},squareglass:{slot:'face',n:'뿔테 안경'},blush:{slot:'face',n:'발그레 볼'},rednose:{slot:'face',n:'루돌프 코'},mustache:{slot:'face',n:'콧수염'},whisker:{slot:'face',n:'고양이 수염'},
+ lei:{slot:'neck',n:'꽃 목걸이'},starneck:{slot:'neck',n:'별 목걸이'},crossneck:{slot:'neck',n:'십자가 목걸이'},pomscarf:{slot:'neck',n:'방울 목도리'},lace:{slot:'neck',n:'하얀 레이스 깃'},
+ minibible:{slot:'body',n:'작은 성경책'},wings:{slot:'body',n:'천사 날개'},lollipop:{slot:'body',n:'막대사탕'},bouquet:{slot:'body',n:'꽃다발'},
+ fmoon:{slot:'fur',n:'달 핀'},fcandy:{slot:'fur',n:'사탕 핀'},fcherry:{slot:'fur',n:'체리 핀'},fcloud:{slot:'fur',n:'구름 핀'}};
 const ACC_SLOTS=['head','neck','body','face'],FUR_IDS=Object.keys(ACC).filter(id=>ACC[id].slot==='fur');
 const furNum=(v,m)=>Math.round(Math.max(-m,Math.min(m,Number(v)||0))*100)/100;
 function normFur(a){const seen=new Set(),o=[];(Array.isArray(a)?a:[]).forEach(f=>{if(!f||!FUR_IDS.includes(f.id)||seen.has(f.id)||o.length>=8)return;seen.add(f.id);o.push({id:f.id,p:f.p==='h'?'h':'b',x:furNum(f.x,.8),y:furNum(f.y,.8),z:furNum(f.z,.8),s:Math.max(.6,Math.min(1.8,Number(f.s)||1))})});return o}
@@ -1305,6 +1309,28 @@ function buildAcc(id){const g=new T.Group(),Mx=c=>mc(c);const S=(r,c,x,y,z,sx,sy
   case'cocoa':{const c=new T.Mesh(new T.CylinderGeometry(.085,.07,.16,18),Mx('#d9483f'));c.position.set(.3,.74,.48);g.add(c);const t=new T.Mesh(new T.TorusGeometry(.045,.014,8,14),Mx('#d9483f'));t.position.set(.4,.74,.48);g.add(t);const k=new T.Mesh(new T.CylinderGeometry(.075,.075,.01,18),Mx('#6b4226'));k.position.set(.3,.818,.48);g.add(k);S(.028,'#ffffff',.28,.835,.5);S(.026,'#ffffff',.33,.832,.46);break}
   case'umbrella':{const st=new T.Mesh(new T.CylinderGeometry(.013,.013,1.05,8),Mx('#6b4a32'));st.position.set(.36,1.3,.1);g.add(st);const m=M('#4f8fd0',{side:T.DoubleSide}),c=new T.Mesh(new T.SphereGeometry(.5,16,8,0,Math.PI*2,0,Math.PI/2.4),m);c.scale.y=.75;c.position.set(.36,1.5,.1);g.add(c);S(.03,'#ffe08a',.36,1.89,.1);break}
   case'lantern':{const m=Mx('#2a2e35');[[.6,.02],[.83,.02]].forEach(([y,h])=>{const c=new T.Mesh(new T.CylinderGeometry(.08,.09,h+.015,12),m);c.position.set(.34,y,.46);g.add(c)});const l=new T.Mesh(new T.CylinderGeometry(.065,.065,.2,12),new T.MeshBasicMaterial({color:'#ffd977'}));l.position.set(.34,.715,.46);g.add(l);const h=new T.Mesh(new T.TorusGeometry(.055,.01,8,16,Math.PI),m);h.position.set(.34,.84,.46);g.add(h);break}
+  case'strawhat':{const m=Mx('#e6c67a');const b=new T.Mesh(new T.CylinderGeometry(.42,.42,.025,28),m);b.position.y=.25;g.add(b);const c=new T.Mesh(new T.CylinderGeometry(.19,.23,.18,22),m);c.position.y=.35;g.add(c);const r=new T.Mesh(new T.CylinderGeometry(.233,.236,.05,22),Mx('#c8333a'));r.position.y=.285;g.add(r);break}
+  case'party':{const c=new T.Mesh(new T.ConeGeometry(.17,.42,20),Mx('#5fa8f0'));c.position.y=.46;g.add(c);for(let i=0;i<9;i++){const a=i*2.4,y=.3+i*.035,r=.17*(1-(y-.25)/.42);S(.026,['#ffd84f','#ff7fae','#ffffff'][i%3],Math.cos(a)*r,y,Math.sin(a)*r)}S(.065,'#ffd84f',0,.69,0);break}
+  case'bunny':{const b=new T.Mesh(new T.TorusGeometry(.27,.02,8,24,Math.PI),Mx('#ffffff'));b.position.y=.08;g.add(b);[-1,1].forEach(q=>{const e=S(.1,'#ffffff',q*.11,.56,0,.62,2.3,.4);e.rotation.z=-q*.14;const n=S(.07,'#ffb3cb',q*.11,.55,.03,.5,2.3,.3);n.rotation.z=-q*.14});break}
+  case'chick':{const d=new T.Mesh(new T.SphereGeometry(.27,18,12,0,Math.PI*2,0,Math.PI/2),Mx('#ffd84f'));d.position.y=.17;g.add(d);[-1,1].forEach(q=>S(.024,'#22252c',q*.09,.33,.21));const k=new T.Mesh(new T.ConeGeometry(.04,.08,8),Mx('#ff9430'));k.rotation.x=Math.PI/2;k.position.set(0,.28,.29);g.add(k);[-1,0,1].forEach(q=>{const f=S(.03,'#ffc21f',q*.035,.47,0,.6,1.6,.6);f.rotation.z=-q*.5});break}
+  case'starglass':{[-1,1].forEach(q=>{const h=new T.Mesh(flat('star',.1,.02),Mx('#ffb21f'));h.position.set(q*.095,.03,.262);g.add(h);const a=new T.Mesh(new T.CylinderGeometry(.009,.009,.2,6),Mx('#ffb21f'));a.rotation.x=Math.PI/2;a.position.set(q*.17,.04,.17);g.add(a)});break}
+  case'goldglass':case'squareglass':{const gold=id==='goldglass',m=gold?M('#e0b040',{metalness:.6,roughness:.25}):Mx('#6b3a26');[-1,1].forEach(q=>{const t=new T.Mesh(gold?new T.TorusGeometry(.078,.007,8,26):new T.TorusGeometry(.09,.017,6,4),m);if(!gold)t.rotation.z=Math.PI/4;t.position.set(q*.09,.03,.267);g.add(t);const a=new T.Mesh(new T.CylinderGeometry(.008,.008,.2,6),m);a.rotation.x=Math.PI/2;a.position.set(q*.165,.04,.17);g.add(a)});const br=new T.Mesh(new T.CylinderGeometry(.009,.009,.045,6),m);br.rotation.z=Math.PI/2;br.position.set(0,.045,.27);g.add(br);break}
+  case'blush':{[-1,1].forEach(q=>S(.05,'#ff8fa8',q*.15,-.045,.215,1,.68,.4));break}
+  case'rednose':{const n=S(.055,'#e8323c',0,-.045,.33);n.material=M('#e8323c',{roughness:.2});S(.013,'#ffd0d4',-.018,-.02,.375);break}
+  case'mustache':{[-1,1].forEach(q=>{const a=S(.05,'#4a2f20',q*.05,-.085,.315,1.35,.55,.5);a.rotation.z=-q*.25;const b=S(.028,'#4a2f20',q*.125,-.078,.29,1.3,.6,.6);b.rotation.z=q*.6});break}
+  case'whisker':{[-1,1].forEach(q=>[-1,0,1].forEach(k=>{const w=new T.Mesh(new T.CylinderGeometry(.011,.006,.22,6),Mx('#3a3440'));w.rotation.z=q*(Math.PI/2+k*.22);w.position.set(q*.2,-.05-k*.035,.25);g.add(w)}));S(.026,'#ff8fa8',0,-.035,.345,1.2,.8,.6);break}
+  case'lei':{for(let i=0;i<12;i++){const a=i/12*Math.PI*2;S(.058,['#ff7fae','#ffd84f','#ffffff','#ff9f5a'][i%4],Math.cos(a)*.215,.83-Math.max(0,Math.sin(a))*.05,.32+Math.sin(a)*.2,1,.8,1)}break}
+  case'starneck':case'crossneck':{const m=M(id==='starneck'?'#c9d2dc':'#e0b040',{metalness:.5,roughness:.3});const t=new T.Mesh(new T.TorusGeometry(.2,.013,8,24),m);t.rotation.x=Math.PI/2;t.position.set(0,.83,.32);g.add(t);if(id==='starneck'){const h=new T.Mesh(flat('star',.09,.03),M('#ffcf3f',{metalness:.3,roughness:.35}));h.position.set(0,.73,.53);g.add(h)}else{const a=new T.Mesh(new T.BoxGeometry(.035,.19,.03),m),b=new T.Mesh(new T.BoxGeometry(.12,.035,.03),m);a.position.set(0,.71,.54);b.position.set(0,.74,.54);g.add(a,b)}break}
+  case'pomscarf':{const t=new T.Mesh(new T.TorusGeometry(.2,.075,8,20),Mx('#4f9d6a'));t.rotation.x=Math.PI/2;t.position.set(0,.84,.3);g.add(t);[-1,1].forEach(q=>{const c=new T.Mesh(new T.CylinderGeometry(.014,.014,.16,6),Mx('#4f9d6a'));c.position.set(q*.07,.73,.5);c.rotation.z=q*.25;g.add(c);S(.055,'#ffffff',q*.09,.64,.51)});break}
+  case'lace':{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;S(.085,i%2?'#ffffff':'#e3d3f2',Math.cos(a)*.27,.8-Math.max(0,Math.sin(a))*.07,.32+Math.sin(a)*.27,1,.55,1)}S(.06,'#ff6f9f',0,.76,.64);break}
+  case'minibible':{const c=new T.Mesh(new T.BoxGeometry(.2,.26,.07),Mx('#5a2c22'));c.position.set(.3,.74,.47);c.rotation.y=-.25;g.add(c);const p=new T.Mesh(new T.BoxGeometry(.185,.245,.058),Mx('#f6f0e0'));p.position.set(.309,.74,.468);p.rotation.y=-.25;g.add(p);const m=M('#e6b23a',{metalness:.45,roughness:.3});[[.022,.13,.0],[.08,.022,.022]].forEach(([w,h,y])=>{const b=new T.Mesh(new T.BoxGeometry(w,h,.012),m);b.position.set(.291,.75+y,.506);b.rotation.y=-.25;g.add(b)});break}
+  case'wings':{[-1,1].forEach(q=>{[[.26,1.16,.17,-.55],[.38,1.1,.15,-.9],[.45,1.0,.12,-1.2]].forEach(([x,y,r,z])=>{const f=S(r,'#ffffff',q*x,y,-.1,.55,1.45,.3);f.rotation.z=q*z})});break}
+  case'lollipop':{const c=new T.Mesh(new T.CylinderGeometry(.012,.012,.42,8),Mx('#ffffff'));c.position.set(.32,.76,.48);g.add(c);const d=new T.Mesh(new T.CylinderGeometry(.12,.12,.04,26),Mx('#ff7fae'));d.rotation.x=Math.PI/2;d.position.set(.32,1.03,.48);g.add(d);[.085,.05].forEach((r,i)=>{const t=new T.Mesh(new T.TorusGeometry(r,.012,6,24),Mx(i?'#ffd84f':'#ffffff'));t.position.set(.32,1.03,.502);g.add(t)});break}
+  case'bouquet':{const c=new T.Mesh(new T.ConeGeometry(.12,.28,14),Mx('#f3dcc0'));c.rotation.x=Math.PI;c.position.set(.3,.72,.48);g.add(c);[[0,0,'#ff6f8f'],[.08,.02,'#ffd84f'],[-.08,.02,'#c9a6ff'],[.04,.08,'#ffffff'],[-.04,.08,'#ff9f5a']].forEach(([x,y,k])=>S(.058,k,.3+x,.89+y,.49));S(.03,'#4f8f4a',.42,.86,.47);S(.03,'#4f8f4a',.18,.86,.47);break}
+  case'fmoon':{const p=new T.Shape();p.absarc(0,0,.1,.7,Math.PI*2-.7,false);p.absarc(.055,0,.075,Math.PI*2-1.05,1.05,true);g.add(new T.Mesh(new T.ExtrudeGeometry(p,{depth:.03,bevelEnabled:false,curveSegments:14}),M('#ffe27a',{metalness:.25,roughness:.4})));break}
+  case'fcandy':{S(.055,'#ff6f9f',0,0,.025,1,1,.7);[-1,1].forEach(q=>{const c=new T.Mesh(new T.ConeGeometry(.045,.07,6),Mx('#ffd0e0'));c.rotation.z=q*Math.PI/2;c.position.set(q*.085,0,.02);c.scale.z=.5;g.add(c)});S(.014,'#ffffff',-.015,.02,.06);break}
+  case'fcherry':{[-1,1].forEach(q=>{S(.045,'#d8232f',q*.05,-.04,.025);const c=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,5),Mx('#3f7d3a'));c.position.set(q*.026,.035,.02);c.rotation.z=q*.45;g.add(c)});S(.035,'#4fa858',.035,.09,.02,1.4,.6,.4);break}
+  case'fcloud':{[[-.06,-.01,.045],[0,.02,.06],[.065,-.005,.047],[0,-.02,.05]].forEach(([x,y,r])=>S(r,'#e8f3ff',x,y,.02,1,1,.55));break}
   case'fstar':g.add(new T.Mesh(flat('star',.1,.03),M('#ffcf3f',{metalness:.3,roughness:.4})));break;
   case'fheart':g.add(new T.Mesh(flat('heart',.1,.035),Mx('#ff4f7b')));break;
   case'fflower':{for(let i=0;i<5;i++){const a=i/5*Math.PI*2;S(.045,'#ff9cc4',Math.cos(a)*.055,Math.sin(a)*.055,.015,1,1,.5)}S(.034,'#ffd84f',0,0,.03);break}
@@ -1735,9 +1761,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222g"></script>
-<script src="bible.js?v=1222g"></script>
-<script src="mind.js?v=1222g"></script>
-<script src="alley.js?v=1222g"></script>
+<script src="mural.js?v=1222h"></script>
+<script src="bible.js?v=1222h"></script>
+<script src="mind.js?v=1222h"></script>
+<script src="alley.js?v=1222h"></script>
 </body>
 </html>

@@ -144,7 +144,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  const poolOf=k=>{const own=D.accState().own;return IDS.filter(id=>!own.includes(id)&&D.ACC[id].slot===k)};
  const info=()=>{if(!alive)return;const c=clawDay();$('cLeft').textContent=`오늘 ${Math.max(0,3-c.n)}번 남음`;$('cBag').textContent=`내 소품 ${D.accState().own.length}/${IDS.length}`};
  let toys=[],claw;
- const setup=()=>{claw={u:.5,v:.5,y:0,open:1,hold:null};const p=poolOf(part0).sort(()=>Math.random()-.5);toys=p.length?Array.from({length:11},(_,i)=>({id:p[i%p.length],u:.12+(i%4)*.25+(Math.random()-.5)*.05,v:.14+Math.floor(i/4)*.34+(Math.random()-.5)*.05})):[]};
+ const setup=()=>{claw={u:.5,v:.5,y:0,open:1,hold:null};const mx=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),spot=mx([...Array(12).keys()]);/* 한 기계 안에 같은 소품은 하나씩만 */toys=mx(poolOf(part0)).slice(0,12).map((id,n)=>{const i=spot[n];return{id,u:.12+(i%4)*.25+(Math.random()-.5)*.05,v:.14+Math.floor(i/4)*.34+(Math.random()-.5)*.05}})};
  const fl=(u,v)=>{const s=.72+v*.4;return{x:W/2+(u-.5)*560*s,y:300+v*190,s}};
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
  const label=(t,y,s)=>{x.fillStyle='#3a3440';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${s||30}px ${F}`;x.fillText(t,W/2,y)};
