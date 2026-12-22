@@ -1,6 +1,6 @@
 /* 도심당 24시간 찬송 방송 — 곡 목록
    · 곡(작사·작곡)은 저작권 보호 기간이 끝난 찬송·성가만, 녹음은 퍼블릭 도메인 또는 자유 이용 허락(CC0 / CC BY / CC BY-SA)만 넣어요
-   · f: 위키미디어 공용 파일 경로, t: 제목, w: 연주, l: 이용 조건, s: 길이(초), d: 평균 음량(dB), x: 1이면 12월(성탄)에만, g: 목소리(m 남성 독창 · f 여성 독창 · c 합창)
+   · f: 위키미디어 공용 파일 경로, t: 제목, w: 연주, l: 이용 조건, s: 길이(초), d: 평균 음량(dB), x: 1이면 12월(성탄)에만, g: 목소리(m 남성 독창 · f 여성 독창 · c 합창 · k 어린이 합창)
    · 곡을 더할 때는 music.html(출처 안내)에도 자동으로 나와요 */
 window.HYMNS={
  voice:[
@@ -67,7 +67,59 @@ window.HYMNS={
   {f:'transcoded/4/42/Bach_-_cantata_140._7._chorale.ogg/Bach_-_cantata_140._7._chorale.ogg.mp3',t:'주께 영광의 노래 (바흐)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:98.7,d:-20.8,g:'c'},
   {f:'transcoded/8/8c/Kyrie_de_Tomas_Luis_de_Victoria.webm/Kyrie_de_Tomas_Luis_de_Victoria.webm.mp3',t:'주여 불쌍히 여기소서 (빅토리아)',w:'아호츠 아르기악 합창단',l:'CC0',s:112.8,d:-14.2,g:'c'},
   {f:'transcoded/6/6e/Come%2C_thou_redeemer_of_the_earth.ogg/Come%2C_thou_redeemer_of_the_earth.ogg.mp3',t:'오소서 땅의 구속주여',w:'인디애나폴리스 성 바울 교회 성가대',l:'CC0',s:180.6,d:-17.1,x:1,g:'c'},
-  {f:'transcoded/0/00/Bach_-_Christmas_Oratorio_%28Dalal%29_-_12_Brich_an_o_schones_Morgenlicht.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_12_Brich_an_o_schones_Morgenlicht.ogg.mp3',t:'밝아 오라 아름다운 아침 빛 (바흐)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:77.5,d:-19.9,x:1,g:'c'}
+  {f:'transcoded/0/00/Bach_-_Christmas_Oratorio_%28Dalal%29_-_12_Brich_an_o_schones_Morgenlicht.ogg/Bach_-_Christmas_Oratorio_%28Dalal%29_-_12_Brich_an_o_schones_Morgenlicht.ogg.mp3',t:'밝아 오라 아름다운 아침 빛 (바흐)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'CC BY 3.0',s:77.5,d:-19.9,x:1,g:'c'},
+  {f:'transcoded/a/a8/Petits_Chanteurs_de_Passy_-_Tollite_Hostias_de_Saint-Saens.ogg/Petits_Chanteurs_de_Passy_-_Tollite_Hostias_de_Saint-Saens.ogg.mp3',t:'찬양의 제물 드리세 (생상스)',w:'어린이 합창 · 파시 소년소녀 합창단',l:'CC BY-SA 3.0',s:118.5,d:-21.4,g:'k'},
+  {f:'transcoded/a/af/Petits_Chanteurs_de_Passy_-_Cantique_de_Racine_de_Gabriel_Faure.ogg/Petits_Chanteurs_de_Passy_-_Cantique_de_Racine_de_Gabriel_Faure.ogg.mp3',t:'장 라신의 찬가 (포레 · 어린이 합창)',w:'어린이 합창 · 파시 소년소녀 합창단',l:'CC BY-SA 3.0',s:320.1,d:-26.3,g:'k'},
+  {f:'transcoded/f/fe/Les_petits_chanteurs_de_Montigny_Cantique_de_Jean_Racine_%28Gabriel_Faure%29.ogg/Les_petits_chanteurs_de_Montigny_Cantique_de_Jean_Racine_%28Gabriel_Faure%29.ogg.mp3',t:'장 라신의 찬가 (포레 · 몽티니)',w:'어린이 합창 · 몽티니 소년소녀 합창단',l:'CC BY-SA 2.0',s:257.1,d:-28.5,g:'k'},
+  {f:'transcoded/8/8f/01_-_Go_down_Moses_%28Negro_Spiritual%29.ogg/01_-_Go_down_Moses_%28Negro_Spiritual%29.ogg.mp3',t:'가라 모세 (흑인 영가)',w:'어린이 합창 · 몽티니 소년소녀 합창단',l:'CC BY-SA 2.0',s:182.4,d:-21.9,g:'k'},
+  {f:'transcoded/c/c7/Handel_-_messiah_-_10_for_behold%2C_darkness_shall_cover_the_earth.ogg/Handel_-_messiah_-_10_for_behold%2C_darkness_shall_cover_the_earth.ogg.mp3',t:'보라 어둠이 땅을 덮으며 (헨델 메시아)',w:'베이스 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:127.5,d:-34.1,g:'m'},
+  {f:'transcoded/6/65/Haydn_-_The_Creation_%28Dalal%29_-_4_And_God_made_the_firmament.oga/Haydn_-_The_Creation_%28Dalal%29_-_4_And_God_made_the_firmament.oga.mp3',t:'하나님이 궁창을 만드사 (하이든 천지창조)',w:'베이스 독창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:123.7,d:-34.7,g:'m'},
+  {f:'transcoded/c/cc/Handel_-_messiah_-_38_how_beautiful_are_the_feet.ogg/Handel_-_messiah_-_38_how_beautiful_are_the_feet.ogg.mp3',t:'아름다운 발걸음 (헨델 메시아 · MIT)',w:'소프라노 독창 · MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:180.6,d:-35.4,g:'f'},
+  {f:'transcoded/d/d7/Handel_-_messiah_-_07_and_he_shall_purify.ogg/Handel_-_messiah_-_07_and_he_shall_purify.ogg.mp3',t:'깨끗하게 하시리라 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:173.4,d:-30.3,g:'c'},
+  {f:'transcoded/5/53/Handel_-_messiah_-_17_glory_to_god.ogg/Handel_-_messiah_-_17_glory_to_god.ogg.mp3',t:'지극히 높은 곳에 영광 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:146.9,d:-27.1,g:'c'},
+  {f:'transcoded/8/8d/Handel_-_messiah_-_21_his_yoke_is_easy.ogg/Handel_-_messiah_-_21_his_yoke_is_easy.ogg.mp3',t:'주의 멍에는 쉽고 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:211.5,d:-31.9,g:'c'},
+  {f:'transcoded/6/69/Handel_-_messiah_-_22_behold_the_lamb_of_god.ogg/Handel_-_messiah_-_22_behold_the_lamb_of_god.ogg.mp3',t:'보라 하나님의 어린 양 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:196.3,d:-30.7,g:'c'},
+  {f:'transcoded/d/dc/Handel_-_messiah_-_24_surely_he_hath_borne_our_griefs.ogg/Handel_-_messiah_-_24_surely_he_hath_borne_our_griefs.ogg.mp3',t:'우리의 슬픔을 지셨네 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:88.8,d:-20.1,g:'c'},
+  {f:'transcoded/0/0d/Handel_-_messiah_-_26_all_we%2C_like_sheep.ogg/Handel_-_messiah_-_26_all_we%2C_like_sheep.ogg.mp3',t:'우리는 다 양 같아서 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:238.4,d:-27.1,g:'c'},
+  {f:'transcoded/0/0f/Handel_-_messiah_-_28_he_trusted_in_god.ogg/Handel_-_messiah_-_28_he_trusted_in_god.ogg.mp3',t:'저가 하나님을 믿으니 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:128.4,d:-24.8,g:'c'},
+  {f:'transcoded/3/30/Handel_-_messiah_-_33_lift_up_ye_heads%2C_o_ye_gates.ogg/Handel_-_messiah_-_33_lift_up_ye_heads%2C_o_ye_gates.ogg.mp3',t:'머리 들라 문들아 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:193.3,d:-26.1,g:'c'},
+  {f:'transcoded/7/7e/Handel_-_messiah_-_35_let_all_the_angels_of_god_worship_him.ogg/Handel_-_messiah_-_35_let_all_the_angels_of_god_worship_him.ogg.mp3',t:'모든 천사 경배하라 (헨델 메시아)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:101.5,d:-25.1,g:'c'},
+  {f:'transcoded/c/ce/Handel_-_messiah_-_44_hallelujah.ogg/Handel_-_messiah_-_44_hallelujah.ogg.mp3',t:'할렐루야 (헨델 메시아 · MIT)',w:'MIT 콘서트 합창단 · 지휘 윌리엄 커터',l:'CC BY-SA 2.0',s:227.4,d:-18.9,g:'c'},
+  {f:'transcoded/1/1d/Haydn_-_The_Creation_%28Dalal%29_-_20_The_Lord_is_great.oga/Haydn_-_The_Creation_%28Dalal%29_-_20_The_Lord_is_great.oga.mp3',t:'주는 위대하시다 (하이든 천지창조)',w:'세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:149.3,d:-23.3,g:'c'},
+  {f:'transcoded/e/e8/Haydn_-_The_Creation_%28Dalal%29_-_26_On_Thee_each_living_soul_awaits.oga/Haydn_-_The_Creation_%28Dalal%29_-_26_On_Thee_each_living_soul_awaits.oga.mp3',t:'모든 생명이 주를 바라네 (하이든 천지창조)',w:'삼중창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:249.2,d:-34.1,g:'c'},
+  {f:'transcoded/d/dc/Haydn_-_The_Creation_%28Dalal%29_-_29_By_Thee_with_bliss.oga/Haydn_-_The_Creation_%28Dalal%29_-_29_By_Thee_with_bliss.oga.mp3',t:'주의 은혜로 (하이든 천지창조)',w:'이중창과 합창 · 세인트 매슈 합창단 · 지휘 피로즈 달랄',l:'PD',s:189.1,d:-35.1,g:'c'},
+  {f:'transcoded/9/93/Mozart_-_vesperae_de_dominica._1._dixit_dominus.ogg/Mozart_-_vesperae_de_dominica._1._dixit_dominus.ogg.mp3',t:'주께서 말씀하셨네 (모차르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:226.1,d:-24.3,g:'c'},
+  {f:'transcoded/3/34/Mozart_-_vesperae_de_dominica._2._confitebor.ogg/Mozart_-_vesperae_de_dominica._2._confitebor.ogg.mp3',t:'온 마음으로 감사하리 (모차르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:359.9,d:-25.7,g:'c'},
+  {f:'transcoded/1/1b/Mozart_-_vesperae_de_dominica._3._beatus_vir.ogg/Mozart_-_vesperae_de_dominica._3._beatus_vir.ogg.mp3',t:'복 있는 사람 (모차르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:264.5,d:-25.7,g:'c'},
+  {f:'transcoded/0/0c/Mozart_-_vesperae_de_dominica._4._laudate_pueri.ogg/Mozart_-_vesperae_de_dominica._4._laudate_pueri.ogg.mp3',t:'주의 종들아 찬양하라 (모차르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:238.9,d:-26.6,g:'c'},
+  {f:'transcoded/3/3f/Schubert-mass_in_g._1._kyrie.ogg/Schubert-mass_in_g._1._kyrie.ogg.mp3',t:'자비를 베푸소서 (슈베르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:192.8,d:-27.6,g:'c'},
+  {f:'transcoded/7/71/Schubert-mass_in_g._2._gloria.ogg/Schubert-mass_in_g._2._gloria.ogg.mp3',t:'영광 (슈베르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:153.1,d:-22.2,g:'c'},
+  {f:'transcoded/a/a7/Schubert-mass_in_g._4._sanctus.ogg/Schubert-mass_in_g._4._sanctus.ogg.mp3',t:'거룩하시다 (슈베르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:88.5,d:-22,g:'c'},
+  {f:'transcoded/5/5c/Schubert-mass_in_g._5._benedictus.ogg/Schubert-mass_in_g._5._benedictus.ogg.mp3',t:'복되시다 (슈베르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:252,d:-30.3,g:'c'},
+  {f:'transcoded/f/f2/Schubert-mass_in_g._6._agnus_dei.ogg/Schubert-mass_in_g._6._agnus_dei.ogg.mp3',t:'하나님의 어린 양 (슈베르트)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:295.1,d:-28.2,g:'c'},
+  {f:'transcoded/6/68/Bach_-_cantata_140._3._duet.ogg/Bach_-_cantata_140._3._duet.ogg.mp3',t:'언제 오시나이까 (바흐)',w:'소프라노와 베이스 이중창 · MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:355,d:-28.3,g:'c'},
+  {f:'transcoded/6/66/Bach_-_cantata_140._4._chorale.ogg/Bach_-_cantata_140._4._chorale.ogg.mp3',t:'시온은 파수꾼의 노래를 듣고 (바흐)',w:'MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:281,d:-26,g:'c'},
+  {f:'transcoded/5/5c/Bach_-_cantata_140._6._duet.ogg/Bach_-_cantata_140._6._duet.ogg.mp3',t:'나의 벗은 나의 것 (바흐)',w:'소프라노와 베이스 이중창 · MIT 콘서트 합창단',l:'CC BY-SA 2.0',s:340.5,d:-26.8,g:'c'},
+  {f:'transcoded/d/d0/Lobet_den_herrn_BWV_230_by_J.S._Bach_St._Andrew%27s_Choir_Easter_2012.ogg/Lobet_den_herrn_BWV_230_by_J.S._Bach_St._Andrew%27s_Choir_Easter_2012.ogg.mp3',t:'모든 이방인아 주를 찬양하라 (바흐)',w:'성 안드레 교회 성가대',l:'CC BY 3.0',s:517.3,d:-23.3,g:'c'},
+  {f:'transcoded/6/67/Vivaldi_-_Credo_-_1._Credo_in_Unum_Deum.ogg/Vivaldi_-_Credo_-_1._Credo_in_Unum_Deum.ogg.mp3',t:'한 분 하나님을 믿나이다 (비발디)',w:'어드벤트 합창단과 실내악단',l:'CC BY-SA 2.0',s:136,d:-20.5,g:'c'},
+  {f:'transcoded/e/ed/Vivaldi_-_Credo_-_3._Crucifixus.ogg/Vivaldi_-_Credo_-_3._Crucifixus.ogg.mp3',t:'십자가에 못 박히사 (비발디)',w:'어드벤트 합창단과 실내악단',l:'CC BY-SA 2.0',s:134.9,d:-22.3,g:'c'},
+  {f:'transcoded/a/ac/Stainer%27s_Crucifixion_-_God_So_Loved_the_World.ogg/Stainer%27s_Crucifixion_-_God_So_Loved_the_World.ogg.mp3',t:'하나님이 세상을 이처럼 사랑하사 (스테이너)',w:'Musopen 공개 음원',l:'CC0',s:236.2,d:-16.1,g:'c'},
+  {f:'transcoded/6/68/Stainer%27s_Crucifixion_-_All_for_Jesus.ogg/Stainer%27s_Crucifixion_-_All_for_Jesus.ogg.mp3',t:'모두 예수께 (스테이너)',w:'Musopen 공개 음원',l:'CC0',s:156.3,d:-17.8,g:'c'},
+  {f:'transcoded/5/5e/Rheinberger_-_Bleib_bei_uns.ogg/Rheinberger_-_Bleib_bei_uns.ogg.mp3',t:'우리와 함께 머무소서 (라인베르거)',w:'보스턴 트리니티 교회 성가대',l:'CC BY 3.0',s:155.8,d:-23.1,g:'c'},
+  {f:'transcoded/e/e2/Psalm_84_CH_Parry_Trinity_Church_Boston.ogg/Psalm_84_CH_Parry_Trinity_Church_Boston.ogg.mp3',t:'시편 84편 (패리)',w:'보스턴 트리니티 교회 성가대',l:'CC BY 3.0',s:225,d:-24,g:'c'},
+  {f:'transcoded/c/c7/Nunc_Dimittis_Stanford_in_A_Trinity_Church_Boston.ogg/Nunc_Dimittis_Stanford_in_A_Trinity_Church_Boston.ogg.mp3',t:'시므온의 노래 (스탠퍼드)',w:'보스턴 트리니티 교회 성가대',l:'CC BY 3.0',s:306.3,d:-25.2,g:'c'},
+  {f:'transcoded/e/e0/Cantus_Polonicus_-_Musikalische_Exequien_II.ogg/Cantus_Polonicus_-_Musikalische_Exequien_II.ogg.mp3',t:'주님만 계시면 (쉬츠)',w:'칸투스 폴로니쿠스',l:'CC BY-SA 4.0',s:169.1,d:-19.2,g:'c'},
+  {f:'transcoded/f/fc/Thomas_Tallis_--_All_praise_to_you.ogg/Thomas_Tallis_--_All_praise_to_you.ogg.mp3',t:'이 밤 주께 찬양을 (탈리스)',w:'콜레기움 보칼레',l:'CC BY 3.0',s:124.7,d:-27.1,g:'c'},
+  {f:'transcoded/e/ed/The_Tudor_Consort_-_02_-_Palestrina_-_Kyrie_-_Missa_Sicut_lilium_inter_spinas.ogg/The_Tudor_Consort_-_02_-_Palestrina_-_Kyrie_-_Missa_Sicut_lilium_inter_spinas.ogg.mp3',t:'자비를 베푸소서 (팔레스트리나)',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY 3.0',s:219.3,d:-25.6,g:'c'},
+  {f:'transcoded/5/58/The_Tudor_Consort_-_03_-_Palestrina_-_Gloria_-_Missa_Sicut_lilium_inter_spinas.ogg/The_Tudor_Consort_-_03_-_Palestrina_-_Gloria_-_Missa_Sicut_lilium_inter_spinas.ogg.mp3',t:'영광 (팔레스트리나)',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY 3.0',s:354.8,d:-22.3,g:'c'},
+  {f:'transcoded/3/3f/The_Tudor_Consort_-_05_-_Palestrina_-_Sanctus_Osanna_I_Benedictus_Osanna_II_-_Missa_Sicut_lilium_inter_spinas.ogg/The_Tudor_Consort_-_05_-_Palestrina_-_Sanctus_Osanna_I_Benedictus_Osanna_II_-_Missa_Sicut_lilium_inter_spinas.ogg.mp3',t:'거룩하시다 (팔레스트리나)',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY 3.0',s:424.5,d:-28.8,g:'c'},
+  {f:'transcoded/4/49/The_Tudor_Consort_-_06_-_Palestrina_-_Agnus_dei_-_Missa_Sicut_lilium_inter_spinas.ogg/The_Tudor_Consort_-_06_-_Palestrina_-_Agnus_dei_-_Missa_Sicut_lilium_inter_spinas.ogg.mp3',t:'하나님의 어린 양 (팔레스트리나)',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY 3.0',s:160.8,d:-27.4,g:'c'},
+  {f:'transcoded/8/82/The_Tudor_Consort_-_Thomas_Tallis_-_Loquebantur_variis_linguis.ogg/The_Tudor_Consort_-_Thomas_Tallis_-_Loquebantur_variis_linguis.ogg.mp3',t:'여러 나라 말로 전하였네 (탈리스)',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY-SA 3.0',s:223.7,d:-17.6,g:'c'},
+  {f:'transcoded/7/70/The_Tudor_Consort_-_01_-_Orlando_Gibbons_-_Out_of_the_Deep.ogg/The_Tudor_Consort_-_01_-_Orlando_Gibbons_-_Out_of_the_Deep.ogg.mp3',t:'깊은 곳에서 부르짖나이다',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY 3.0',s:328.6,d:-18.9,g:'c'},
+  {f:'transcoded/3/37/Tomas_Luis_de_Victoria_O_vos_omnes_%28The_Tudor_Consort%29.ogg/Tomas_Luis_de_Victoria_O_vos_omnes_%28The_Tudor_Consort%29.ogg.mp3',t:'지나가는 모든 이여 (빅토리아)',w:'튜더 콘소트 (뉴질랜드)',l:'CC BY 2.5',s:177,d:-30.2,g:'c'},
+  {f:'transcoded/8/8f/Orchestra_and_Chorus_of_St._Martin_Eisenstadt_-_Haydn%27s_Mass_in_Time_of_War%2C_Hob.XXII-9_-_I._Kyrie.ogg/Orchestra_and_Chorus_of_St._Martin_Eisenstadt_-_Haydn%27s_Mass_in_Time_of_War%2C_Hob.XXII-9_-_I._Kyrie.ogg.mp3',t:'자비를 베푸소서 (하이든)',w:'아이젠슈타트 성 마르틴 성당 합창단과 관현악단',l:'CC BY-SA 3.0',s:315.9,d:-20,g:'c'},
+  {f:'transcoded/f/f5/Orchestra_and_Chorus_of_St._Martin_Eisenstadt_-_Haydn%27s_Mass_in_Time_of_War%2C_Hob.XXII-9_-_IV._Sanctus.ogg/Orchestra_and_Chorus_of_St._Martin_Eisenstadt_-_Haydn%27s_Mass_in_Time_of_War%2C_Hob.XXII-9_-_IV._Sanctus.ogg.mp3',t:'거룩하시다 (하이든)',w:'아이젠슈타트 성 마르틴 성당 합창단과 관현악단',l:'CC BY-SA 3.0',s:148.4,d:-21.8,g:'c'},
+  {f:'transcoded/2/2d/Orchestra_and_Chorus_of_St._Martin_Eisenstadt_-_Haydn%27s_Mass_in_Time_of_War%2C_Hob.XXII-9_-_VI._Agnus_Dei.ogg/Orchestra_and_Chorus_of_St._Martin_Eisenstadt_-_Haydn%27s_Mass_in_Time_of_War%2C_Hob.XXII-9_-_VI._Agnus_Dei.ogg.mp3',t:'하나님의 어린 양 (하이든)',w:'아이젠슈타트 성 마르틴 성당 합창단과 관현악단',l:'CC BY-SA 3.0',s:329.9,d:-24.6,g:'c'}
  ],
  inst:[
   {f:'transcoded/5/54/Amazing_Grace_%28USAFB_strings%29.ogg/Amazing_Grace_%28USAFB_strings%29.ogg.mp3',t:'나 같은 죄인 살리신 (현악)',w:'미 공군 군악대 스트롤링 스트링스',l:'PD',s:125,d:-18.3},
@@ -106,11 +158,15 @@ window.HYMNS={
  ]
 };
 /* 서버 시각(ms) → 지금 흐르는 곡과 위치. 같은 시각이면 누구에게나 같은 곡, 같은 부분이 나와요
-   · 찬송가: 남성 독창 → 여성 독창 → 합창 순서로 번갈아 나와요. 한 갈래의 곡을 다 틀기 전에는 같은 곡이 다시 나오지 않아요 */
+   · 찬송가: 남성 독창 바로 다음에는 꼭 여성 독창이 나오고, 그 사이사이에 합창과 어린이 합창이 고르게 들어가요
+   · 모든 곡이 한 번씩 다 나온 뒤에야 처음 곡이 다시 나와요 */
 (()=>{const C={};
 const shuf=(L,r)=>{const O=L.slice();r=r>>>0;for(let i=O.length-1;i>0;i--){r=(Math.imul(r,1664525)+1013904223)>>>0;const j=Math.floor(r/4294967296*(i+1));[O[i],O[j]]=[O[j],O[i]]}return O};
-const dayList=(ch,day,dec)=>{const k=ch+day;if(C[k])return C[k];const L=window.HYMNS[ch].filter(h=>dec||!h.x),G=ch==='voice'?['m','f','c'].map(g=>L.filter(h=>h.g===g)):[L],P=G.map(()=>[]),out=[];let t=0,n=0,lt='';
- while(t<86400){const g=n%G.length;if(!P[g].length)P[g]=shuf(G[g],day*131+g*7+3);let q=P[g].shift();if(P[g].length&&q.t.slice(0,6)===lt){P[g].push(q);q=P[g].shift()}lt=q.t.slice(0,6);out.push([t,q]);t+=q.s+3;n++}
+const dayList=(ch,day,dec)=>{const k=ch+day;if(C[k])return C[k];const L=window.HYMNS[ch].filter(h=>dec||!h.x),sd=day*131;let O;
+ if(ch!=='voice')O=shuf(L,sd+3);else{const g=x=>shuf(L.filter(h=>h.g===x),sd+x.charCodeAt(0)),m=g('m'),f=g('f'),c=g('c'),kd=g('k'),n=Math.min(m.length,f.length),rest=c.concat(m.slice(n),f.slice(n));
+  kd.forEach((h,i)=>rest.splice(Math.round((i+.5)*(rest.length)/kd.length)+i,0,h));O=[];for(let i=0;i<n;i++){O.push(m[i],f[i]);const a=Math.round(i*rest.length/n),b=Math.round((i+1)*rest.length/n);O.push(...rest.slice(a,b))}}
+ for(let i=1;i<O.length-1;i++)if(!/[mf]/.test(O[i].g||'')&&O[i].t.slice(0,6)===O[i-1].t.slice(0,6)){const j=O.findIndex((h,q)=>q>i+2&&h.g===O[i].g&&h.t.slice(0,6)!==O[i-1].t.slice(0,6));if(j>0)[O[i],O[j]]=[O[j],O[i]]}
+ const out=[];let t=0,n=0;while(t<86400){const h=O[n++%O.length];out.push([t,h]);t+=h.s+3}
  return C[k]=out};
 window.hymnDay=dayList;
 window.hymnAt=(ch,now)=>{const k=now+9*3600e3,day=Math.floor(k/864e5),sec=(k-day*864e5)/1000,D=dayList(ch,day,new Date(k).getUTCMonth()===11);let a=0,b=D.length-1;while(a<b){const m=(a+b+1)>>1;D[m][0]<=sec?a=m:b=m-1}return{h:D[a][1],pos:sec-D[a][0],key:day+'.'+a}}})();

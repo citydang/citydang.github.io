@@ -27,7 +27,7 @@ const PATHS=[
   ['요셉 이야기','버림받은 사람이 용서하는 사람이 되기까지','창세기 37,창세기 39-50'],
   ['삶의 지혜 한 권 읽기','하루 한 장씩 읽어도 좋은 잠언','잠언 1-31'],
   ['바울이 쓴 믿음의 편지','조금 어렵지만 깊은 글','로마서 1-16']]]].map(([a,b,l])=>[a,b,l.map(([t,d,p])=>({t,d,L:P(p)}))]);
-/* 마음에 맞는 읽을거리 (오늘의 말씀 · 기도에서 불러 써요) */
+/* 마음에 맞는 읽을거리 (기도 화면에서 불러 써요) */
 const HEART={worry:'마태복음 6,시편 55,빌립보서 4',fear:'시편 27,시편 91,이사야 41',sad:'시편 34,시편 42,요한복음 11',tired:'시편 23,이사야 40,열왕기상 19',lonely:'시편 139,요한복음 14,로마서 8',way:'시편 25,잠언 3,야고보서 1',thanks:'시편 100,시편 103,시편 145',relation:'로마서 12,골로새서 3,창세기 45',guilt:'시편 51,누가복음 15,요한일서 1',sick:'시편 30,시편 41,마가복음 5',work:'시편 127,전도서 3,마태복음 6',family:'시편 128,누가복음 15,룻기 1',love:'고린도전서 13,요한일서 4,요한복음 15',hope:'이사야 43,예레미야 29,고린도후서 5',general:'시편 23,시편 121,요한복음 14'};
 const css=document.createElement('style');css.textContent=`
 #bible{position:absolute;inset:0;z-index:20;background:#121a2b;color:#ece7da;display:flex;flex-direction:column}#bible[hidden]{display:none}.bopen #mini,.bopen #bagBtn,.bopen #rideOff{display:none!important}
@@ -56,7 +56,7 @@ function home(){stopTts();back=null;cur=null;head('성경 읽기');const w=wrap(
 function books(t,a,z){stopTts();back=home;head(t);const w=wrap(),g=el('div','bk');for(let i=a;i<z;i++){const b=el('button','',META[i][0]);b.type='button';b.onclick=()=>chapters(i,()=>books(t,a,z));g.append(b)}w.append(g)}
 function chapters(i,bk){stopTts();back=bk;head(META[i][0],`모두 ${META[i][1].length}${unit(i)}`);const w=wrap(),g=el('div','bk');META[i][1].forEach((_,c)=>{const b=el('button','',c+1);b.type='button';b.onclick=()=>read(META[i][0],META[i][1].map((_,k)=>[i,k+1]),c);g.append(b)});w.append(g)}
 async function read(t,L,i,y){stopTts();const my=++token;cur={t,L,i};back=home;const at=L[i];head(ref(at),t===META[at[0]][0]?`${dur(mins([at]))}`:`${t} · ${i+1}/${L.length} · ${dur(mins([at]))}`,true);$('bPrev').disabled=i<=0;$('bNext').textContent=i<L.length-1?'다음 장':'마쳤어요';const w=wrap();w.append(el('p','in','말씀을 펴고 있어요…'));
- let A;try{A=(await load(at[0]))[at[1]-1]}catch(e){if(my===token){w.innerHTML='';w.append(el('p','in','말씀을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'))}return}if(my!==token)return;w.innerHTML='';const x=el('div','bt');x.style.fontSize=ST.get('bsize',18)+'px';const M=/^\(\d+절에 포함되어 있음\)$/;
+ let A;try{A=(await load(at[0]))[at[1]-1]}catch(e){if(my===token){w.innerHTML='';w.append(el('p','in','말씀을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'))}return}if(my!==token)return;w.innerHTML='';ttsBar(w);const x=el('div','bt');x.style.fontSize=ST.get('bsize',18)+'px';const M=/^\(\d+절에 포함되어 있음\)$/;
  A.forEach((v,n)=>{if(!v||M.test(v))return;let z=n;while(A[z+1]&&M.test(A[z+1]))z++;const p=el('p');p.append(el('sup','',z>n?`${n+1}-${z+1}`:n+1),v);x.append(p)});w.append(x,el('p','bsrc','성경전서 개역한글판 (대한성서공회)'));
  if(y)$('bBody').scrollTop=y;save()}
 const save=()=>{if(cur)ST.set('bible',{t:cur.t,L:cur.L,i:cur.i,y:Math.round($('bBody').scrollTop)})};let sv=0;$('bBody').addEventListener('scroll',()=>{clearTimeout(sv);sv=setTimeout(save,400)},{passive:true});
@@ -66,9 +66,19 @@ $('bS1').onclick=()=>{const Z=[18,21,24,28],s=Z[(Z.indexOf(ST.get('bsize',18))+1
 /* 소리로 듣기: 기기에 들어 있는 한국어 읽기 기능을 써요 */
 const SY=window.speechSynthesis;let tts=false,ttsN=0,U=null;if(!SY||!window.SpeechSynthesisUtterance)$('bTts').hidden=true;
 function stopTts(){ttsN++;if(tts){tts=false;try{SY.cancel()}catch(e){}}$('bTts').textContent='소리로 듣기';$('bTts').classList.remove('on');ov.querySelectorAll('.sp').forEach(p=>p.classList.remove('sp'));window.DSD_DUCK&&DSD_DUCK(false)}
+/* 차분하게: 느린 속도, 조금 낮은 음, 절마다 숨 쉴 틈. 기기에 있는 목소리 가운데 가장 자연스러운 것을 먼저 골라요 */
+const RATE=[['천천히',.68],['아주 천천히',.55],['보통',.85]];
+const voices=()=>{const n=v=>{const s=v.name+' '+v.voiceURI;return(/natural|neural|premium|enhanced|고급|향상/i.test(s)?100:0)+(/sunhi|선히|yuna|유나/i.test(s)?30:0)+(/google/i.test(s)?20:0)+(/siri/i.test(s)?25:0)+(/heami|compact|eloquence/i.test(s)?-20:0)};return SY.getVoices().filter(v=>/^ko/i.test(v.lang)).sort((a,b)=>n(b)-n(a))};
+const voice=()=>{const L=voices(),w=ST.get('voice','');return L.find(v=>v.voiceURI===w)||L[0]};
+/* 긴 절은 뜻이 이어지는 곳에서 나눠 읽어요 (글자는 바꾸지 않아요) */
+const breath=t=>{const out=[];let c='';t.split(' ').forEach(w=>{c+=(c?' ':'')+w;if(c.length>=24&&/(며|니|고|라|매|나|때에|대로|되|사|여)$/.test(w)){out.push(c);c=''}});if(c){if(c.length<9&&out.length)out[out.length-1]+=' '+c;else out.push(c)}return out};
 function speak(from){const ps=[...ov.querySelectorAll('.bt p')];if(!ps.length)return;tts=true;const my=++ttsN;$('bTts').textContent='듣기 멈추기';$('bTts').classList.add('on');window.DSD_DUCK&&DSD_DUCK(true);
- const nx=async k=>{if(my!==ttsN)return;ps.forEach(p=>p.classList.remove('sp'));if(k>=ps.length){if(cur&&cur.i<cur.L.length-1){const c=cur;await read(c.t,c.L,c.i+1);setTimeout(()=>{if(cur&&!ov.hidden&&!tts)speak(0)},900)}else stopTts();return}
-  const p=ps[k];p.classList.add('sp');p.scrollIntoView({block:'center',behavior:'smooth'});U=new SpeechSynthesisUtterance(p.lastChild.textContent);U.lang='ko-KR';U.rate=.9;const v=SY.getVoices().find(v=>/^ko/i.test(v.lang));if(v)U.voice=v;U.onend=()=>setTimeout(()=>nx(k+1),250);U.onerror=e=>{if(my===ttsN&&e.error!=='canceled'&&e.error!=='interrupted'){stopTts();try{toast('이 기기에서는 소리로 읽을 수 없어요')}catch(_){}}};SY.speak(U)};nx(from)}
+ const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=t=>new Promise((r,j)=>{U=new SpeechSynthesisUtterance(t);U.lang='ko-KR';U.rate=RATE[ST.get('rate',0)]?RATE[ST.get('rate',0)][1]:.68;U.pitch=.92;U.volume=.95;const v=voice();if(v)U.voice=v;U.onend=()=>r();U.onerror=e=>j(e);SY.speak(U)});
+ (async()=>{try{await wait(500);for(let k=from;k<ps.length;k++){if(my!==ttsN)return;ps.forEach(p=>p.classList.remove('sp'));const p=ps[k];p.classList.add('sp');p.scrollIntoView({block:'center',behavior:'smooth'});for(const t of breath(p.lastChild.textContent)){if(my!==ttsN)return;await say(t);await wait(380)}await wait(900)}
+  if(my!==ttsN)return;if(cur&&cur.i<cur.L.length-1){const c=cur;await read(c.t,c.L,c.i+1);await wait(2200);if(cur&&cur.L===c.L&&cur.i===c.i+1&&!ov.hidden&&!tts)speak(0)}else stopTts()}
+  catch(e){if(my===ttsN){stopTts();if(e&&e.error!=='canceled'&&e.error!=='interrupted'){try{toast('이 기기에서는 소리로 읽을 수 없어요')}catch(_){}}}}})()}
+function ttsBar(w){if($('bTts').hidden)return;const r=el('div','bk');r.style.marginBottom='14px';const a=el('button'),b=el('button','','목소리 바꾸기');a.type=b.type='button';const re=()=>{a.textContent='읽는 속도: '+(RATE[ST.get('rate',0)]||RATE[0])[0]};re();const again=()=>{if(!tts)return;const k=[...ov.querySelectorAll('.bt p')].findIndex(p=>p.classList.contains('sp'));stopTts();speak(Math.max(0,k))};
+ a.onclick=()=>{ST.set('rate',(ST.get('rate',0)+1)%RATE.length);re();again()};b.onclick=()=>{const L=voices();if(L.length<2){try{toast('이 기기에는 한국어 목소리가 하나만 있어요')}catch(_){}return}const i=L.indexOf(voice()),v=L[(i+1)%L.length];ST.set('voice',v.voiceURI);b.textContent='목소리: '+v.name.replace(/Microsoft |Google | Online.*| - Korean.*/g,'').slice(0,14);again()};r.append(a,b);w.append(r)}
 $('bTts').onclick=()=>{if(tts){stopTts();return}const top=$('bBody').getBoundingClientRect().top,ps=[...ov.querySelectorAll('.bt p')];speak(Math.max(0,ps.findIndex(p=>p.getBoundingClientRect().bottom>top+20)))};
 function open(o){ov.hidden=false;document.body.classList.add('bopen');if(o&&o.L)read(o.t,o.L,o.i||0);else home()}
 function close(){save();stopTts();token++;ov.hidden=true;document.body.classList.remove('bopen');window.DSD_PANEL&&DSD_PANEL()}

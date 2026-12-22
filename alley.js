@@ -116,7 +116,7 @@ D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=
   side.append(g);if(!own.length)side.append(mk('p','mt','아직 뽑은 소품이 없어요.'));
   if(tab==='fur'&&own.length){const f=sel&&find(sel);side.append(mk('p','mt',sel?'양의 털이나 얼굴을 누르면 그 자리에 붙어요. 붙인 뒤 끌면 옮겨져요. 뒤쪽은 양을 돌려서 붙이세요.':`장식을 하나 고른 뒤 양을 누르세요. ${FURMAX}개까지 붙일 수 있어요.`));
    if(f){const l=mk('label','sl','크기'),i=document.createElement('input');i.type='range';i.min=.6;i.max=1.8;i.step=.1;i.value=f.s;i.oninput=()=>{f.s=+i.value;draw()};i.onchange=save;l.append(i);side.append(l,btn('chip','이 장식 떼기',()=>{st.wear.fur=st.wear.fur.filter(q=>q!==f);save();render();draw()}))}}
-  side.append(btn('big sub',SLOTN[tab]+' 소품 뽑으러 가기',()=>{alive=false;close(el);D.openClaw(tab)}),btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.openBooth()}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. 소품은 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.'))};
+  side.append(btn('big sub',SLOTN[tab]+' 소품 뽑으러 가기',()=>{alive=false;close(el);D.visit('g',tab)}),btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.visit('f','b1')}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. 소품은 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.'))};
  render();draw()};
 
 /* ---------- 내 소품 (보관함) ---------- */
@@ -174,7 +174,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
   busy=false;if(alive){$('cDrop').disabled=false;draw()}};
  const result=id=>{const a=D.ACC[id],fur=a.slot==='fur';say(a.n+' 획득!');const r=mk('div','res'),c=mk('div','card');c.append(mk('h3','',a.n+' 획득!'));const ic=iconCanvas(id,96);ic.style.margin='0 auto';c.append(ic,mk('p','mt',fur?'양의 털 어디든 원하는 곳에 붙일 수 있어요.':'새 소품으로 사진 찍으러 갈까요?'));
   if(fur)c.append(btn('big','원하는 곳에 붙이기',()=>{quit();D.openDress(id)}));else c.append(btn('big','바로 착용',()=>{const s=D.accState();s.wear[a.slot]=id;D.saveAcc(s);say(a.n+' 착용했어요');r.remove()}));
-  const w=mk('div','row');w.style.justifyContent='center';w.append(btn('chip','보관함에 넣기',()=>{say('[내 소품]에서 언제든 볼 수 있어요');r.remove()}),btn('chip','네컷사진 찍기',()=>{if(!fur){const s=D.accState();s.wear[a.slot]=id;D.saveAcc(s)}quit();D.openBooth()}));c.append(w);r.append(c);el.append(r)};
+  const w=mk('div','row');w.style.justifyContent='center';w.append(btn('chip','보관함에 넣기',()=>{say('[내 소품]에서 언제든 볼 수 있어요');r.remove()}),btn('chip','네컷사진 찍기',()=>{if(!fur){const s=D.accState();s.wear[a.slot]=id;D.saveAcc(s)}quit();D.visit('f','b1')}));c.append(w);r.append(c);el.append(r)};
  D.clawRefresh=()=>{info();draw()};mode(part0);requestAnimationFrame(fit)};
 
 /* ---------- 네컷사진 배경 ---------- */
