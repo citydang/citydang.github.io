@@ -273,7 +273,7 @@ const sparkle=i=>{const o=G.Y.plots[i];if(G.fx)G.fx(o.x,1.3,o.z,7)};
 G.close=()=>{pop.hidden=true;document.body.classList.remove('gdopen');view=null;if(G.Y)G.Y.mark(-1);if(window.DSD_PANEL)DSD_PANEL()};
 const open=(v,html)=>{view=v;pop.innerHTML=html;pop.hidden=false;document.body.classList.add('gdopen');$('goPop').hidden=true;pop.scrollTop=0;pop.querySelector('.cls').onclick=G.close;if(window.DSD_PANEL)DSD_PANEL()};
 const head=t=>`<div class="goh"><b>${t}</b>${XB}</div>`;
-const keepNote=()=>window.DSD_SAVE&&DSD_SAVE.on?'<p>텃밭은 <b>계정에 자동으로 저장</b>되고 있어요.</p>':`<p>${window.DSD_INAPP?`${window.DSD_INAPP} 안에서 심은 밭은 이 창에만 저장돼요. 오래 키우려면 <b>인터넷 브라우저로 열어서</b> 심어 주세요.`:'텃밭은 <b>지금 쓰는 이 브라우저에만</b> 저장돼요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라져요.'}</p>`;
+const keepNote=()=>window.DSD_SAVE&&DSD_SAVE.on?'<p>텃밭은 <b>계정에 자동으로 저장</b>되고 있어요.</p>':`<p>${window.DSD_INAPP?`${window.DSD_INAPP} 안에서 심은 밭은 이 창에만 저장돼요. 다음에도 <b>같은 앱에서</b> 들어오면 이어서 키울 수 있어요.`:'텃밭은 <b>지금 쓰는 이 브라우저에만</b> 저장돼요. 휴대폰을 바꾸거나 인터넷 기록을 지우면 사라져요.'}</p>`;
 const count=(d,f,z)=>{const now=Date.now();return d.p.filter((q,i)=>q&&(!z||zoneOf(i)===z)&&f(q,now)).length};
 const planted=d=>d.p.some((q,i)=>q&&!fixOf(i));
 /* 칸을 눌렀을 때 */
@@ -290,8 +290,8 @@ function refresh(){if(!view||view.k!=='plot')return;const d=load(),q=d.p[view.i]
 /* 씨앗 고르기 */
 const tt=c=>FA.speed()<1?dur(durT(c)):CROPS[c].tt;
 function openSeeds(i){const d=load(),zk=zoneOf(i),Z=ZONES[zk],em=d.p.filter((q,k)=>!q&&zoneOf(k)===zk).length;if(!em){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}
- open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${tt(k)}</small></button>`).join('')}</div>`+(em>1?`<label class="gdc"><input type="checkbox" id="gdAll"${all?' checked':''}>${Z.n} 빈칸 ${em}곳에 모두 심기</label>`:'')+keepNote()+(window.DSD_INAPP?'<div class="gdr"><button type="button" id="gdOut">인터넷 브라우저로 열기</button></div>':''));
- if($('gdAll'))$('gdAll').onchange=e=>{all=e.target.checked};if($('gdOut'))$('gdOut').onclick=()=>$('iaGo')&&$('iaGo').click();
+ open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${tt(k)}</small></button>`).join('')}</div>`+(em>1?`<label class="gdc"><input type="checkbox" id="gdAll"${all?' checked':''}>${Z.n} 빈칸 ${em}곳에 모두 심기</label>`:'')+keepNote());
+ if($('gdAll'))$('gdAll').onchange=e=>{all=e.target.checked};
  pop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>plant(b.dataset.c,i))}
 function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!q&&(k===i||(all&&zoneOf(k)===zoneOf(i))))to.push(k)});if(!to.length){toast('이미 심은 밭이에요');G.close();return}
  to.forEach(k=>d.p[k]={c,g:0,w:now});if(!store(d)){toast('이 브라우저에서는 저장이 막혀 있어요. 다른 브라우저로 열어 주세요');return}

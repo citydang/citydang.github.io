@@ -77,7 +77,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
 #gate[hidden]{display:none}
 html,body{overscroll-behavior:none}
-.inapp{border:1px solid var(--gold);border-radius:14px;padding:9px 10px 9px 13px;margin:0 0 10px;background:rgba(0,0,0,.28);font-size:13.5px;line-height:1.45;word-break:keep-all}.inapp[hidden],.inapp p[hidden]{display:none}.inapp div{display:flex;align-items:center;gap:10px}.inapp span{flex:1}.gbox .inapp p{margin:8px 0 0;font-size:13px}.inapp button{flex:none;min-height:44px;padding:0 13px;border:1px solid var(--gold);border-radius:12px;background:var(--card);color:var(--gold2);font:700 14.5px "Gowun Dodum",sans-serif}
+/* 휴대폰: 페이지를 늘 맨 위가 아닌 곳에 두어, 아래로 끌어도 앱(카카오톡·스레드 등)이 창을 닫지 않게 해요. 화면은 고정이라 보이는 모습은 같아요 */
+html.hold{height:auto;overflow-y:scroll;scrollbar-width:none}html.hold::-webkit-scrollbar{display:none}html.hold body{height:calc(100vh + 600px);overflow:visible}
 .gbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;width:100%;max-width:520px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px}
 .gbox h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 4px;color:var(--gold2)}
 .gbox p{margin:0;color:var(--mute);font-size:13px}
@@ -94,7 +95,6 @@ html,body{overscroll-behavior:none}
 <div id="gate">
 <div class="gbox">
 <div><h2>도심당에 오신 걸 환영해요</h2><p style="color:var(--gold);margin-bottom:6px">이웃의 후원 소식을 전하는 작은 예배당</p><p id="gIntro">도심당은 도움이 필요한 아이들과 이웃의 이야기를 알리는 곳이에요. 작은 양이 되어 광장을 둘러보고, 예배당에서 조용히 기도하다 가세요.</p>
-<div class="inapp" id="inApp" hidden><div><span><b id="iaN"></b>에서는 화면을 아래로 끌면 창이 닫힐 수 있어요</span><button type="button" id="iaGo">브라우저로 열기</button></div><p id="iaH" hidden>열리지 않으면 화면 위쪽 ··· 메뉴에서 <b>외부 브라우저에서 열기</b>를 눌러 주세요</p></div>
 <a class="gfund" id="gFund" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span><small>지금 함께하는 모금</small><b id="gfT"></b><em id="gfD"></em></span><i>보기 ›</i></a>
 <p class="gfn" id="gfN" hidden>도심당은 후원금을 받지 않아요. 모금은 카카오같이가치에서 진행돼요</p></div>
 <div>
@@ -326,11 +326,11 @@ body:not(.rdy) #rail button:not([data-sc~="p"]){display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1222s"></script>
-<script src="hymns.js?v=1222s"></script>
-<script src="fish.js?v=1222s"></script>
-<script src="farm.js?v=1222s"></script>
-<script src="garden.js?v=1222s"></script>
+<script src="content.js?v=1223a"></script>
+<script src="hymns.js?v=1223a"></script>
+<script src="fish.js?v=1223a"></script>
+<script src="farm.js?v=1223a"></script>
+<script src="garden.js?v=1223a"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1829,9 +1829,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222s"></script>
-<script src="bible.js?v=1222s"></script>
-<script src="mind.js?v=1222s"></script>
+<script src="mural.js?v=1223a"></script>
+<script src="bible.js?v=1223a"></script>
+<script src="mind.js?v=1223a"></script>
 <script>
 /* 첫 화면 모금 소개 + 방문 세기 */
 (()=>{const $=i=>document.getElementById(i),C=window.CENTER_CONTENT||{},t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),L=Array.isArray(C.ad)?C.ad:[],f=L.find(a=>a&&a.gate&&(!a.starts||t>=a.starts)&&(!a.ends||t<=a.ends)&&/^https:\/\/[^\s"'<>]+$/.test(a.link||''));
@@ -1840,24 +1840,26 @@ $('nGo').addEventListener('click',e=>{const k=e.currentTarget.dataset.k;if(k)DSD
 try{const K='dsd.seen',last=localStorage.getItem(K);if(!window.DSD_DB||localStorage.getItem('dsd.nostat')==='1')return;if(!last)DSD_STAT('new');if(last!==t){localStorage.setItem(K,t);DSD_STAT('visit')}}catch(e){}})();
 </script>
 <script>
-/* 앱 속 브라우저(스레드·인스타 등): 아래로 끌 때 창이 닫히는 동작 막기 + 바깥 브라우저로 열기 */
-(()=>{const ua=navigator.userAgent,app=/Barcelona|Threads/i.test(ua)?'스레드 앱':/Instagram/i.test(ua)?'인스타그램 앱':/KAKAOTALK/i.test(ua)?'카카오톡':/FBAN|FBAV/.test(ua)?'페이스북 앱':/NAVER\(inapp/i.test(ua)?'네이버 앱':/ Line\//i.test(ua)?'라인':'';
- window.DSD_INAPP=app;
- let sx=0,sy=0;
+/* 앱 속 브라우저(카카오톡·스레드·인스타 등)에서 아래로 끌어도 창이 닫히지 않게 하기 */
+(()=>{const ua=navigator.userAgent;window.DSD_INAPP=/Barcelona|Threads/i.test(ua)?'스레드 앱':/Instagram/i.test(ua)?'인스타그램 앱':/KAKAOTALK/i.test(ua)?'카카오톡':/FBAN|FBAV/.test(ua)?'페이스북 앱':/NAVER\(inapp/i.test(ua)?'네이버 앱':/ Line\//i.test(ua)?'라인':'';
+ /* 1) 페이지를 가운데(300)에 붙잡아 두기: 앱은 맨 위에 있을 때만 창을 내려요 */
+ const root=document.documentElement,Y=300,typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+ if(navigator.maxTouchPoints>0&&window.top===window.self){root.classList.add('hold');
+  const pin=()=>{if(!typing()&&Math.abs(window.scrollY-Y)>1)window.scrollTo(0,Y)};pin();
+  ['load','pageshow','resize','orientationchange','scroll'].forEach(k=>window.addEventListener(k,pin,{passive:true}));document.addEventListener('touchstart',pin,{passive:true,capture:true});document.addEventListener('focusout',()=>setTimeout(pin,250));document.addEventListener('visibilitychange',pin);setTimeout(pin,400);setTimeout(pin,1500)}
+ /* 2) 끄는 동작은 스크롤되는 창 안에서만 쓰고, 그 밖에서는 앱으로 넘기지 않기 */
+ let sx=0,sy=0;const room=(n,down)=>{for(let p=n;p&&p!==document.body&&p!==root;p=p.parentElement){if(p.scrollHeight<=p.clientHeight+1||!/auto|scroll/.test(getComputedStyle(p).overflowY))continue;if(down?p.scrollTop>0:p.scrollTop+p.clientHeight<p.scrollHeight-1)return true}return false};
  document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;if(e.target.id==='scene'&&e.cancelable)e.preventDefault()},{passive:false});
  document.addEventListener('touchmove',e=>{if(!e.cancelable)return;const n=e.target;if(n.tagName==='CANVAS'){e.preventDefault();return}
-  if(e.touches.length>1||/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName))return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dy<=0||dy<Math.abs(dx))return;
-  for(let p=n;p&&p!==document.documentElement;p=p.parentElement)if(p.scrollTop>0)return;e.preventDefault()},{passive:false});
- const $=i=>document.getElementById(i);if(!app)return;$('iaN').textContent=app;$('inApp').hidden=false;$('gIntro').hidden=true;
- $('iaGo').onclick=()=>{const u='citydang.github.io/';setTimeout(()=>{$('iaH').hidden=false},1200);
-  location.href=/KAKAOTALK/i.test(ua)?'kakaotalk://web/openExternal?url='+encodeURIComponent('https://'+u):/Android/i.test(ua)?'intent://'+u+'#Intent;scheme=https;end':'x-safari-https://'+u};
+  if(e.touches.length>1||/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName))return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(!dy||Math.abs(dy)<Math.abs(dx))return;
+  if(!room(n,dy>0))e.preventDefault()},{passive:false});
 })();
 </script>
 <script>
 (async()=>{try{const db=window.DSD_DB;if(!db)return;const {data}=await db.auth.getSession();if(!data||!data.session)return;const r=await db.rpc('dsd_is_admin');if(r.data!==true)return;
  window.DSD_ALL=true;try{localStorage.setItem('dsd.nostat','1')}catch(e){}DSD.saveAcc(DSD.accState());if(localStorage.getItem('dsd.adm')!=='1'){localStorage.setItem('dsd.adm','1');DSD.toast('관리자로 확인됐어요. 소품을 모두 쓸 수 있어요')}}catch(e){}})();
 </script>
-<script src="alley.js?v=1222s"></script>
-<script src="save.js?v=1222t"></script>
+<script src="alley.js?v=1223a"></script>
+<script src="save.js?v=1223a"></script>
 </body>
 </html>
