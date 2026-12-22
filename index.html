@@ -48,6 +48,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .dnote{font-size:13.5px;color:var(--mute);margin:6px 0;line-height:1.5}
 .rep{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.rep h4{margin:0 0 4px;font-size:16px;color:var(--gold2)}.rep .m{font-size:12.5px;color:var(--mute)}.rep p{margin:6px 0;line-height:1.6;font-size:14.5px;white-space:pre-wrap}.rep .imgs{display:flex;gap:6px;flex-wrap:wrap}.rep .imgs img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .legal{margin-top:12px;font-size:11.5px;color:var(--mute);line-height:1.6}.legal a{color:var(--mute)}
+/* 휴대폰은 페이지를 내려 고정해 두므로 화면 기준으로 붙여요 */
+#mini,#miniT,#rideOff,#bigmap{position:fixed!important}
 </style>
 </head>
 <body>
@@ -64,6 +66,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .hud p{margin:0;font-size:13px;color:#e8e3d6}
 .hud b{color:var(--gold2);font-weight:400}
 #hyBtn{pointer-events:auto;justify-self:start;display:grid;place-items:center;width:44px;height:44px;margin-top:4px;padding:0;border:1px solid rgba(242,210,138,.6);border-radius:13px;background:rgba(20,27,44,.9);color:var(--gold2)}#hyBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#hyBtn.on{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08}#hyBtn[hidden],.inc #hyBtn{display:none}
+.hyr{display:flex;align-items:center;gap:6px}#hyInfo{pointer-events:auto;display:grid;place-items:center;width:40px;height:44px;margin-top:4px;padding:0;border:1px solid rgba(242,210,138,.6);border-radius:13px;background:rgba(20,27,44,.9);color:var(--gold2)}#hyInfo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}#hyInfo[aria-expanded=true] svg{transform:rotate(180deg)}#hyInfo[hidden]{display:none}
 #nowH{pointer-events:auto;justify-self:start;max-width:min(330px,58vw);margin-top:3px;padding:6px 12px;border-radius:12px;background:rgba(20,27,44,.82);border:1px solid rgba(242,210,138,.45);color:#f2d28a;font-size:13px;line-height:1.4;text-decoration:none;text-shadow:none}#nowH[hidden]{display:none}#nowH small{display:block;color:#c3c8d4;font-size:11.5px}
 .net{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b040;margin:0 4px 1px 0;vertical-align:middle}.net.on{background:#5fd17a}.net.off{background:#9aa0aa}
 </style>
@@ -71,7 +74,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="view">
 <canvas id="scene" aria-label="3D 가상 교회 화면. 바닥을 누르면 양이 걸어가고, 의자나 벤치를 누르면 앉아요. 끌면 화면이 돌아가요"></canvas>
 <div id="load">교회를 짓는 중이에요…</div>
-<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button type="button" id="gdGold"></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
+<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><div class="hyr"><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button type="button" id="hyInfo" aria-label="곡 정보 열기" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><button type="button" id="gdGold"></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
 
 <style>
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
@@ -376,6 +379,8 @@ const shown=id=>{const e=$(id);return !!e&&!e.hidden};
 function panelSync(){document.body.classList.toggle('sopen',[...document.querySelectorAll('.side')].some(s=>!s.hidden));document.querySelectorAll('#rail button').forEach(b=>{const p=PANEL[b.dataset.a];if(p)b.classList.toggle('on',p.some(shown))})}
 function openS(id){if(window.DSD_GARDEN)DSD_GARDEN.close();document.querySelectorAll('.side').forEach(s=>{if(s.id!==id&&!s.hidden)closeS(s.id)});$('goPop').hidden=true;$(id).hidden=false;panelSync()}
 function closeS(id){$(id).hidden=true;if(id==='sPray')endPray(false);panelSync()}
+/* 창이 어떤 방법으로 닫혀도 미니맵이 다시 보이게 */
+{const o=new MutationObserver(()=>panelSync());document.querySelectorAll('.side').forEach(e=>o.observe(e,{attributes:true,attributeFilter:['hidden']}))}
 window.DSD_PANEL=()=>panelSync();window.DSD_PRAY=()=>startPray();
 function closeGo(){$('goPop').hidden=true;panelSync()}
 document.querySelectorAll('.side').forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeS(s.id)}));
@@ -408,7 +413,9 @@ function hyLoad(h,pos,key){const A=HY.el;HY.h=h;HY.key=key;HY.len=h.s;clearInter
  A.onloadedmetadata=()=>{if(HY.key!==my||!hymnOn)return;const c=window.hymnAt(HY.mode,hyNow()),p=c.key===my&&c.h===h?c.pos:pos;if(p>1.5&&p<A.duration-1)A.currentTime=p};
  A.onplaying=()=>{HY.fails=0;if(HY.key!==my)return;hyFade(hyVol(h),1400);const c=window.hymnAt(HY.mode,hyNow());if(c.key===my&&c.h===h&&Math.abs(A.currentTime-c.pos)>3&&c.pos<A.duration-2&&!A.dataset.fix){A.dataset.fix='1';A.currentTime=c.pos+.4}};delete A.dataset.fix;hyPlay();hyLabel()}
 function hyTick(){if(!hymnOn||HY.synth||!HY.el)return;const c=window.hymnAt(HY.mode,hyNow());if(c.key!==HY.key){if(c.pos>c.h.s)return;hyLoad(c.h,c.pos,c.key)}else if(HY.el.paused&&!HY.el.ended&&!HY.wait)hyPlay()}
-function hyLabel(){const e=$('nowH');e.hidden=!hymnOn;if(!hymnOn)return;const h=HY.h;e.textContent='';const b=document.createElement('span'),q=document.createElement('small');if(HY.synth||!h){b.textContent='♪ 나 같은 죄인 살리신';q.textContent='오르간 반주'}else{b.textContent='♪ '+h.t;q.textContent=h.w+' · 출처 보기'}e.append(b,q)}
+/* 곡 정보는 닫아 두는 것이 기본, 음표 옆 버튼으로 열고 닫아요 */
+let hyOpen=false;$('hyInfo').onclick=()=>{hyOpen=!hyOpen;hyLabel()};
+function hyLabel(){const e=$('nowH'),i=$('hyInfo');i.hidden=!hymnOn;i.setAttribute('aria-expanded',hyOpen);i.setAttribute('aria-label',hyOpen?'곡 정보 닫기':'곡 정보 열기');e.hidden=!hymnOn||!hyOpen;if(!hymnOn)return;const h=HY.h;e.textContent='';const b=document.createElement('span'),q=document.createElement('small');if(HY.synth||!h){b.textContent='♪ 나 같은 죄인 살리신';q.textContent='오르간 반주'}else{b.textContent='♪ '+h.t;q.textContent=h.w+' · 출처 보기'}e.append(b,q)}
 function hymnStart(mode){hyUnlock();audio();if(!window.HYMNS)return;hymnEndSynth();HY.mode=mode;HY.key='';HY.fails=0;HY.synth=false;hymnOn=true;hyTick();if(!HY.key)hyLabel();clearInterval(HY.timer);HY.timer=setInterval(hyTick,1000);setHymnBtn();pres()}
 function hymnEndSynth(){clearTimeout(hymnEnd);hymnNodes.forEach(o=>{try{o.stop()}catch(e){}});hymnNodes=[]}
 function hymn(mode){mode=mode==='inst'?'inst':'voice';if(hymnOn&&HY.mode===mode){LS.set('hymn','off');HY.all=false;stopHymn();toast('찬송을 껐어요. 버튼을 누르면 다시 들려요');return}LS.set('hymn',mode);HY.all=true;hymnStart(mode)}
