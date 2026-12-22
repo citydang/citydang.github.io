@@ -315,7 +315,7 @@ D.openBooth=(bg0)=>{const el=overlay('boothOv');const CW=720,CH=540;bgCache={};p
    <div class="shr"><button class="big" id="fShare">공유하기</button><button class="big ig" id="fIg">인스타그램</button><button class="big kk" id="fKk">카카오톡</button></div>
    <div class="row" style="justify-content:center"><button class="chip" id="fWall">사진 벽에 걸기</button><button class="chip" id="fSave">사진 저장</button><button class="chip" id="fLink">도심당 링크 복사</button><button class="chip" id="fOk">닫기</button></div>
    <p class="mt" id="fMsg">${inApp?'인스타·카톡 안에서 열면 저장과 공유가 막힐 수 있어요. 사진을 <b>길게 눌러 저장</b>하거나, 메뉴에서 다른 브라우저로 열어 주세요.':mobile?'버튼을 누르면 휴대폰의 공유 창이 열려요. 보낼 앱을 고르면 사진이 전달돼요.':'사진을 저장하거나 복사해서 보낼 수 있어요.'}</p>
-   <p class="mt" style="color:#f2d28a">2호실에는 새로운 이웃을 기다리는 자리가 있어요.</p></div>`;
+   <p class="mt" style="color:#f2d28a">완성한 사진은 사진관 벽에도 걸 수 있어요.</p></div>`;
   el.appendChild(r);$('fImg').src=url;$('fOk').onclick=()=>r.remove();const msg=t=>{$('fMsg').textContent=t};
   const dl=()=>{try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)}catch(e){}};
   $('fSave').onclick=()=>{dl();msg('저장을 시작했어요. 저장되지 않았다면 사진을 길게 눌러 저장하세요.')};

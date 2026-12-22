@@ -24,8 +24,8 @@ let season=null,cells=new Map(),sel=new Set(),hl=new Set(),img=null,grey=null,is
 
 /* ---------- 스타일 · 화면 ---------- */
 const css=document.createElement('style');css.textContent=`
-#mural{position:absolute;inset:0;z-index:8;background:rgba(9,13,24,.97);display:flex;flex-direction:column;color:var(--ink)}
-#mural[hidden]{display:none}
+#mural{position:absolute;inset:0;z-index:20;background:rgba(9,13,24,.97);display:flex;flex-direction:column;color:var(--ink)}
+#mural[hidden]{display:none}.mopen #mini,.mopen #bagBtn,.mopen #rideOff{display:none!important}
 .mhd{display:flex;align-items:center;gap:10px;padding:6px 10px 6px;border-bottom:1px solid var(--line)}
 .mhd h3{margin:0;font:700 18px/1.2 "Gowun Batang",serif;color:var(--gold2)}
 .mhd .sub{font-size:13px;color:var(--mute)}.mhd .bar{height:6px;border-radius:9px;background:#26304a;overflow:hidden;margin-top:5px;width:min(260px,46vw)}.mhd .bar i{display:block;height:100%;background:linear-gradient(90deg,#d9ad55,#f2d28a)}
@@ -44,7 +44,7 @@ const css=document.createElement('style');css.textContent=`
 .mft .buy{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;border:0;font-weight:700}
 .mft button:disabled{opacity:.45}
 .mlegal{font-size:11.5px;color:var(--mute);padding:0 12px 8px;line-height:1.5}.mlegal a{color:var(--mute)}
-#mModal{position:absolute;inset:0;z-index:9;background:rgba(4,6,12,.6);display:grid;place-items:center;padding:12px}
+#mModal{position:absolute;inset:0;z-index:21;background:rgba(4,6,12,.6);display:grid;place-items:center;padding:12px}
 #mModal[hidden]{display:none}
 .mcard{width:min(460px,100%);max-height:100%;overflow:auto;background:#162036;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
 .mcard h4{margin:0 0 10px;font:700 19px/1.3 "Gowun Batang",serif;color:var(--gold2)}
@@ -82,7 +82,7 @@ mm.addEventListener('click',e=>{if(e.target===mm)closeModal()});
 function gateLegal(){const b=BIZ,has=Object.values(b).some(Boolean),v=x=>x?esc(x):'-';return `<a href="terms.html" target="_blank">이용약관</a> · <a href="refund.html" target="_blank">환불정책</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a>`+`<details class="biz"><summary>사업자 정보</summary>상호 ${v(b.name)} · 대표자 ${v(b.ceo)}<br>사업자등록번호 ${v(b.bizNo)} · 통신판매업 신고번호 ${v(b.salesNo)}<br>주소 ${v(b.address)} · 연락처 ${v(b.phone)}${has?'':'<br>(사업자 정보는 준비 중이에요)'}</details>`}
 function sellerLine(){const b=BIZ,v=x=>x?esc(x):'준비 중';return `<p class="meta seller">판매자 ${v(b.name)} (대표 ${v(b.ceo)}) · 사업자등록번호 ${v(b.bizNo)}</p>`}
 function legalHTML(){const b=BIZ,v=x=>x?esc(x):'준비 중';return `<a href="terms.html" target="_blank">이용약관</a> · <a href="refund.html" target="_blank">환불정책</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a><br>상호 ${v(b.name)} · 대표자 ${v(b.ceo)} · 사업자등록번호 ${v(b.bizNo)} · 통신판매업 신고번호 ${v(b.salesNo)} · 주소 ${v(b.address)} · 연락처 ${v(b.phone)}`}
-{const gl=$$('gLegal');if(gl)gl.innerHTML=gateLegal()}
+
 
 /* ---------- 데이터 ---------- */
 function loadImage(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{img=im;const c=document.createElement('canvas');c.width=c.height=1200;const g=c.getContext('2d');g.fillStyle='#f3f0ea';g.fillRect(0,0,1200,1200);g.globalAlpha=.55;g.filter='grayscale(1) contrast(.7) brightness(1.18)';g.drawImage(im,0,0,1200,1200);grey=c;res()};im.onerror=()=>res();im.src=src})}
@@ -94,7 +94,7 @@ async function loadSeason(){
 async function loadCells(){
   if(!DB||!season||!season.id)return;
   try{const {data,error}=await DB.from('mural_cells_public').select('idx,status,sheep,sold_on').eq('season_id',season.id).limit(5000);if(error)return;
-    cells=new Map(data.map(r=>[r.idx,r]));[...sel].forEach(i=>{if(cells.has(i))sel.delete(i)});redraw()}catch(e){}
+    const cut=new Date(Date.now()+9*3600e3-365*864e5).toISOString().slice(0,10);cells=new Map(data.filter(r=>r.status!=='sold'||r.sold_on>cut).map(r=>[r.idx,r]));[...sel].forEach(i=>{if(cells.has(i))sel.delete(i)});redraw()}catch(e){}
 }
 async function checkAdmin(){if(!DB)return;try{const {data:{session}}=await DB.auth.getSession();if(!session)return;adminToken=session.access_token;const {data}=await DB.rpc('dsd_is_admin');isAdmin=!!data}catch(e){}}
 function inPeriod(){if(!season||season.offline)return false;const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return season.status!=='ended'&&t>=season.starts_on&&t<=season.ends_on}
@@ -113,7 +113,7 @@ function render(ctx,S,o){
 const off=document.createElement('canvas');off.width=off.height=1500;
 function redraw(){if(!season)return;render(off.getContext('2d'),1500,{sel,hl});drawPanel();draw3D();updHead();updFoot()}
 function updHead(){const n=soldN(),T2=season.grid*season.grid;$$('mTitle').textContent=season.title;$$('mSub').textContent=`${md(season.starts_on)}~${md(season.ends_on)} · ${n.toLocaleString()}/${T2.toLocaleString()}칸`+(season.offline?' · 연결 대기 중':inPeriod()?'':' · 판매 기간이 아니에요');$$('mBar').style.width=(n/T2*100).toFixed(1)+'%'}
-function updFoot(){const n=sel.size,p=season?season.price:1000;$$('mSum').innerHTML=n?`선택 <b>${n}칸</b> · 합계 <b>${won(n*p)}</b>`:`빈 칸을 눌러 고르세요 · 1칸 ${won(p)}`;$$('mBuy').disabled=!n;$$('mClear').disabled=!n}
+function updFoot(){const n=sel.size,p=season?season.price:1000;$$('mSum').innerHTML=n?`선택 <b>${n}칸</b> · 합계 <b>${won(n*p)}</b>`:`빈 칸을 눌러 고르세요 · 1칸 ${won(p)} · 이용 기간 1년`;$$('mBuy').disabled=!n;$$('mClear').disabled=!n}
 
 /* ---------- 벽화 화면: 확대 · 이동 · 선택 ---------- */
 const wrap=$$('mWrap'),cv=$$('mCv'),cx=cv.getContext('2d');let vs={s:1,tx:0,ty:0,base:300},dpr=1;
@@ -150,10 +150,11 @@ $$('mClose').onclick=()=>closeMural();
 ov.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>({info:stepInfo,lookup:stepLookup,settle:stepSettle})[b.dataset.m]());
 new ResizeObserver(()=>{if(ov.hidden)return;sizeCv();fit();drawPanel()}).observe(wrap);
 
-let poll=0;
-function openMural(sub){ov.hidden=false;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});sizeCv();fit();redraw();loadCells();clearInterval(poll);poll=setInterval(loadCells,15000);checkAdmin();
+let poll=0,past=false;
+async function viewPast(id){try{const {data,error}=await DB.from('mural_seasons').select('*').eq('id',id).limit(1);if(error||!data||!data[0])throw 0;past=true;season=data[0];cells=new Map();sel.clear();hl.clear();closeModal();await loadImage(season.image_url);await loadCells();redraw();tw(0,'지난 벽화예요. 닫으면 지금 벽화로 돌아가요')}catch(e){tw(0,'지난 벽화를 불러오지 못했어요')}}
+function openMural(sub){ov.hidden=false;document.body.classList.add('mopen');document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});sizeCv();fit();redraw();loadCells();clearInterval(poll);poll=setInterval(loadCells,15000);checkAdmin();
   if(sub==='info')stepInfo();else if(sub==='settle')stepSettle()}
-function closeMural(){ov.hidden=true;closeModal();clearInterval(poll);poll=setInterval(loadCells,60000)}
+function closeMural(){ov.hidden=true;document.body.classList.remove('mopen');closeModal();if(past){past=false;sel.clear();loadSeason()}clearInterval(poll);poll=setInterval(loadCells,60000)}
 window.openMural=openMural;window.closeMural=closeMural;window.muralOpen=()=>!ov.hidden;
 
 /* ---------- 구매 단계 ---------- */
@@ -161,7 +162,7 @@ function modal(html){$$('mCard').innerHTML=html;mm.hidden=false}
 function closeModal(){mm.hidden=true;$$('mCard').innerHTML=''}
 function stepConfirm(){
   const n=sel.size,p=season.price,tmode=PAY.mode==='test',live=(PAY.mode==='live'||tmode)&&!!PAY.tossClientKey&&!!DB;
-  modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>칸에 남는 양</td><td>${esc(WL(pick).n)} (내 양)</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
+  modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>칸에 남는 양</td><td>${esc(WL(pick).n)} (내 양)</td></tr><tr><td>이용 기간</td><td>구매일부터 1년</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
   <label class="agree"><input type="checkbox" id="mAg"> 구매 후 환불이 어렵습니다. 색이 칠해진 칸은 환불되지 않는다는 내용을 확인했어요</label>
   ${live&&tmode?'<p class="meta" style="color:#f2c46d">지금은 테스트 결제 기간이에요. 실제 돈이 나가지 않고, 칠해진 칸은 정식 오픈 전에 지워져요.</p>':''}<p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
   <div class="acts"><button id="mB">취소</button><button class="pri" id="mPay" disabled>${live?(tmode?'테스트 결제하기':'결제하기'):'결제 준비 중이에요'}</button></div>
@@ -206,15 +207,15 @@ function stepLookup(){const mine=myOrders();
     hl=new Set(o.cells);redraw();const st={paid:'구매 완료',test:'테스트 구매',pending:'결제 대기'}[o.status]||o.status;
     $$('mRes').innerHTML=`${esc(st)} · ${o.cells.length}칸 · ${won(o.amount)}<br>벽화에서 분홍 테두리로 표시했어요`;setTimeout(closeModal,1600)}}
 function stepInfo(){const p=season?season.price:1000;
-  modal(`<h4>벽화 안내</h4><ul><li>칸 1개 ${won(p)} · 구매하면 벽화에 색이 칠해집니다</li><li>판매 수익은 도심당 운영에 쓰이며, 일부는 센터에 기부합니다</li><li>시즌이 끝나면 실제 기부액과 기부 영수증을 '벽화 정산' 게시판에 공개합니다</li><li>구매 후에는 환불이 어렵습니다</li></ul>
+  modal(`<h4>벽화 안내</h4><ul><li>칸 1개 ${won(p)} · 구매하면 벽화에 색이 칠해집니다</li><li>판매 수익은 도심당 운영에 쓰이며, 일부는 센터에 기부합니다</li><li>시즌이 끝나면 실제 기부액과 기부 영수증을 '벽화 정산' 게시판에 공개합니다</li><li><b>이용 기간: 구매일부터 1년</b> · 이 기간 동안 구매한 칸의 색이 벽화에 표시되고, 1년이 지나면 표시가 끝납니다. 시즌이 끝난 뒤에도 '벽화 정산'에서 지난 벽화를 볼 수 있습니다</li><li>판매자와 결제대금을 받는 곳은 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})이며, 기부도 ${esc(BIZ.name)}가 합니다. 구매는 기부가 아니어서 구매자에게 기부금 영수증이 발급되지 않습니다</li><li>벽화 구매 외 별도 후원금은 토스페이먼츠로 결제되지 않으며, 광고·제휴를 통한 수익은 발생하지 않습니다</li><li>구매 후에는 환불이 어렵습니다</li></ul>
   <p class="meta">시즌: ${esc(season?season.title:'')} (${md(season&&season.starts_on)}~${md(season&&season.ends_on)}) · 칠해진 칸을 누르면 구매 날짜와 양 캐릭터가 보여요. 이름은 남지 않아요.</p>
   <div class="acts"><button class="pri" id="mOk">확인</button></div><div class="legal2">${legalHTML()}</div>`);$$('mOk').onclick=closeModal}
 async function stepSettle(){modal(`<h4>벽화 정산</h4><p class="meta">불러오는 중…</p>`);
   let ss=[],st=[];if(DB){try{const a=await DB.from('mural_seasons').select('id,title,starts_on,ends_on,status,grid').order('id',{ascending:false});ss=a.data||[];const b=await DB.from('mural_settlements').select('*');st=b.data||[]}catch(e){}}
   const by=new Map(st.map(r=>[r.season_id,r]));
   modal(`<h4>벽화 정산</h4><p class="meta">시즌이 끝나면 완성 여부와 관계없이 판매 칸 수, 판매액, 실제 센터 기부액, 운영비와 기부 영수증을 공개해요.</p>
-  ${ss.length?ss.map(s=>{const r=by.get(s.id);return `<div class="mset"><h5>${esc(s.title)} <span class="meta">${md(s.starts_on)}~${md(s.ends_on)}</span></h5>${r?`<table><tr><td>판매 칸 수</td><td>${(r.sold_cells||0).toLocaleString()}칸</td></tr><tr><td>판매액</td><td>${won(r.sales)}</td></tr><tr><td>실제 센터 기부액</td><td>${won(r.donated)}</td></tr><tr><td>운영비</td><td>${won(r.opex)}</td></tr></table>${r.note?`<p class="meta">${esc(r.note)}</p>`:''}${(r.receipt_urls||[]).length?`<div class="imgs">${r.receipt_urls.map(u=>/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="기부 영수증"></a>`:'').join('')}</div>`:''}`:`<p class="meta">${s.status==='ended'?'정산을 준비하고 있어요':'시즌 진행 중 · 끝나면 공개해요'}</p>`}</div>`}).join(''):'<p class="meta">아직 공개된 정산이 없어요</p>'}
-  <div class="acts"><button class="pri" id="mOk">닫기</button></div>`);$$('mOk').onclick=closeModal}
+  ${ss.length?ss.map(s=>{const r=by.get(s.id);return `<div class="mset"><h5>${esc(s.title)} <span class="meta">${md(s.starts_on)}~${md(s.ends_on)}</span></h5>${r?`<table><tr><td>판매 칸 수</td><td>${(r.sold_cells||0).toLocaleString()}칸</td></tr><tr><td>판매액</td><td>${won(r.sales)}</td></tr><tr><td>실제 센터 기부액</td><td>${won(r.donated)}</td></tr><tr><td>운영비</td><td>${won(r.opex)}</td></tr></table>${r.note?`<p class="meta">${esc(r.note)}</p>`:''}${(r.receipt_urls||[]).length?`<div class="imgs">${r.receipt_urls.map(u=>/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="기부 영수증"></a>`:'').join('')}</div>`:''}`:`<p class="meta">${s.status==='ended'?'정산을 준비하고 있어요':'시즌 진행 중 · 끝나면 공개해요'}</p>`}${season&&s.id!==season.id?`<div class="acts"><button data-past="${s.id}">이 벽화 보기</button></div>`:''}</div>`}).join(''):'<p class="meta">아직 공개된 정산이 없어요</p>'}
+  <div class="acts"><button class="pri" id="mOk">닫기</button></div>`);$$('mOk').onclick=closeModal;$$('mCard').querySelectorAll('[data-past]').forEach(b=>b.onclick=()=>viewPast(+b.dataset.past))}
 
 /* ---------- 광장의 3D 벽화 ---------- */
 let tex=null,plaqueTex=null,plaqueCv=null;
