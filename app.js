@@ -239,7 +239,7 @@ $('seatRand').onclick=()=>{$('sSeat').hidden=true;fx.seatRandom()};
 $('seatPick').onclick=()=>{$('sSeat').hidden=true;pickMode=true;toast('앉고 싶은 의자를 눌러 주세요')};
 $('seatHere').onclick=()=>{$('sSeat').hidden=true;beginPray()};
 const ACTS_UI={bible(){if(needEnter())return;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden&&s.id!=='sPray')closeS(s.id)});DSD_BIBLE.open();panelSync()},go(){if(needEnter())return;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});$('goPop').hidden=false;panelSync()},enterG(){if(needEnter())return;fx.goRoom('g')},enterF(){if(needEnter())return;fx.goRoom('f')},play(){if(needEnter())return;goUse('head')},shoot(){if(needEnter())return;goUse('b1')},wall(){if(needEnter())return;goUse('wall')},dress:()=>{if(window.DSD&&DSD.openDress)DSD.openDress()},
- enterR(){if(needEnter())return;fx.goRoom('r')},gdSeed(){DSD_GARDEN.act('seed')},gdWater(){DSD_GARDEN.act('water')},gdHarvest(){DSD_GARDEN.act('harvest')},gdBasket(){DSD_GARDEN.act('basket')},gdZone(){DSD_GARDEN.act('zone')},enterS(){if(needEnter())return;fx.goRoom('s')},
+ enterR(){if(needEnter())return;fx.goRoom('r')},gdSeed(){DSD_GARDEN.act('seed')},gdWater(){DSD_GARDEN.act('water')},gdHarvest(){DSD_GARDEN.act('harvest')},gdBasket(){DSD_GARDEN.act('basket')},gdZone(){DSD_GARDEN.act('zone')},gdMgr(){DSD_GARDEN.act('mgr')},enterS(){if(needEnter())return;fx.goRoom('s')},
  donate:()=>openDonate(),mural:()=>{if(window.openMural){openMural();DSD_STAT('mural_open')}},reports:()=>openReports(),menu:()=>openMenu(),photos(){openPhotos(me.sc==='r'?'meal':'study',0)},
  enterC(){if(needEnter())return;fx.enter()},exitC(){if(needEnter())return;fx.exit()},
  save(){if(window.DSD_SAVE)DSD_SAVE.open()},greet(){if(needEnter())return;openS('sGreet')},heart,
@@ -1248,6 +1248,7 @@ function tap(e){
   if(typeof k==='string'&&/^room\d$/.test(k)){toast(k.slice(4)+'호실은 공사 중이에요. 새로운 공간이 곧 들어와요');return}
   if(k==='door'){if(me.sc==='p'){walkTo(0,-12.8,'enter')}else if(me.sc==='c'){walkTo(0,10.1,'exit')}else{walkTo(0,7.4,'exit')}return}
   if(k.k==='up'){const a=DSD_FARM.B[k.b].at;DSD_GARDEN.close();walkTo(a[0],a[1],'up:'+k.b);return}
+  if(k==='mgr'){DSD_MGR.open();return}
   if(k==='fish'){DSD_GARDEN.close();walkTo(DSD_FISH.STAND[0],DSD_FISH.STAND[1],'fish');return}
   if(k==='garden'){walkTo(-15.6,8.2,'enterY');return}
   if(k==='gexit'){walkTo(30,8.2,'exit');return}

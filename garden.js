@@ -1,30 +1,30 @@
 /* 도심당 · 내 텃밭 — 광장 왼쪽에 붙은 개인 맵 (광장과 같은 64 × 128)
-   모두 무료. 결제·후원과 연결하지 않아요. 텃밭 정보는 이 기기(브라우저)에만 저장돼요. */
+   텃밭 놀이는 모두 무료이고, 유료 상품은 텃밭매니저(manager.js) 하나예요. 텃밭 정보는 이 기기(브라우저)에만 저장돼요. */
 (()=>{
 const H=36e5,FA=window.DSD_FARM; /* 우물 단계: 물이 가는 시간 · 풍차 단계: 자라는 시간 */
-const wetT=c=>CROPS[c].k==='pet'?24*H:FA.wet(),durT=c=>CROPS[c].k==='pet'?CROPS[c].t:CROPS[c].t*FA.speed();
+const wetT=c=>CROPS[c].k==='pet'?8*H:FA.wet(),durT=c=>CROPS[c].k==='pet'?CROPS[c].t:CROPS[c].t*FA.speed();
 const CROPS={
- sprout:{n:'새싹채소',t:H/6,tt:'10분',c:'#7ccf5a',acc:'sproutpin',need:1},
- lettuce:{n:'상추',t:12*H,tt:'12시간',c:'#8fd05f',acc:'lettucehat',need:3},
- carrot:{n:'당근',t:24*H,tt:'하루',c:'#ff8a34',acc:'carrotbag',need:3},
- potato:{n:'감자',t:36*H,tt:'하루 반',c:'#d8a860'},
- corn:{n:'옥수수',t:48*H,tt:'이틀',c:'#ffd23f',acc:'cornbag',need:3},
- pumpkin:{n:'호박',t:72*H,tt:'사흘',c:'#f08a24',acc:'pumpkinhat',need:3},
- tulip:{n:'튤립',t:18*H,tt:'18시간',c:'#ff6f91',acc:'tulipband',need:3},
- lavender:{n:'라벤더',t:24*H,tt:'하루',c:'#9a7be0'},
- sunflower:{n:'해바라기',t:48*H,tt:'이틀',c:'#ffc527',acc:'sunneck',need:3},
- rose:{n:'장미',t:48*H,tt:'이틀',c:'#e0355a',acc:'rosecrown',need:3},
- paprika:{n:'파프리카',t:24*H,tt:'하루',c:'#ffb21f'},
- berry:{n:'딸기',t:36*H,tt:'하루 반',c:'#e8323c',acc:'berrybag',need:3},
- tomato:{n:'방울토마토',t:48*H,tt:'이틀',c:'#e5402f',acc:'tomatoneck',need:3},
- melon:{n:'수박',t:72*H,tt:'사흘',c:'#2f8f45',acc:'melonhat',need:3},
- apple:{n:'사과',t:24*H,tt:'하루',c:'#e8323c',acc:'applehat',need:3,k:'tree'},
- citrus:{n:'감귤',t:36*H,tt:'하루 반',c:'#ff9a2a',acc:'citrushat',need:3,k:'tree'},
- peach:{n:'복숭아',t:48*H,tt:'이틀',c:'#ff9fae',acc:'peachpin',need:3,k:'tree'},
- egg:{n:'달걀',t:6*H,tt:'6시간',c:'#fff1dc',acc:'chickpal',need:3,k:'pet',who:'닭'},
- duckegg:{n:'오리알',t:8*H,tt:'8시간',c:'#cfe8e0',acc:'ducktube',need:3,k:'pet',who:'오리'},
- milk:{n:'우유',t:12*H,tt:'12시간',c:'#ffffff',acc:'cowbell',need:3,k:'pet',who:'젖소'},
- clover:{n:'네잎클로버',t:24*H,tt:'하루',c:'#3fa858',acc:'clovercrown',need:3,k:'pet',who:'토끼'}};
+ sprout:{n:'새싹채소',t:H/18,tt:'3분 20초',c:'#7ccf5a',acc:'sproutpin',need:1},
+ lettuce:{n:'상추',t:4*H,tt:'4시간',c:'#8fd05f',acc:'lettucehat',need:3},
+ carrot:{n:'당근',t:8*H,tt:'8시간',c:'#ff8a34',acc:'carrotbag',need:3},
+ potato:{n:'감자',t:12*H,tt:'12시간',c:'#d8a860'},
+ corn:{n:'옥수수',t:16*H,tt:'16시간',c:'#ffd23f',acc:'cornbag',need:3},
+ pumpkin:{n:'호박',t:24*H,tt:'하루',c:'#f08a24',acc:'pumpkinhat',need:3},
+ tulip:{n:'튤립',t:6*H,tt:'6시간',c:'#ff6f91',acc:'tulipband',need:3},
+ lavender:{n:'라벤더',t:8*H,tt:'8시간',c:'#9a7be0'},
+ sunflower:{n:'해바라기',t:16*H,tt:'16시간',c:'#ffc527',acc:'sunneck',need:3},
+ rose:{n:'장미',t:16*H,tt:'16시간',c:'#e0355a',acc:'rosecrown',need:3},
+ paprika:{n:'파프리카',t:8*H,tt:'8시간',c:'#ffb21f'},
+ berry:{n:'딸기',t:12*H,tt:'12시간',c:'#e8323c',acc:'berrybag',need:3},
+ tomato:{n:'방울토마토',t:16*H,tt:'16시간',c:'#e5402f',acc:'tomatoneck',need:3},
+ melon:{n:'수박',t:24*H,tt:'하루',c:'#2f8f45',acc:'melonhat',need:3},
+ apple:{n:'사과',t:8*H,tt:'8시간',c:'#e8323c',acc:'applehat',need:3,k:'tree'},
+ citrus:{n:'감귤',t:12*H,tt:'12시간',c:'#ff9a2a',acc:'citrushat',need:3,k:'tree'},
+ peach:{n:'복숭아',t:16*H,tt:'16시간',c:'#ff9fae',acc:'peachpin',need:3,k:'tree'},
+ egg:{n:'달걀',t:2*H,tt:'2시간',c:'#fff1dc',acc:'chickpal',need:3,k:'pet',who:'닭'},
+ duckegg:{n:'오리알',t:H*8/3,tt:'2시간 40분',c:'#cfe8e0',acc:'ducktube',need:3,k:'pet',who:'오리'},
+ milk:{n:'우유',t:4*H,tt:'4시간',c:'#ffffff',acc:'cowbell',need:3,k:'pet',who:'젖소'},
+ clover:{n:'네잎클로버',t:8*H,tt:'8시간',c:'#3fa858',acc:'clovercrown',need:3,k:'pet',who:'토끼'}};
 const KEYS=Object.keys(CROPS);
 /* 구역: a=첫 칸 번호, n=칸 수, c=심을 수 있는 것, at=찾아갈 자리. 과수원과 동물농장은 심지 않고 계속 돌봐요 */
 const ZONES={
@@ -39,7 +39,7 @@ const G=window.DSD_GARDEN={CROPS,KEYS,ZONES,zoneOf};
 const $=i=>document.getElementById(i);
 
 /* ---------- 저장과 성장 계산 ----------
-   물을 준 뒤 24시간 동안 자라고, 흙이 마르면 멈춰 있어요. 시들거나 죽지 않아요. */
+   물을 준 뒤 8시간(우물 단계에 따라 최대 16시간) 동안 자라고, 흙이 마르면 멈춰 있어요. 시들거나 죽지 않아요. */
 const LSK='chapel.garden';
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LSK))}catch(e){}
  d=d&&typeof d==='object'?d:{};const p=Array.isArray(d.p)?d.p:[],h=d.h&&typeof d.h==='object'?d.h:{};
@@ -51,7 +51,7 @@ const dry=(q,now)=>!ripe(q,now)&&now-q.w>=wetT(q.c);
 const thirsty=(q,now)=>!ripe(q,now)&&now-q.w>=wetT(q.c)/2; /* 절반쯤 마르면 미리 줄 수 있어요 */
 const stage=(q,now)=>{const k=grown(q,now)/durT(q.c);return k>=1?3:k>=.45?2:k>=.08?1:0};
 function dur(ms){const m=Math.max(1,Math.ceil(ms/6e4));if(m<60)return m+'분';const h=Math.floor(m/60);if(h<24)return h+'시간'+(m%60&&h<6?' '+(m%60)+'분':'');const d=Math.floor(h/24);return d+'일'+(h%24?' '+(h%24)+'시간':'')}
-G._t={load,store,grown,ripe,dry,stage,durT,wetT};
+G._t={load,store,grown,ripe,dry,stage,durT,wetT,dur,grant:d=>grant(d)};G.fixOf=fixOf;
 
 /* ---------- 3D ---------- */
 G.build=ctx=>{
@@ -227,12 +227,14 @@ G.build=ctx=>{
  Y.route=(ax,az,bx,bz)=>{if(clear(ax,az,bx,bz))return[];const V=[{x:ax,z:az},{x:bx,z:bz}];Y.obs.forEach(o=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>{const x=o.cx+u*(o.hw+.8),z=o.cz+v*(o.hd+.8);if(x>B.x0&&x<B.x1&&z>B.z0&&z<B.z1&&!Y.inObs(x,z,.3))V.push({x,z})}));
   const D=V.map(()=>1e9),pr=V.map(()=>-1),dn=V.map(()=>false);D[0]=0;for(;;){let u=-1;for(let i=0;i<V.length;i++)if(!dn[i]&&D[i]<1e9&&(u<0||D[i]<D[u]))u=i;if(u<0||u===1)break;dn[u]=true;for(let v=0;v<V.length;v++){if(dn[v])continue;const d=D[u]+Math.hypot(V[v].x-V[u].x,V[v].z-V[u].z);if(d<D[v]&&clear(V[u].x,V[u].z,V[v].x,V[v].z)){D[v]=d;pr[v]=u}}}
   if(pr[1]<0)return[];const out=[];for(let v=pr[1];v>0;v=pr[v])out.unshift(V[v]);return out};
- FA.build({T,S,Y,pack,put,vm,hit});
+ FA.build({T,S,Y,pack,put,vm,hit});DSD_MGR.build({T,S,Y,pack,put,vm,hit,canvasTex});
+ /* 벽화 자리 (그림은 mural.js가 걸어요) */
+ Y.muralAt={x:26,z:-.6};ob(26,-.8,3.9,.9);
  Y.spawn={x:29.4,z:8.2,r:-Math.PI/2};
  Y.cam={target:new T.Vector3(0,1,4),az:0,el:.55,rad:14,radBase:14,follow:true,solids:[[-16,-2,10,-30,-24],[19.5,28.5,7,-28,-15.5],[-22.2,-11.8,6,76,86]]};
  let tick=0;
  Y.anim=(t,dt)=>{const c=Y.cam.target;sky.position.set(c.x,0,c.z);Y.clouds.position.set(c.x,0,c.z);Y.clouds.rotation.y=t*.004;sun.target.position.set(c.x,0,c.z-3);sun.position.set(c.x+16,34,c.z+11);
-  window.DSD_FISH.anim(t,dt);FA.anim(dt);Y.blades.rotation.z=-t*.45;Y.water.material.color.setHSL(.555,.62,.65+Math.sin(t*1.3)*.015);
+  window.DSD_FISH.anim(t,dt);FA.anim(dt);DSD_MGR.anim(t,dt);Y.blades.rotation.z=-t*.45;Y.water.material.color.setHSL(.555,.62,.65+Math.sin(t*1.3)*.015);
   if((tick-=dt)<0){tick=1;Y.sync();if(!$('gdPop').hidden)refresh()}
   pl.forEach((o,i)=>{if(o.o.visible)o.o.position.y=o.ly+.2+Math.sin(t*3+i)*.14;if(o.d.visible)o.d.position.y=o.ly-(o.b?.4:0)+Math.sin(t*2+i)*.1;if(o.m){o.pop=Math.max(0,(o.pop||0)-dt*2.2);const k=(o.sc||1)*(1-o.pop*o.pop*.75);o.m.scale.set(o.sc||1,o.tree?1:k,o.sc||1);if(o.b)o.m.rotation.z=Math.sin(t*1.4+o.x*.5+o.z)*.012}});
   if(hot.visible)hot.material.opacity=.6+Math.sin(t*4)*.35;
@@ -245,10 +247,10 @@ G.build=ctx=>{
 G.drawMap=(x,X,Z,sc,full,label)=>{const rc=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(X(a),Z(b),w*sc,h*sc)},dot=(c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(X(a),Z(b),r*sc,0,7);x.fill()};
  x.fillStyle='#5f8f4a';x.fillRect(0,0,x.canvas.width,x.canvas.height);rc('#8fc063',-32,-32,64,128);rc('#dcc08f',-32,6.5,64,3.4);rc('#dcc08f',-1.7,-22,3.4,114);rc('#dcc08f',-26,64.7,26,2.6);
  dot('#6fbce0',-17,28,7);rc('#a88be6',-28.8,61,23.6,2.6);rc('#d5eef8',6,53.8,24,12.4);rc('#e0c79a',8.5,71.5,21,18);dot('#6fbce0',14,84,2.5);rc('#dcc08f',0,45.1,28,2.6);rc('#dcc08f',0,67.4,29,2.4);
- rc('#c9583f',-13,-30,8,5.6);rc('#c9583f',10,-29,4,4);rc('#a8503d',20.5,-24,7,8);rc('#c9583f',23,72.8,3.6,2.4);rc('#5f86b8',11.7,73.2,3,2);dot('#c9583f',-17,81,4.6);dot('#3f7f35',0,90,3.6);
+ rc('#c9583f',-13,-30,8,5.6);rc('#c9583f',10,-29,4,4);rc('#a8503d',20.5,-24,7,8);rc('#c9583f',23,72.8,3.6,2.4);rc('#5f86b8',11.7,73.2,3,2);rc('#2a2e35',22.3,-1.2,7.4,1.2);dot('#c9583f',-17,81,4.6);dot('#3f7f35',0,90,3.6);
  const d=load(),now=Date.now();G.Y.plots.forEach((o,i)=>{const q=d.p[i];if(o.b)rc(q&&!dry(q,now)?'#6b4327':'#b08a5e',o.x-2.1,o.z-2.1,4.2,4.2);else if(o.tree)dot('#4f8f3f',o.x,o.z,2.1);if(q)dot(CROPS[q.c].c,o.x,o.z,ripe(q,now)?1.5:o.pet?1:.8)});
  rc('#8f897d',32,-32,20,128);
- if(full){label('텃밭',0,-23.4);label('연못 낚시',-17,28);label('과수원',16,28);label('꽃밭',-17,49.4);label('하우스',18,60);label('동물농장',19,79);label('정자',-17,81);label('오두막',-9,-27.2);label('풍차',12,-27);label('광장 ▶',37,8.2)}};
+ if(full){label('텃밭',0,-23.4);label('연못 낚시',-17,28);label('과수원',16,28);label('꽃밭',-17,49.4);label('하우스',18,60);label('동물농장',19,79);label('정자',-17,81);label('벽화',26,-3.4);label('오두막',-9,-27.2);label('풍차',12,-27);label('광장 ▶',37,8.2)}};
 
 /* ---------- 화면(UI) ---------- */
 const css=document.createElement('style');css.textContent=`
@@ -319,6 +321,6 @@ function openZones(){const d=load();open({k:'zone'},head('어느 구역으로 �
 G.ui={open,head,close:()=>G.close()};
 G.act=k=>{if(view&&(view.k===k||(k==='basket'&&view.k==='gold'))){G.close();return}
  if(k==='seed'){const d=load(),me=DSD.me();let best=-1,bd=1e9;d.p.forEach((q,i)=>{if(q)return;const o=G.Y.plots[i],s=Math.hypot(o.x-me.x,o.z-me.z);if(s<bd){bd=s;best=i}});if(best<0){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}G.Y.mark(best);openSeeds(best)}
- else if(k==='water')water();else if(k==='harvest')harvest();else if(k==='zone')openZones();else FA.openEx()};
-G.hello=()=>{const d=load(),gi=FA.daily();FA.chip();if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
+ else if(k==='water')water();else if(k==='harvest')harvest();else if(k==='zone')openZones();else if(k==='mgr')DSD_MGR.open();else FA.openEx()};
+G.hello=()=>{const mg=DSD_MGR.hello(),d=load(),gi=FA.daily();FA.chip();if(gi&&mg)return`오늘의 선물 이삭 ${gi}개를 받았어요. ${mg}`;if(mg)return mg;if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
 })();

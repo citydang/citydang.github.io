@@ -1,5 +1,5 @@
 /* 도심당 · 이삭 — 텃밭 작물과 물고기를 이삭으로 바꾸고, 다섯 건물을 키워요
-   이삭은 돈이 아니에요. 사고팔 수 없고 결제·후원과 연결하지 않아요. 기록은 이 기기(또는 저장한 계정)에만 남아요. */
+   이삭은 돈이 아니에요. 사고팔 수 없고 돈으로 바꿀 수 없어요. 기록은 이 기기(또는 저장한 계정)에만 남아요. */
 (()=>{
 const F=window.DSD_FARM={},$=i=>document.getElementById(i);
 /* 한 개를 바꿀 때 받는 이삭 (오래 자랄수록 많이) */
@@ -11,7 +11,7 @@ const B=F.B={
  house:{n:'집',cost:[900,1800,2900,4400],v:[20,40,60,80,100],t:v=>`매일 처음 들어오면 이삭 ${v}개 선물`,at:[-9,-22.4]},
  mill:{n:'풍차',cost:[800,1600,2600,4000],v:[0,5,10,15,20],t:v=>v?`작물과 열매가 ${v}% 빨리 자라요`:'작물이 원래 속도로 자라요',at:[12,-23]},
  barn:{n:'창고',cost:[800,1600,2600,4000],v:[60,70,80,90,100],t:v=>`하루에 물고기 ${v}마리까지 담아요`,at:[21.5,-14.4]},
- well:{n:'우물',cost:[700,1400,2300,3600],v:[24,30,36,42,48],t:v=>`물을 한 번 주면 ${v}시간 촉촉해요`,at:[-25,3.9]},
+ well:{n:'우물',cost:[700,1400,2300,3600],v:[8,10,12,14,16],t:v=>`물을 한 번 주면 ${v}시간 촉촉해요`,at:[-25,3.9]},
  farm:{n:'동물농장',cost:[800,1600,2600,4000],v:[1,2,3,4,5],t:v=>`동물이 선물을 ${v}개씩 줘요`,at:[5.6,82.6]}};
 const BK=Object.keys(B),K='chapel.farm',int=v=>Math.max(0,Math.floor(+v||0));
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -100,7 +100,12 @@ F.openEx=()=>{F.load();const c=crops(),f=fishes(),t=sum(c)+sum(f),C=DSD_GARDEN.C
  const row=(id,img,n,q)=>`<div><img alt="" src="${img}"><span>${n} ${num(q.n)}개<small>하나에 이삭 ${q.p}</small></span><button type="button" data-x="${id}" aria-label="${n} 교환">교환 +${num(q.n*q.p)}</button></div>`;
  ui().open({k:'gold'},ui().head('이삭')+tabs('ex')+wallet()+`<button type="button" class="gdall" id="gdAllX"${t?'':' disabled'}>${t?`모두 교환하기 +${num(t)}`:'지금은 교환할 것이 없어요'}</button>`+(c.length?`<h4 class="gdh">작물</h4><button type="button" class="svrow" data-x="crops">작물만 모두 교환 +${num(sum(c))}</button><div class="gdl ex">${c.map(q=>row('c:'+q.k,DSD_GARDEN.Y.icon(q.k),C[q.k].n,q)).join('')}</div>`:'')+(f.length?`<h4 class="gdh">물고기</h4><button type="button" class="svrow" data-x="fish">물고기만 모두 교환 +${num(sum(f))}</button><div class="gdl ex">${f.map(q=>row('f:'+q.i,DSD_FISH.icon(q.i),L[q.i][0],q)).join('')}</div>`:'')+'<p>작물을 수확하거나 물고기를 낚으면 여기에 모여요. 교환해도 수확 소품과 도감 기록은 그대로 남아요.</p>');
  const pop=$('gdPop');bind(pop);$('gdAllX').onclick=()=>swap('all');pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>swap(b.dataset.x))};
-function swap(id){F.load();const a=F.gold();crops().forEach(q=>{if(id==='all'||id==='crops'||id==='c:'+q.k)S.x[q.k]=(S.x[q.k]|0)+q.n});fishes().forEach(q=>{if(id==='all'||id==='fish'||id==='f:'+q.i)S.fx[q.i]=(S.fx[q.i]|0)+q.n});store();const v=F.gold()-a;if(v>0)toast(`이삭 ${num(v)}개로 바꿨어요`);const y=$('gdPop').scrollTop;F.openEx();$('gdPop').scrollTop=y}
+function trade(id){F.load();const a=F.gold();crops().forEach(q=>{if(id==='all'||id==='crops'||id==='c:'+q.k)S.x[q.k]=(S.x[q.k]|0)+q.n});fishes().forEach(q=>{if(id==='all'||id==='fish'||id==='f:'+q.i)S.fx[q.i]=(S.fx[q.i]|0)+q.n});store();return F.gold()-a}
+F.trade=trade;
+/* 매니저가 쓰는 기능: 오늘 담은 물고기 수 맞추기 · 가장 싼 건물부터 올리기 */
+F.fishSet=n=>{F.load();if(n>S.fd.n){S.fd.n=n;store()}};
+F.upAuto=()=>{F.load();const o=[];for(let i=0;i<20;i++){const k=BK.filter(k=>B[k].cost[S.up[k]-1]).sort((a,b)=>B[a].cost[S.up[a]-1]-B[b].cost[S.up[b]-1])[0];if(!k||F.gold()<B[k].cost[S.up[k]-1])break;S.up[k]++;o.push(B[k].n+' '+S.up[k]+'단계');store();if(X){raise(k);F.pop[k]=1}}return o};
+function swap(id){const v=trade(id);if(v>0)toast(`이삭 ${num(v)}개로 바꿨어요`);const y=$('gdPop').scrollTop;F.openEx();$('gdPop').scrollTop=y}
 F.openUps=()=>{F.load();const g=F.gold();ui().open({k:'gold'},ui().head('이삭')+tabs('up')+wallet()+`<div class="gdl up">${BK.map(k=>{const l=S.up[k],c=B[k].cost[l-1];return`<button type="button" class="gdz${c&&g>=c?' ok':''}" data-b="${k}"><img alt="" src="${F.pic(k,l)}"><span>${B[k].n} ${l}단계<small>${B[k].t(B[k].v[l-1])}</small></span><em>${c?WH+num(c):'최고'}</em></button>`}).join('')}</div>`+(window.DSD_ALL?'<div class="gdr"><button type="button" class="sm" id="gdAdm">관리자: 이삭 50,000 받기</button></div>':''));
  const pop=$('gdPop');bind(pop);pop.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>F.openB(b.dataset.b));if($('gdAdm'))$('gdAdm').onclick=()=>{F.load();S.g+=5e4;store();F.openUps()}};
 F.openB=k=>{F.load();const l=S.up[k],q=B[k],c=q.cost[l-1],g=F.gold(),fig=(n,x)=>`<figure class="${x}"><img alt="" src="${F.pic(k,n)}"><figcaption>${n}단계<small>${q.t(q.v[n-1])}</small></figcaption></figure>`;

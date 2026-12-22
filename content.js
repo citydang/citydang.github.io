@@ -57,6 +57,7 @@ window.CENTER_CONTENT = {
   },
 
   payments: {
+    manager: 'ready',               // 텃밭매니저 판매: 'ready' 관리자에게만 보임 / 'on' 모두에게 판매
     mode: 'test',                   // 'ready' 준비 중 / 'test' 토스 테스트 결제 / 'live' 실제 결제
     tossClientKey: 'test_ck_c19Gq4Nb1WUa7AZ6fwtn5lWiAGtI0ivsBY'  // 클라이언트 키만 (시크릿 키는 절대 넣지 말 것)
   },

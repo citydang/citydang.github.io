@@ -190,6 +190,7 @@ async function startPay(test){
     await payment.requestPayment({method:'CARD',amount:{currency:'KRW',value:o.amount},orderId:o.order_no,orderName:`${season.title} ${list.length}칸`,successUrl:base+'?mural=success',failUrl:base+'?mural=fail'});
   }catch(e){tw(0,errMsg(e))}finally{busy=false;const c=$$('mCard');c&&c.classList.remove('mbusy')}
 }
+window.DSD_TOSS=()=>loadToss();
 function loadToss(){return new Promise((res,rej)=>{if(window.TossPayments)return res();const s=document.createElement('script');s.src='https://js.tosspayments.com/v2/standard';s.onload=res;s.onerror=()=>rej(new Error('PG_NOT_READY'));document.head.appendChild(s)})}
 function stepDone(ono,list,test){hl=new Set(list||[]);redraw();
   modal(`<h4>구매가 완료됐어요${test?' (테스트)':''}</h4><p>고른 칸에 색이 칠해졌어요.</p><p class="meta">주문번호</p><p class="ono">${esc(ono)}</p><p class="meta">이 주문번호로 '주문 조회'에서 내 칸의 위치를 다시 볼 수 있어요. 이 기기에도 저장해 두었어요.</p>${sellerLine()}
@@ -246,6 +247,11 @@ function build3D(){
   if(P.cam)P.cam.occ=null;
   D.setB(prevB);draw3D();
 }
+/* 내 텃밭에도 같은 벽화를 걸어요 (그림은 광장 것과 함께 바뀌어요) */
+function buildGarden(){const D=window.DSD3D,Y=window.DSD_GARDEN&&DSD_GARDEN.Y;if(!D||!Y||!tex)return;const {T,M}=D,w=7,g=new T.Group();g.position.set(Y.muralAt.x,0,Y.muralAt.z);Y.scene.add(g);
+  const bx=(a,b,c,m,x,y,z)=>{const q=new T.Mesh(new T.BoxGeometry(a,b,c),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;q.userData.hit='mural';g.add(q);Y.hits.push(q)},wd=M('#8f5a38',{roughness:.8}),lt=M('#f4ecdc',{roughness:.8});
+  bx(w+.7,.4,1.3,lt,0,.2,-.2);[-1,1].forEach(q=>bx(.34,w+2.1,.34,wd,q*(w/2+.1),(w+2.1)/2,-.35));bx(w+.1,w-.3,.26,wd,0,1.75+(w-.7)/2,-.2);bx(w-.3,1.05,.2,wd,0,1.05,-.15);bx(w+1.2,.3,1.1,wd,0,w+2.15,-.3);
+  const pl=(a,b,t,y)=>{const m=new T.Mesh(new T.PlaneGeometry(a,b),new T.MeshBasicMaterial({map:t,fog:false}));m.position.set(0,y,-.03);m.userData.hit='mural';Y.hits.push(m);g.add(m)};pl(w-.7,w-.7,tex,1.75+(w-.7)/2);pl(3.75,.916,plaqueTex,1.05)}
 function draw3D(){if(!tex||!season)return;render(tex.image.getContext('2d'),1024,{});tex.needsUpdate=true;
   if(plaqueCv){const x=plaqueCv.getContext('2d'),w=plaqueCv.width,h=plaqueCv.height;x.fillStyle='#2a2e35';x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';const n=soldN(),T2=season.grid*season.grid;
     x.fillStyle='#f2d28a';x.font='700 76px "Gowun Batang",serif';x.fillText(season.title,w/2,62);x.fillStyle='#e8e3d6';x.font='400 40px "Gowun Dodum",sans-serif';x.fillText(`${md(season.starts_on)}~${md(season.ends_on)}  ·  ${n.toLocaleString()}/${T2.toLocaleString()}칸`,w/2,140);
@@ -260,5 +266,5 @@ async function handleReturn(){const q=new URLSearchParams(location.search),m=q.g
   else if(m==='fail'&&orderId&&DB){try{await DB.rpc('mural_release',{p_order:orderId})}catch(e){}openMural();tw(0,'결제를 취소했어요. 고른 칸의 잠금을 풀었어요')}}
 
 /* ---------- 시작 ---------- */
-build3D();loadSeason().then(handleReturn);poll=setInterval(loadCells,60000);
+build3D();buildGarden();loadSeason().then(handleReturn);poll=setInterval(loadCells,60000);
 })();

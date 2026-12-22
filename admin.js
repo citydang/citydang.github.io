@@ -9,7 +9,7 @@ $('send').onclick=async()=>{const em=$('em').value.trim();if(!em)return;$('send'
  const {error}=await DB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
  $('send').disabled=false;msg('lmsg',error?'보내지 못했어요: '+error.message:'메일을 보냈어요. 받은편지함(스팸함 포함)에서 로그인 링크를 눌러 주세요.',!!error)};
 $('out').onclick=async()=>{await DB.auth.signOut();location.reload()};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');({sales:loadSales,settle:loadSettle,support:loadSupport,report:loadReports,photos:loadPhotos,stats:loadStats})[b.dataset.s]?.()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');({sales:()=>{loadSales();loadMgr()},settle:loadSettle,support:loadSupport,report:loadReports,photos:loadPhotos,stats:loadStats})[b.dataset.s]?.()});
 
 async function start(){const {data:{session}}=await DB.auth.getSession();if(!session){$('login').hidden=false;return}
  $('who').textContent=session.user.email;$('out').hidden=false;
@@ -39,7 +39,11 @@ async function loadSales(){const id=+$('saSeason').value;if(!id)return;
  stats={season:id,cells:paid.reduce((a,x)=>a+x.cells.length,0),sales:paid.reduce((a,x)=>a+x.amount,0)};
  $('stCells').textContent=(sold||0)+'칸';$('stSales').textContent=won(stats.sales);$('stPend').textContent=pend.length+'건';$('stTest').textContent=test.length+'건';
  $('oList').innerHTML=L.map(x=>`<tr><td>${esc(x.order_no)}</td><td>${x.cells.length}칸</td><td>${won(x.amount)}</td><td><span class="pill ${x.status}">${({paid:'결제 완료',test:'테스트',pending:'결제 대기',expired:'만료',canceled:'취소'})[x.status]||x.status}</span></td><td>${x.paid_at?new Date(x.paid_at).toLocaleString('ko-KR'):''}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">주문이 없어요</td></tr>'}
-$('saSeason').onchange=loadSales;$('saReload').onclick=loadSales;
+async function loadMgr(){const {data,error}=await DB.from('manager_orders').select('*').neq('status','pending').order('created_at',{ascending:false}).limit(300);if(error){$('mgSum').textContent='아직 서버에 이용권 표가 없어요 (supabase/manager.sql 실행 전)';$('mgList').innerHTML='';return}
+ const L=data||[],p=L.filter(x=>x.status==='paid');$('mgSum').textContent=`판매 ${p.length}건 · ${won(p.reduce((a,x)=>a+x.amount,0))}`;
+ $('mgList').innerHTML=L.map(x=>`<tr><td>${esc(x.order_no)}</td><td>${won(x.amount)}</td><td>${({paid:'결제 완료',test:'테스트',refunded:'환불'})[x.status]||esc(x.status)}</td><td>${x.paid_at?new Date(x.paid_at).toLocaleString('ko-KR'):''}</td><td>${x.status==='refunded'?'':`<button class="btn sub" style="margin:0;padding:4px 10px" data-o="${esc(x.order_no)}">환불 표시</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">아직 없어요</td></tr>';
+ $('mgList').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!confirm('토스페이먼츠에서 결제를 먼저 취소하셨나요? 확인을 누르면 이 이용권이 끝나요.'))return;const {error}=await DB.rpc('manager_refund',{p_order:b.dataset.o});if(error)alert('실패: '+error.message);loadMgr()})}
+$('saSeason').onchange=loadSales;$('saReload').onclick=()=>{loadSales();loadMgr()};
 $('clrTest').onclick=async()=>{if(!confirm('테스트로 산 칸과 주문을 모두 지울까요? (실제 결제 주문은 지워지지 않아요)'))return;const {data,error}=await DB.rpc('mural_clear_tests');msg('saMsg',error?'실패: '+error.message:`테스트 주문 ${data}건을 지웠어요`,!!error);loadSales()};
 
 /* 정산 */
