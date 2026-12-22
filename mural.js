@@ -163,11 +163,11 @@ function stepSheep(){
   $$('mCard').querySelectorAll('.msh button').forEach(b=>b.onclick=()=>{pick=b.dataset.k;$$('mCard').querySelectorAll('.msh button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $$('mB').onclick=closeModal;$$('mN').onclick=stepConfirm}
 function stepConfirm(){
-  const n=sel.size,p=season.price,live=PAY.mode==='live'&&!!PAY.tossClientKey&&!!DB;
+  const n=sel.size,p=season.price,tmode=PAY.mode==='test',live=(PAY.mode==='live'||tmode)&&!!PAY.tossClientKey&&!!DB;
   modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>양 캐릭터</td><td>${esc(WL(pick).n)}</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
   <label class="agree"><input type="checkbox" id="mAg"> 구매 후 환불이 어렵습니다. 색이 칠해진 칸은 환불되지 않는다는 내용을 확인했어요</label>
-  <p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
-  <div class="acts"><button id="mB">이전</button><button class="pri" id="mPay" disabled>${live?'결제하기':'결제 준비 중이에요'}</button></div>
+  ${live&&tmode?'<p class="meta" style="color:#f2c46d">지금은 테스트 결제 기간이에요. 실제 돈이 나가지 않고, 칠해진 칸은 정식 오픈 전에 지워져요.</p>':''}<p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
+  <div class="acts"><button id="mB">이전</button><button class="pri" id="mPay" disabled>${live?(tmode?'테스트 결제하기':'결제하기'):'결제 준비 중이에요'}</button></div>
   ${isAdmin?'<div class="acts"><button id="mTest" disabled>테스트 결제 (관리자 전용)</button></div>':''}`);
   const ag=$$('mAg'),pay=$$('mPay'),tb=$$('mTest');ag.onchange=()=>{pay.disabled=!(ag.checked&&live);if(tb)tb.disabled=!ag.checked};
   $$('mB').onclick=stepSheep;pay.onclick=()=>startPay(false);if(tb)tb.onclick=()=>startPay(true)}
@@ -251,7 +251,7 @@ async function handleReturn(){const q=new URLSearchParams(location.search),m=q.g
   let pend={};try{pend=JSON.parse(sessionStorage.getItem('dsd_pay')||'{}')}catch(e){}sessionStorage.removeItem('dsd_pay');
   const orderId=q.get('orderId')||pend.o,amount=Number(q.get('amount')||pend.a);
   if(m==='success'&&orderId){const j=await callConfirm({orderId,paymentKey:q.get('paymentKey'),amount});openMural();
-    if(j.ok){await loadCells();stepDone(orderId,j.cells,false)}else{modal(`<h4>결제를 마치지 못했어요</h4><p>${esc(errMsg(j))}</p><p class="meta">결제가 빠져나갔는데 칸이 칠해지지 않았다면 주문번호(${esc(orderId)})와 함께 문의해 주세요.</p><div class="acts"><button class="pri" id="mOk">확인</button></div>`);$$('mOk').onclick=closeModal}}
+    if(j.ok){await loadCells();stepDone(orderId,j.cells,!!j.test)}else{modal(`<h4>결제를 마치지 못했어요</h4><p>${esc(errMsg(j))}</p><p class="meta">결제가 빠져나갔는데 칸이 칠해지지 않았다면 주문번호(${esc(orderId)})와 함께 문의해 주세요.</p><div class="acts"><button class="pri" id="mOk">확인</button></div>`);$$('mOk').onclick=closeModal}}
   else if(m==='fail'&&orderId&&DB){try{await DB.rpc('mural_release',{p_order:orderId})}catch(e){}openMural();tw(0,'결제를 취소했어요. 고른 칸의 잠금을 풀었어요')}}
 
 /* ---------- 시작 ---------- */

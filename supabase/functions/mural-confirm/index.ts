@@ -62,6 +62,8 @@ Deno.serve(async (req) => {
         return json({ error: "PAYMENT_FAILED", code: t.code || null }, 402);
       }
       key = paymentKey;
+      // 토스 테스트 키(test_sk_)로 승인된 결제는 실제 돈이 오가지 않으므로 '테스트' 주문으로 기록해요
+      if (secret.startsWith("test_")) isTest = true;
     }
 
     const { error: me } = await db.rpc("mural_mark_paid", { p_order: orderId, p_key: key, p_test: isTest });

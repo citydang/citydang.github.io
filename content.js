@@ -45,9 +45,9 @@ window.CENTER_CONTENT = {
     ends: '2026-12-31'
   },
 
-  payments: {                       // 결제 (토스페이먼츠)
-    mode: 'ready',                  // 'ready' = 결제 준비 중 / 'live' = 실제 결제
-    tossClientKey: ''               // 토스페이먼츠 '클라이언트 키'만 (시크릿 키는 절대 넣지 말 것)
+  payments: {
+    mode: 'test',                   // 'ready' 준비 중 / 'test' 토스 테스트 결제 / 'live' 실제 결제
+    tossClientKey: 'test_ck_c19Gq4Nb1WUa7AZ6fwtn5lWiAGtI0ivsBY'  // 클라이언트 키만 (시크릿 키는 절대 넣지 말 것)
   },
 
   business: {                       // 사이트 하단 사업자 정보 (나중에 입력)
