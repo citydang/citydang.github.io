@@ -741,11 +741,11 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   av.forEach(c=>{c.d+=c.v*dt*c.lane;if(c.d>112)c.d=41;if(c.d<41)c.d=112;const [ax,az]=c.a,off=az>0?EXT:0;c.g.position.set(ax*c.d-az*1.6*c.lane,0,az*(c.d+off)+ax*1.6*c.lane);c.g.rotation.y=Math.atan2(ax*c.lane,az*c.lane)});
  };
  /* paved crossings over the lawn ring */
- mesh(new T.PlaneGeometry(4.5,3.2).rotateX(-Math.PI/2),M('#a89c86'),-14.4,.02,0,null,'floor');
+ mesh(new T.PlaneGeometry(8,3.2).rotateX(-Math.PI/2),M('#a89c86'),-16.15,.02,0,null,'floor');
  mesh(new T.PlaneGeometry(4.5,3.2).rotateX(-Math.PI/2),M('#a89c86'),14.4,.02,0,null,'floor');
  /* ---------- WEST: 식당 (모던 키친) ---------- */
  {
-  const cafe=new T.Group();cafe.position.set(-21.5,0,0);cafe.rotation.y=Math.PI/2;S.add(cafe);
+  const cafe=new T.Group();cafe.position.set(-25,0,0);cafe.rotation.y=Math.PI/2;S.add(cafe);
   const charM=M('#34373d',{roughness:.6}),blackM=M('#1d1f23',{metalness:.6,roughness:.35}),whiteM=M('#f3f1ec',{roughness:.8});
   const slat=canvasTex(256,128,(x,w,h)=>{x.fillStyle='#8a5a34';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=`hsl(${26+rnd()*6},${46+rnd()*10}%,${44+rnd()*10}%)`;x.fillRect(i*8,0,6,h)}});slat.wrapS=T.RepeatWrapping;slat.repeat.set(3,1);
   const woodM=M('#ffffff',{map:slat,roughness:.7});
@@ -770,7 +770,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
    [-.8,.8].forEach(o=>{box(.42,.05,.42,blackM,x+o,.47,z,cafe);box(.42,.46,.04,blackM,x+o,.72,z+(o>0?.2:-.2),cafe)})});
   const plantM=M('#3f7a4a',{flatShading:true});[-5.4,5.4].forEach(x=>{box(1,.7,1,M('#cfcac0'),x,.35,8.4,cafe);const pl=mesh(new T.IcosahedronGeometry(.6,0),plantM,x,1.05,8.4,cafe);pl.scale.y=1.3});
   [-5.7,5.7].forEach(x=>{box(.12,2.6,.12,blackM,x,1.3,6.2,cafe)});
-  const cl=new T.PointLight('#ffd9a8',.25,12,1.6);cl.position.set(-14,2.6,0);S.add(cl);
+  const cl=new T.PointLight('#ffd9a8',.25,12,1.6);cl.position.set(-17.5,2.6,0);S.add(cl);
  }
  /* ---------- EAST: 공부방 (모던 러닝센터) ---------- */
  {
@@ -889,9 +889,9 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   [-2.7,2.7].forEach(x=>{box(2.2,.32,.08,M('#f2c230'),x,.85,7,g,hit);[-1,1].forEach(o=>box(.08,.9,.08,dM,x+o,.45,7,g))});
   const x0=side*21.5;roomSolids.push([Math.min(x0-6,x0+6),Math.max(x0-6,x0+6),8.8,z-6.2,z+6.2]);
  });
- P.cam={target:new T.Vector3(0,1,4),az:0,el:.5,rad:14,radBase:14,follow:true,solids:[[-15.6,15.6,12.8,-27,-14.4],[-28.5,-15,9,-6.5,6.5],[15.5,31,14.5,-11,11],...roomSolids]};
+ P.cam={target:new T.Vector3(0,1,4),az:0,el:.5,rad:14,radBase:14,follow:true,solids:[[-15.6,15.6,12.8,-27,-14.4],[-32,-18.5,9,-6.5,6.5],[15.5,31,14.5,-11,11],...roomSolids]};
  window.DSD3D={P,T,box,M,setB:v=>{B=v},getB:()=>B};
- P.walk=(x,z)=>{if(z>7&&Math.abs(x)<=10.6){return[x,Math.min(z,46)]}if(z>9){return[clamp(x,-10.6,10.6),Math.min(z,46)]}const r=Math.hypot(x,z);const inSteps=Math.abs(x)<2.6&&z<-11&&z>-14.2,inW=Math.abs(z)<2.2&&x<-11&&x>-15.6,inE=Math.abs(z)<2.2&&x>11&&x<16;if(r>12.4&&!inSteps&&!inW&&!inE){x*=12.4/r;z*=12.4/r}return[x,z]};
+ P.walk=(x,z)=>{if(z>7&&Math.abs(x)<=10.6){return[x,Math.min(z,46)]}if(z>9){return[clamp(x,-10.6,10.6),Math.min(z,46)]}const r=Math.hypot(x,z);const inSteps=Math.abs(x)<2.6&&z<-11&&z>-14.2,inW=Math.abs(z)<2.2&&x<-11&&x>-19.1,inE=Math.abs(z)<2.2&&x>11&&x<16;if(r>12.4&&!inSteps&&!inW&&!inE){x*=12.4/r;z*=12.4/r}return[x,z]};
  P.spawn={x:0,z:9,r:Math.PI};
 }
 
@@ -1248,7 +1248,7 @@ function tap(e){
   if(k==='bell'){bell();return}if(k==='organ'){hymn();return}if(k==='candle'){lightCandle();return}if(k==='verse'){showVerse();return}
   if(typeof k==='string'&&/^room\d$/.test(k)){toast(k.slice(4)+'호실은 공사 중이에요. 새로운 공간이 곧 들어와요');return}
   if(k==='door'){if(me.sc==='p'){walkTo(0,-12.8,'enter')}else if(me.sc==='c'){walkTo(0,10.1,'exit')}else{walkTo(0,7.4,'exit')}return}
-  if(k==='cafe'){walkTo(-15,0,'enterR');return}
+  if(k==='cafe'){walkTo(-18.5,0,'enterR');return}
   if(k==='school'){walkTo(15.4,0,'enterS');return}
   if(k==='menu'){openMenu();return}
   if(k==='apply'||k.k==='apply'){openApplyNotice();return}
@@ -1294,7 +1294,7 @@ function switchTo(sc,then){
   const jr=k=>r2((Math.random()-.5)*k);
   if(sc==='c')me.path=[{x:jr(1.4),z:r2(6+Math.random()*1.2)}];
   else if(sc==='r'||sc==='s')me.path=[{x:jr(3),z:r2(4.8+Math.random()*1.2)}];
-  else if(from==='r'){me.x=-14.6;me.z=0;me.r=Math.PI/2;me.path=[{x:r2(-10.6+Math.random()),z:jr(3)}]}
+  else if(from==='r'){me.x=-18;me.z=0;me.r=Math.PI/2;me.path=[{x:r2(-10.6+Math.random()),z:jr(3)}]}
   else if(from==='s'){me.x=15;me.z=0;me.r=-Math.PI/2;me.path=[{x:r2(10.6-Math.random()),z:jr(3)}]}
   else{me.r=0;me.path=[{x:jr(4),z:r2(-9.8+Math.random()*1.5)}]}
   const c=SC[sc].cam;c.az=0;if(sc==='c')c.target.set(0,1.4,2.9);else if(sc==='r'||sc==='s')c.target.set(0,1.2,2.5);else c.target.set(me.x,1,me.z-3);

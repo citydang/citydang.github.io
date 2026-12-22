@@ -225,7 +225,7 @@ let tex=null,plaqueTex=null,plaqueCv=null;
 function build3D(){
   const D=window.DSD3D;if(!D)return;const {P,T,box,M}=D;const prevB=D.getB();D.setB(P);
   /* 식당과 예배당 사이(북서쪽 모퉁이)에 서서 광장 가운데를 바라보는 벽화 */
-  const gx=-16,gz=-10.2,g=new T.Group();g.position.set(gx,0,gz);g.rotation.y=.7;P.scene.add(g);
+  const gx=-15,gz=-9.8,g=new T.Group();g.position.set(gx,0,gz);g.rotation.y=.5;P.scene.add(g);
   const dk=M('#2a2e35',{metalness:.5,roughness:.4}),stoneM=M('#d8d0c0',{roughness:.7});
   box(8.6,.5,1.6,stoneM,0,.25,-.2,g);
   [-3.6,3.6].forEach(x=>box(.3,9.6,.3,dk,x,4.8,-.35,g));
