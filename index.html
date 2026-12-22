@@ -102,6 +102,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .side{position:absolute;left:0;top:0;bottom:0;width:min(400px,100%);background:rgba(20,27,44,.94);backdrop-filter:blur(6px);border-right:1px solid var(--line);padding:16px 16px 20px;overflow:auto;z-index:5;transition:transform .25s}
 .side[hidden]{display:block;transform:translateX(-105%);visibility:hidden}
 .side h3{font:700 21px/1.2 "Gowun Batang",serif;margin:0 0 10px;color:var(--gold2)}
+.cls{float:right;position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;min-height:44px;margin:-4px 0 6px 10px;padding:0 16px 0 12px;border:0;border-radius:999px;background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;font:700 15px "Gowun Dodum",sans-serif;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.35)}.cls svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
+#bigmap #bmX{width:auto;height:44px;float:none;position:static;margin:0 0 0 auto;font-size:15px;color:#2a1d08}
+@media(max-width:760px){.sopen #mini,.sopen #bagBtn,.sopen #rideOff{display:none!important}}
+#goPop{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;width:min(440px,calc(100% - 20px));background:rgba(20,27,44,.96);border:1px solid var(--gold);border-radius:18px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.45)}#goPop[hidden]{display:none}
+.goh{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 6px}.goh b{font:700 18px/1.2 "Gowun Batang",serif;color:var(--gold2)}.goh .cls{float:none;position:static;margin:0}
+.gog{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gog button{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}.gog button[hidden]{display:none}.gog svg{width:26px;height:26px;flex:none;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .x{float:right;background:none;border:0;font-size:26px;line-height:1;width:44px;height:44px;margin:-10px -10px 0 0;color:var(--mute)}
 .verse{font:700 19px/1.65 "Gowun Batang",serif;margin:4px 0 8px;word-break:keep-all}
 .ref{color:var(--gold);font-size:13px;margin:0 0 14px}
@@ -141,7 +147,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 .greets button:active{background:#33406a}
 </style>
 <div class="side" id="sPray" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>기도</h3>
 <div class="ptop"><div class="breath"></div><div><p class="btxt">천천히 숨을 쉬며 마음속으로 기도해요</p><p class="tm" id="ptime">0:00</p></div></div>
 <div class="pv" id="pverse"></div>
@@ -150,7 +156,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <div class="row"><button class="pri" id="amen">아멘</button></div>
 </div>
 <div class="side" id="sVerse" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>오늘의 말씀</h3>
 <div class="vfor" id="vfor" hidden></div>
 <p class="verse" id="vtext"></p>
@@ -164,19 +170,19 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 </div>
 </div>
 <div class="side" id="sNotes" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>기도 노트</h3>
 <p class="sum" id="nsum"></p>
 <ul class="nl" id="nlist"></ul>
 </div>
 <div class="side" id="sSeat" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>어디에 앉아 기도할까요?</h3>
 <p class="sum">자리에 앉으면 기도 창이 열려요</p>
 <div class="greets" style="grid-template-columns:1fr"><button type="button" id="seatRand">빈자리에 바로 앉기</button><button type="button" id="seatPick">원하는 의자 직접 고르기</button><button type="button" id="seatHere">지금 이 자리에서 기도하기</button></div>
 </div>
 <div class="side" id="sDonate" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>후원 안내</h3>
 <p class="sum" id="dCenter"></p>
 <p class="dintro" id="dIntro"></p>
@@ -187,20 +193,20 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button class="go" id="dRep" type="button">후원 보고 보기</button>
 </div>
 <div class="side" id="sReports" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>후원 보고</h3>
 <p class="sum">센터가 보내 준 월별 사용 내역과 영수증을 올려 둬요.</p>
 <div id="rList"><p class="note">불러오는 중…</p></div>
 </div>
 <div class="side" id="sNotice" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3 id="nTitle"></h3>
 <img id="nImg" class="nimg" alt="" hidden>
 <div id="nBody" class="nbody"></div>
 <a id="nGo" class="go ngo" target="_blank" rel="noopener"></a>
 </div>
 <div class="side" id="sApply" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>후원 공고 신청</h3>
 <p class="sum">도심당의 전광판·식당·공부방에 여러분의 후원 공고를 올려 드려요. 아래 사업계획서를 채워 메일로 보내 주세요.</p>
 <form id="apForm" class="apf" autocomplete="on">
@@ -226,24 +232,25 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 </form>
 </div>
 <div class="side" id="sMenu" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>이달의 식단표</h3>
 <p class="sum" id="mMonth"></p>
 <div id="mBody"></div>
 </div>
 <div class="side" id="sPhotos" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3 id="pTitle">사진</h3>
 <div class="ptabs" id="pTabs"></div>
 <figure class="pbig" id="pBig"><img id="pImg" alt=""><figcaption id="pCap"></figcaption></figure>
 <div class="thumbs" id="pThumbs"></div>
 </div>
 <div class="side" id="sGreet" hidden>
-<button class="x" data-close aria-label="닫기">×</button>
+<button class="cls" data-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>
 <h3>인사하기</h3>
 <p class="sum">고른 인사가 내 양 위에 말풍선으로 떠요</p>
 <div class="greets" id="greets"></div>
 </div>
+<div id="goPop" role="dialog" aria-label="이동하기" hidden><div class="goh"><b>어디로 갈까요?</b><button class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div><div class="gog"><button type="button" data-go="r"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M5 3v6M9 3v6"/><path d="M16 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg>식당</button><button type="button" data-go="s"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg>공부방</button><button type="button" data-go="g"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M12 3v5M9 11l3-3 3 3"/><path d="M5 15h14"/></svg>뽑기방</button><button type="button" data-go="f"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진관</button></div></div>
 <div id="fade"></div>
 </div>
 
@@ -260,14 +267,11 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 </style>
 <nav class="rail" id="rail" aria-label="행동">
 <button class="main" data-a="enterC" data-sc="p"><svg viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11"/><path d="M9.5 21v-5a2.5 2.5 0 0 1 5 0v5"/><path d="M12 1.5v4M10.3 3h3.4"/></svg>예배당</button>
-<button data-a="enterR" data-sc="p"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M5 3v6M9 3v6"/><path d="M16 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg>식당</button>
-<button data-a="enterS" data-sc="p"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg>공부방</button>
+<button data-a="go" data-sc="p r s g f"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>이동하기</button>
 <button class="main" data-a="donate" data-sc="r s"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>후원 안내</button>
 <button data-a="reports" data-sc="r s"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>후원 보고</button>
 <button data-a="menu" data-sc="r"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>식단표</button>
 <button data-a="photos" data-sc="r s"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>사진 보기</button>
-<button data-a="enterG" data-sc="p"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M12 3v5M9 11l3-3 3 3"/><path d="M5 15h14"/></svg>뽑기방</button>
-<button data-a="enterF" data-sc="p"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진관</button>
 <button data-a="play" data-sc="g"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M12 3v5M9 11l3-3 3 3"/><path d="M5 15h14"/></svg>뽑기 하기</button>
 <button data-a="shoot" data-sc="f"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진 찍기</button>
 <button data-a="wall" data-sc="f"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>사진 벽</button>
@@ -300,7 +304,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button id="rideOff" hidden>트레일에서 내리기</button>
 <canvas id="mini" width="264" height="264" hidden aria-label="미니맵 · 누르면 전체 지도"></canvas>
 <button id="bagBtn" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 9h14l1 11H4z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>내 소품</button>
-<div id="bigmap" hidden><div class="bmw"><div class="bmh"><b>도심당 지도</b><span>누른 곳으로 걸어가요</span><button id="bmX" aria-label="닫기">×</button></div><canvas id="bigCv"></canvas></div></div>
+<div id="bigmap" hidden><div class="bmw"><div class="bmh"><b>도심당 지도</b><span>누른 곳으로 걸어가요</span><button id="bmX" class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div><canvas id="bigCv"></canvas></div></div>
 <style>
 #rideOff{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;border:0;border-radius:999px;padding:10px 18px;font:700 15px "Gowun Dodum",sans-serif;background:#f2c46d;color:#2a2e35;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #mini{position:absolute;top:10px;right:10px;width:132px;height:132px;border-radius:14px;background:rgba(14,20,34,.78);border:1px solid rgba(242,210,138,.45);z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
@@ -316,7 +320,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="content.js"></script>
-<script src="hymns.js?v=1222d"></script>
+<script src="hymns.js?v=1222e"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -357,8 +361,12 @@ $('greets').innerHTML=GREETS.map((g,i)=>`<button type="button" data-i="${i}">${g
 function saveStats(){LS.set('stats',stats);renderStats()}
 function renderStats(){$('mine').innerHTML=`오늘 기도 <b>${stats.todayN|0}</b>번 · 함께한 날 <b>${Math.max(1,stats.days|0)}</b>일`}
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
-function openS(id){document.querySelectorAll('.side').forEach(s=>{if(s.id!==id&&!s.hidden)closeS(s.id)});$(id).hidden=false}
-function closeS(id){$(id).hidden=true;if(id==='sPray')endPray(false)}
+const PANEL={verse:['sVerse'],menu:['sMenu'],photos:['sPhotos'],donate:['sDonate'],reports:['sReports'],greet:['sGreet'],pray:['sPray','sSeat'],go:['goPop'],dress:['dressOv'],wall:['wallOv'],shoot:['boothOv'],play:['clawOv']};
+const shown=id=>{const e=$(id);return !!e&&!e.hidden};
+function panelSync(){document.body.classList.toggle('sopen',[...document.querySelectorAll('.side')].some(s=>!s.hidden));document.querySelectorAll('#rail button').forEach(b=>{const p=PANEL[b.dataset.a];if(p)b.classList.toggle('on',p.some(shown))})}
+function openS(id){document.querySelectorAll('.side').forEach(s=>{if(s.id!==id&&!s.hidden)closeS(s.id)});$('goPop').hidden=true;$(id).hidden=false;panelSync()}
+function closeS(id){$(id).hidden=true;if(id==='sPray')endPray(false);panelSync()}
+function closeGo(){$('goPop').hidden=true;panelSync()}
 document.querySelectorAll('.side').forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeS(s.id)}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.side:not([hidden])').forEach(s=>closeS(s.id))});
 
@@ -549,7 +557,7 @@ function heart(){if(needEnter())return;me.emo=(me.emo|0)+1;fx.hearts(me.x,me.y+1
 $('seatRand').onclick=()=>{$('sSeat').hidden=true;fx.seatRandom()};
 $('seatPick').onclick=()=>{$('sSeat').hidden=true;pickMode=true;toast('앉고 싶은 의자를 눌러 주세요')};
 $('seatHere').onclick=()=>{$('sSeat').hidden=true;beginPray()};
-const ACTS_UI={enterG(){if(needEnter())return;fx.goRoom('g')},enterF(){if(needEnter())return;fx.goRoom('f')},play(){if(needEnter())return;goUse('face')},shoot(){if(needEnter())return;goUse('b1')},wall(){if(needEnter())return;goUse('wall')},dress:()=>{if(window.DSD&&DSD.openDress)DSD.openDress()},
+const ACTS_UI={go(){if(needEnter())return;document.querySelectorAll('.side').forEach(s=>{if(!s.hidden)closeS(s.id)});$('goPop').hidden=false;panelSync()},enterG(){if(needEnter())return;fx.goRoom('g')},enterF(){if(needEnter())return;fx.goRoom('f')},play(){if(needEnter())return;goUse('head')},shoot(){if(needEnter())return;goUse('b1')},wall(){if(needEnter())return;goUse('wall')},dress:()=>{if(window.DSD&&DSD.openDress)DSD.openDress()},
  enterR(){if(needEnter())return;fx.goRoom('r')},enterS(){if(needEnter())return;fx.goRoom('s')},
  donate:()=>openDonate(),mural:()=>{if(window.openMural)openMural()},reports:()=>openReports(),menu:()=>openMenu(),photos(){openPhotos(me.sc==='r'?'meal':'study',0)},
  enterC(){if(needEnter())return;fx.enter()},exitC(){if(needEnter())return;fx.exit()},
@@ -557,8 +565,9 @@ const ACTS_UI={enterG(){if(needEnter())return;fx.goRoom('g')},enterF(){if(needEn
  pray:startPray,candle:lightCandle,bell(){if(needEnter())return;bell()},hymn(){if(needEnter())return;hymn('voice')},inst(){if(needEnter())return;hymn('inst')},
  verse:showVerse,notes(){renderNotes();openS('sNotes')}
 };
-$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
-function setRail(){if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall()}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();if(window.muralOpen&&window.muralOpen()){closeMural();if(b.dataset.a==='mural')return}const mine=PANEL[b.dataset.a]||[],same=mine.some(shown);$('bigmap').hidden=true;document.querySelectorAll('.ov').forEach(o=>{if(!o.hidden){const x=o.querySelector('.exit');x&&x.click()}});if(b.dataset.a!=='go')$('goPop').hidden=true;if(same){mine.forEach(i=>{if(!shown(i))return;$(i).classList.contains('side')?closeS(i):$(i).hidden=true});panelSync();return}setTimeout(panelSync,60);ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
+$('goPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeGo();if(b.dataset.go)fx.goRoom(b.dataset.go)});
+function setRail(){$('goPop').hidden=true;document.querySelectorAll('#goPop [data-go]').forEach(b=>{b.hidden=b.dataset.go===me.sc});if(me.sc!=='p')me.ride=false;if(window.updRide)updRide();if(window.updMini)updMini();if(me.sc!=='p'&&window.muralOpen&&window.muralOpen())closeMural();document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&!b.dataset.sc.split(' ').includes(me.sc)});$('place').textContent=me.sc==='c'?'도심당 예배당':me.sc==='r'?'식당':me.sc==='s'?'공부방':me.sc==='g'?'뽑기방':me.sc==='f'?'사진관':'만남의 광장';if(me.sc==='f'&&window.DSD&&DSD.loadWall)DSD.loadWall();panelSync()}
 
 /* ================= who is here now: Supabase (own site) or Claude room (artifact) ================= */
 let room=null,peers=[],lastPres=0,presTimer=null,NET='solo';
@@ -1353,18 +1362,13 @@ function makeFun(R,kind){B=R;const S=R.scene,isG=kind==='g',W=9,D=8,H=5.8,anims=
  const ids=sl=>Object.keys(ACC).filter(i=>ACC[i].slot===sl);
  if(isG){
   const cab=(g,c,h)=>{const m=M(c,{roughness:.35,metalness:.15});box(2.3,h,1.7,m,0,h/2,0,g);box(2.1,.1,.5,dk,0,h+.02,.75,g);mesh(new T.SphereGeometry(.12,14,10),M('#e0332f',{roughness:.3}),.6,h+.14,.8,g);return m};
-  /* 머리: 집게 */
-  {const g=put('head',-5.4,-6.7,0,'#ff6fae'),m=cab(g,'#e0629c',1.15);box(2.3,.35,1.7,m,0,3.2,0,g);[[-1.1,-.8],[1.1,-.8],[-1.1,.8],[1.1,.8]].forEach(([x,z])=>box(.08,1.9,.08,wh,x,2.1,z,g));const gl=new T.Mesh(new T.BoxGeometry(2.15,1.85,1.55),glass);gl.position.y=2.1;g.add(gl);
-   ids('head').forEach((id,i)=>toy(g,id,-.75+(i%4)*.5,1.42,-.4+Math.floor(i/4)*.65,.5));const cl=new T.Group();g.add(cl);cyl(.02,.02,.7,wh,0,.35,0,cl);mesh(new T.SphereGeometry(.1,12,8),goldM,0,0,0,cl);for(let i=0;i<3;i++){const a=i*2.09,b=box(.04,.34,.04,wh,Math.cos(a)*.12,-.18,Math.sin(a)*.12,cl);b.rotation.z=Math.cos(a)*.4;b.rotation.x=-Math.sin(a)*.4}anims.push(t=>cl.position.set(Math.sin(t*.7)*.7,2.35,Math.cos(t*.5)*.4));sign(g,'머리','집게 뽑기','#ff8fc0',2.3,.95,0,3.9,.5);hitBox(g,2.4,4.4,1.8,2.2,'m:head')}
-  /* 얼굴: 돌림판 */
-  {const g=put('face',0,-6.9,0,'#4fd8ff');box(1.6,.3,1.2,dk,0,.15,0,g);box(.3,1.6,.3,dk,0,1,-.1,g);const wt=canvasTex(512,512,(x)=>{const c=['#ff6f9f','#fff2c0','#4fb0f0','#fff2c0','#ffd23f','#fff2c0','#5fc08a','#fff2c0'];for(let i=0;i<8;i++){x.fillStyle=c[i];x.beginPath();x.moveTo(256,256);x.arc(256,256,250,i*Math.PI/4,(i+1)*Math.PI/4);x.fill()}});const w=cyl(1.25,1.25,.12,M('#2a3a6a'),0,2.35,0,g,null,40);w.rotation.x=Math.PI/2;const f=new T.Mesh(new T.CircleGeometry(1.18,40),new T.MeshBasicMaterial({map:wt}));f.position.set(0,2.35,.075);g.add(f);anims.push(t=>f.rotation.z=t*.5);
-   ids('face').forEach((id,i)=>toy(g,id,Math.cos(i*2.09+1.57)*.68,2.35+Math.sin(i*2.09+1.57)*.68,.2,.62));const ar=mesh(new T.ConeGeometry(.12,.3,12),M('#e0332f'),0,3.62,.15,g);ar.rotation.x=Math.PI;sign(g,'얼굴','돌림판','#4fd8ff',2.3,.95,0,4.35,.2);hitBox(g,2.7,4.7,1.5,2.35,'m:face')}
-  /* 목: 선물상자 */
-  {const g=put('neck',5.4,-6.7,0,'#ffd23f');box(2.5,.9,1.4,M('#c98a2a',{roughness:.5}),0,.45,0,g);box(2.5,2.4,.12,M('#8a5a1e'),0,2.1,-.7,g);[-.8,0,.8].forEach((x,i)=>{const c=['#e0627a','#4f8fd0','#57a878'][i];box(.6,.5,.6,M(c),x,1.15,.1,g);const l=box(.66,.14,.66,M(c),x,1.46,.1,g);box(.12,.56,.62,wh,x,1.16,.1,g);[-1,1].forEach(s=>{const b=mesh(new T.SphereGeometry(.1,10,8),wh,x+s*.1,1.6,.1,g);b.scale.y=.6});anims.push(t=>l.position.y=1.46+Math.max(0,Math.sin(t*2-i*2.1))*.12)});ids('neck').forEach((id,i)=>toy(g,id,-.75+(i%3)*.75,2.85-Math.floor(i/3)*.62,-.45,.52));sign(g,'목','선물상자','#ffd23f',2.3,.95,0,3.9,-.3);hitBox(g,2.6,4.4,1.6,2.2,'m:neck')}
-  /* 몸·손: 타이밍 */
-  {const g=put('body',-7.9,-1.2,Math.PI/2,'#ff9f40'),m=cab(g,'#e0862a',1.15);box(2.3,2.5,.5,m,0,2.4,-.6,g);const lit=[];for(let i=0;i<9;i++)lit.push(box(.17,.34,.06,new T.MeshBasicMaterial({color:'#4a2c10'}),-.88+i*.22,1.7,-.32,g));anims.push(t=>{const k=Math.round((Math.sin(t*2)+1)*4);lit.forEach((q,i)=>q.material.color.set(i===k?'#ffffff':i===4?'#5fe08a':'#4a2c10'))});ids('body').forEach((id,i)=>toy(g,id,-.8+(i%4)*.53,3.25-Math.floor(i/4)*.68,-.15,.56));sign(g,'몸 · 손','멈춰 뽑기','#ffb060',2.3,.95,0,4.25,-.4);hitBox(g,2.4,4.7,1.8,2.35,'m:body')}
-  /* 털 장식: 캡슐 */
-  {const g=put('fur',7.9,-1.2,-Math.PI/2,'#7fe0a8');box(1.7,1.35,1.4,M('#3f9d78',{roughness:.35}),0,.68,0,g);const kn=cyl(.28,.28,.1,wh,-.35,.8,.74,g,null,24);kn.rotation.x=Math.PI/2;const hd=box(.46,.1,.08,goldM,-.35,.8,.82,g);anims.push(t=>hd.rotation.z=t*.8);box(.5,.45,.05,dk,.42,.6,.71,g);const gl=new T.Mesh(new T.SphereGeometry(1.05,28,20),glass);gl.position.y=2.2;g.add(gl);cyl(.6,.85,.16,M('#2f7a5c'),0,3.2,0,g);const fi=ids('fur');for(let i=0;i<26;i++){const a=i*2.4,l=Math.floor(i/9),r=[.72,.78,.55][l]*Math.sqrt((i%9+.6)/9.4);mesh(new T.SphereGeometry(.17,12,10),M(['#ff8fb8','#ffd86b','#7fd4ff','#9fe0b0','#c9a6ff'][i%5],{roughness:.3}),Math.cos(a)*r,1.55+l*.3,Math.sin(a)*r,g)}fi.slice(0,6).forEach((id,i)=>toy(g,id,-.5+(i%3)*.5,2.65-Math.floor(i/3)*.1,.3-Math.floor(i/3)*.5,.34));sign(g,'털 장식','캡슐 뽑기','#7fe0a8',2.3,.95,0,3.95,0);hitBox(g,2.4,4.5,1.8,2.25,'m:fur')}
+  /* 부위별 집게 뽑기 기계 5대 */
+  const claw=(k,x,z,ry,neon,col,label,top)=>{const g=put(k,x,z,ry,neon),m=cab(g,col,1.15);box(2.3,.35,1.7,m,0,3.2,0,g);[[-1.1,-.8],[1.1,-.8],[-1.1,.8],[1.1,.8]].forEach(([a,b])=>box(.08,1.9,.08,wh,a,2.1,b,g));const gl=new T.Mesh(new T.BoxGeometry(2.15,1.85,1.55),glass);gl.position.y=2.1;g.add(gl);box(2.2,1.9,.04,M(neon,{roughness:.8}),0,2.1,-.8,g);
+   const p=ids(k);for(let i=0;i<9;i++)toy(g,p[i%p.length],-.72+(i%3)*.72,1.42,-.45+Math.floor(i/3)*.48,.52);
+   const cl=new T.Group();g.add(cl);cyl(.02,.02,.7,wh,0,.35,0,cl);mesh(new T.SphereGeometry(.1,12,8),goldM,0,0,0,cl);for(let i=0;i<3;i++){const a=i*2.09,b=box(.04,.34,.04,wh,Math.cos(a)*.12,-.18,Math.sin(a)*.12,cl);b.rotation.z=Math.cos(a)*.4;b.rotation.x=-Math.sin(a)*.4}const ph=x*.7;anims.push(t=>cl.position.set(Math.sin(t*.7+ph)*.7,2.4,Math.cos(t*.5+ph)*.4));
+   cyl(.05,.05,.3,dk,-.45,1.3,.8,g);mesh(new T.SphereGeometry(.1,12,8),M(neon),-.45,1.48,.8,g);box(.7,.4,.05,dk,.55,.45,.86,g);
+   sign(g,label,'집게 뽑기',neon,2.3,.95,0,3.9,.5);const tp=toy(g,top,0,4.75,.3,.75);anims.push(t=>tp.rotation.y=Math.sin(t*.8+ph)*.6);hitBox(g,2.4,4.9,1.8,2.45,'m:'+k)};
+  claw('head',-5.4,-6.7,0,'#ff8fc0','#e0629c','머리','crown');claw('face',0,-6.9,0,'#4fd8ff','#2f86b8','얼굴','sunglass');claw('neck',5.4,-6.7,0,'#ffd23f','#c98a2a','목','scarf');claw('body',-7.9,-1.2,Math.PI/2,'#ffb060','#d9742a','몸 · 손','gift');claw('fur',7.9,-1.2,-Math.PI/2,'#7fe0a8','#3f9d78','털 장식',ids('fur')[0]);
   const tl=new T.Mesh(new T.PlaneGeometry(6.4,.8),new T.MeshBasicMaterial({map:textTex('도심당 뽑기방 · 하루 3번 무료',768,96,'700 52px "Gowun Dodum",sans-serif','#ffe9a8','#1d1838')}));tl.position.set(0,H-.35,-D+.08);S.add(tl);tl.scale.setScalar(.8);
  }else{
   /* 사진 부스 3개 */
@@ -1505,7 +1509,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(d/pinch0,c.radBase*.4,c.radBase*4);placeCam();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.moved=true;
  if(drag.moved){c.az=drag.az-dx*.002;c.el=clamp(drag.el+dy*.0017,me.sc==='p'?.08:.12,1.2);placeCam()}});
-function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved)tap(e);drag=null;pinch0=0}}
+function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved){if(shown('goPop'))closeGo();else tap(e)};drag=null;pinch0=0}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(c.rad*(1+e.deltaY*.001),c.radBase*.4,c.radBase*4);placeCam()},{passive:false});
 
@@ -1742,7 +1746,7 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222c"></script>
-<script src="alley.js?v=1222c"></script>
+<script src="mural.js?v=1222e"></script>
+<script src="alley.js?v=1222e"></script>
 </body>
 </html>

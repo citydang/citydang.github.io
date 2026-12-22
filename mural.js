@@ -29,7 +29,7 @@ const css=document.createElement('style');css.textContent=`
 .mhd{display:flex;align-items:center;gap:10px;padding:6px 10px 6px;border-bottom:1px solid var(--line)}
 .mhd h3{margin:0;font:700 18px/1.2 "Gowun Batang",serif;color:var(--gold2)}
 .mhd .sub{font-size:13px;color:var(--mute)}.mhd .bar{height:6px;border-radius:9px;background:#26304a;overflow:hidden;margin-top:5px;width:min(260px,46vw)}.mhd .bar i{display:block;height:100%;background:linear-gradient(90deg,#d9ad55,#f2d28a)}
-.mhd .sp{flex:1}.mhd .x{margin:0}
+.mhd .sp{flex:1}.mhd .cls{float:none;position:static;margin:0;flex:none}
 .mtabs{display:flex;gap:6px;flex-wrap:wrap}.mtabs button{background:#141c2e;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13.5px;min-height:36px}
 .mbody{flex:1;min-height:0;display:flex}
 .mwrap{position:relative;flex:1;min-width:0;touch-action:none;overflow:hidden;background:#0c1120}
@@ -63,6 +63,7 @@ const css=document.createElement('style');css.textContent=`
 .mbusy{opacity:.6;pointer-events:none}
 .biz{margin-top:4px}.biz summary{cursor:pointer;display:inline}
 .mcard .legal2{font-size:12px;color:var(--mute);line-height:1.6;margin-top:10px}.mcard .legal2 a{color:var(--mute)}
+@media(max-width:560px){.mhd{flex-wrap:wrap}.mtabs{order:5;width:100%}.mtabs button{flex:1}}
 @media(max-height:460px){.mhd .bar{display:none}.mtabs button{padding:5px 10px;min-height:32px}}
 `;document.head.appendChild(css);
 
@@ -70,7 +71,7 @@ const view=$$('view');
 const ov=document.createElement('div');ov.id='mural';ov.hidden=true;ov.innerHTML=`
 <div class="mhd"><div><h3 id="mTitle">벽화</h3><div class="sub" id="mSub"></div><div class="bar"><i id="mBar" style="width:0"></i></div></div><div class="sp"></div>
 <div class="mtabs"><button data-m="info">안내</button><button data-m="lookup">주문 조회</button><button data-m="settle">벽화 정산</button></div>
-<button class="x" id="mClose" aria-label="닫기">×</button></div>
+<button class="cls" id="mClose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div>
 <div class="mbody"><div class="mwrap" id="mWrap"><canvas id="mCv"></canvas>
 <div class="mzoom"><button id="mZin" aria-label="확대">+</button><button id="mZout" aria-label="축소">−</button><button id="mZfit" aria-label="전체 보기" style="font-size:14px">전체</button></div>
 <div class="mtip" id="mTip" hidden></div></div></div>
