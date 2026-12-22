@@ -136,6 +136,7 @@ const endP=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(g0&&!g
 wrap.addEventListener('pointerup',endP);wrap.addEventListener('pointercancel',endP);
 function tapCell(px,py){if(!season)return;const sz=vs.base*vs.s,u=(px-vs.tx)/sz,v=(py-vs.ty)/sz;const tip=$$('mTip');if(u<0||v<0||u>=1||v>=1){tip.hidden=true;return}
   const g=season.grid,x=Math.floor(u*g),y=Math.floor(v*g),i=y*g+x,c=cells.get(i);
+  if(c&&c.status==='pending'&&!sel.has(i)){tip.innerHTML=`<b>가로 ${x+1} · 세로 ${y+1}</b><br>결제 대기 중인 칸이에요<br><span style="opacity:.75">10분 안에 결제되지 않으면 다시 고를 수 있어요</span>`;tip.hidden=false;return}
   if(c&&c.status==='sold'){const w=WL(c.sheep);tip.innerHTML=`<b>가로 ${x+1} · 세로 ${y+1}</b><br>${esc(mdK(c.sold_on))} 구매 · <i style="background:${w.body}"></i>${esc(w.n)}`;tip.hidden=false;return}
   tip.hidden=true;
   if(c&&c.status==='pending'){tw(0,'다른 분이 결제 중인 칸이에요');return}
