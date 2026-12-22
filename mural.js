@@ -86,16 +86,17 @@ function legalHTML(){const b=BIZ,v=x=>x?esc(x):'준비 중';return `<a href="ter
 
 
 /* ---------- 데이터 ---------- */
-function loadImage(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{img=im;const c=document.createElement('canvas');c.width=c.height=1200;const g=c.getContext('2d');g.fillStyle='#f3f0ea';g.fillRect(0,0,1200,1200);g.globalAlpha=.55;g.filter='grayscale(1) contrast(.7) brightness(1.18)';g.drawImage(im,0,0,1200,1200);grey=c;res()};im.onerror=()=>res();im.src=src})}
+function loadImage(src){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{img=im;const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#f3f0ea';g.fillRect(0,0,1024,1024);g.globalAlpha=.55;g.filter='grayscale(1) contrast(.7) brightness(1.18)';g.drawImage(im,0,0,1024,1024);grey=c;res()};im.onerror=()=>res();im.src=src})}
 async function loadSeason(){
   if(DB){try{const {data,error}=await DB.from('mural_seasons').select('*').eq('status','active').order('id',{ascending:false}).limit(1);if(!error&&data&&data[0])season=data[0]}catch(e){}}
   if(!season)season={id:null,title:MC.title,starts_on:MC.starts,ends_on:MC.ends,grid:MC.grid,image_url:MC.image,price:MC.price,offline:true};
-  await loadImage(season.image_url);await loadCells();redraw();
+  await loadImage(season.image_url);cellSig='';await loadCells();if(!cellSig)redraw();
 }
+let cellSig='';
 async function loadCells(){
   if(!DB||!season||!season.id)return;
   try{const {data,error}=await DB.from('mural_cells_public').select('idx,status,sheep,sold_on').eq('season_id',season.id).limit(5000);if(error)return;
-    const cut=new Date(Date.now()+9*3600e3-365*864e5).toISOString().slice(0,10);cells=new Map(data.filter(r=>r.status!=='sold'||r.sold_on>cut).map(r=>[r.idx,r]));[...sel].forEach(i=>{if(cells.has(i))sel.delete(i)});redraw()}catch(e){}
+    const cut=new Date(Date.now()+9*3600e3-365*864e5).toISOString().slice(0,10);const sg=JSON.stringify(data)+cut;if(sg===cellSig)return;cellSig=sg;cells=new Map(data.filter(r=>r.status!=='sold'||r.sold_on>cut).map(r=>[r.idx,r]));[...sel].forEach(i=>{if(cells.has(i))sel.delete(i)});redraw()}catch(e){}
 }
 async function checkAdmin(){if(!DB)return;try{const {data:{session}}=await DB.auth.getSession();if(!session)return;adminToken=session.access_token;const {data}=await DB.rpc('dsd_is_admin');isAdmin=!!data}catch(e){}}
 function inPeriod(){if(!season||season.offline)return false;const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return season.status!=='ended'&&t>=season.starts_on&&t<=season.ends_on}
@@ -112,7 +113,8 @@ function render(ctx,S,o){
   if(o&&o.hl&&o.hl.size){ctx.strokeStyle='#ff3b6b';ctx.lineWidth=Math.max(2.5,cs*.16);o.hl.forEach(i=>{const x=i%g,y=(i/g|0);ctx.strokeRect(x*cs+2,y*cs+2,cs-4,cs-4)})}
 }
 const off=document.createElement('canvas');off.width=off.height=1500;
-function redraw(){if(!season)return;render(off.getContext('2d'),1500,{sel,hl});drawPanel();draw3D();updHead();updFoot()}
+/* 벽화 화면이 닫혀 있으면 3D 그림만 새로 그려요 */
+function redraw(){if(!season)return;if(!ov.hidden){render(off.getContext('2d'),1500,{sel,hl});drawPanel()}draw3D();updHead();updFoot()}
 function updHead(){const n=soldN(),T2=season.grid*season.grid;$$('mTitle').textContent=season.title;$$('mSub').textContent=`${md(season.starts_on)}~${md(season.ends_on)} · ${n.toLocaleString()}/${T2.toLocaleString()}칸`+(season.offline?' · 연결 대기 중':inPeriod()?'':' · 판매 기간이 아니에요');$$('mBar').style.width=(n/T2*100).toFixed(1)+'%'}
 function updFoot(){const n=sel.size,p=season?season.price:1000;$$('mSum').innerHTML=n?`선택 <b>${n}칸</b> · 합계 <b>${won(n*p)}</b>`:`빈 칸을 눌러 고르세요 · 1칸 ${won(p)} · 이용 기간 1년`;$$('mBuy').disabled=!n;$$('mClear').disabled=!n}
 
@@ -266,5 +268,6 @@ async function handleReturn(){const q=new URLSearchParams(location.search),m=q.g
   else if(m==='fail'&&orderId&&DB){try{await DB.rpc('mural_release',{p_order:orderId})}catch(e){}openMural();tw(0,'결제를 취소했어요. 고른 칸의 잠금을 풀었어요')}}
 
 /* ---------- 시작 ---------- */
-build3D();buildGarden();loadSeason().then(handleReturn);poll=setInterval(loadCells,60000);
+build3D();window.DSD_GARDEN&&(DSD_GARDEN.onBuild=buildGarden);
+const go=()=>loadSeason().then(handleReturn);/mural=/.test(location.search)?go():window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):setTimeout(go,600);poll=setInterval(loadCells,60000);
 })();

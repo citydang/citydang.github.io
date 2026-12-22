@@ -160,7 +160,7 @@ G.build=ctx=>{
  for(let i=0;i<2;i++)pet(cow(),58,19,28,84.6,88,.5,{});
  ['#ffffff','#c9a27e','#e4dcd2'].forEach(c=>pet(rab(c),59,10.5,16.5,77.2,80.8,1.5,{hop:1}));
  /* 동물농장 단계마다 식구가 늘어요 */
- let kin=1;Y.more=l=>{while(kin<l){kin++;pet(hen(['#ffffff','#b5714a','#f3dcae','#e8b04a'][kin-2]),56,18,28,77.6,80.6,.9,{peck:1});if(kin===2)pet(duck(),57,12.6,15.4,82.6,85.4,.4,{y:-.1});if(kin===3||kin===5)pet(cow(),58,19,28,84.6,88,.5,{});if(kin===4)pet(rab('#8a6a52'),59,10.5,16.5,77.2,80.8,1.5,{hop:1})}};
+ let kin=1;Y.more=l=>{while(kin<l){kin++;pet(hen(['#ffffff','#b5714a','#f3dcae','#e8b04a','#ffffff','#d9a441'][kin-2]),56,18,28,77.6,80.6,.9,{peck:1});if(kin===2)pet(duck(),57,12.6,15.4,82.6,85.4,.4,{y:-.1});if(kin===3||kin===5)pet(cow(),58,19,28,84.6,88,.5,{});if(kin===4)pet(rab('#8a6a52'),59,10.5,16.5,77.2,80.8,1.5,{hop:1})}};
  /* 나비 */
  Y.flies=[];for(let i=0;i<9;i++){const g=new T.Group(),mt=new T.MeshBasicMaterial({color:['#ffd84f','#ffffff','#ff9fc0'][i%3],side:T.DoubleSide});[-1,1].forEach(q=>{const w=new T.Mesh(new T.CircleGeometry(.16,8).rotateX(-Math.PI/2).translate(q*.13,0,0),mt);g.add(w)});S.add(g);Y.flies.push({g,cx:(R()-.5)*34,cz:-16+R()*50,p:R()*6})}
 
@@ -241,7 +241,7 @@ G.build=ctx=>{
   Y.pets.forEach((h,i)=>{h.w-=dt;if(h.w<0||h.tx==null){h.w=2+Math.random()*5;h.tx=h.a[0]+Math.random()*(h.a[1]-h.a[0]);h.tz=h.a[2]+Math.random()*(h.a[3]-h.a[2])}const dx=h.tx-h.x,dz=h.tz-h.z,d=Math.hypot(dx,dz);
    if(d>.1){h.x+=dx/d*dt*h.v;h.z+=dz/d*dt*h.v;const w=Math.atan2(dx,dz)-h.m.rotation.y;h.m.rotation.y+=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*4);h.m.position.set(h.x,(h.y||0)+(h.hop?Math.abs(Math.sin(t*7+i))*.28:h.y?Math.sin(t*2+i)*.03:Math.abs(Math.sin(t*(h.v>.7?9:4)+i))*.05),h.z);h.m.rotation.x=0}else{h.m.position.y=h.y||0;h.m.rotation.x=h.peck?Math.max(0,Math.sin(t*5+i))*.5:0}});
   Y.flies.forEach((f,i)=>{const a=t*.35+f.p;f.g.position.set(f.cx+Math.sin(a*1.3)*5,1.5+Math.sin(a*3.1)*.6,f.cz+Math.cos(a)*5);f.g.rotation.y=a*2;const w=Math.sin(t*13+i)*.9;f.g.children[0].rotation.z=-w;f.g.children[1].rotation.z=w})};
- G.Y=Y;Y.sync();return Y};
+ G.Y=Y;Y.sync();if(G.onBuild)G.onBuild();return Y};
 
 /* ---------- 지도 ---------- */
 G.drawMap=(x,X,Z,sc,full,label)=>{const rc=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(X(a),Z(b),w*sc,h*sc)},dot=(c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(X(a),Z(b),r*sc,0,7);x.fill()};
@@ -258,7 +258,7 @@ const css=document.createElement('style');css.textContent=`
 #gdPop p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mute);word-break:keep-all}#gdPop p b{color:var(--ink)}
 .gdg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}.gdg button,.gdg div{display:grid;justify-items:center;align-content:start;gap:1px;min-height:96px;padding:5px 2px 7px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.25;box-sizing:border-box}.gdg img{width:56px;height:56px}.gdg small{color:var(--gold2);font-size:12.5px}.gdg button:active{transform:scale(.97)}
 .gdg.g3{grid-template-columns:repeat(3,1fr)}.gdh{margin:4px 2px 7px;color:var(--gold2);font:700 16px "Gowun Batang",serif}#gdPop .gdl .gdz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Gowun Dodum",sans-serif;padding:5px 9px 5px 5px;min-height:56px}.gdz small{font-weight:400}.gdz.ok small{color:var(--gold2)}.rail button[data-sc~="y"]{min-width:56px}
-.gdc{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;color:var(--ink)}.gdc input{width:22px;height:22px;accent-color:#d9ad55}
+#gdPop .gdt.two{grid-template-columns:1fr 1fr}.gdc{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;color:var(--ink)}.gdc input{width:22px;height:22px;accent-color:#d9ad55}
 .gdn{display:flex;align-items:center;gap:12px;margin-bottom:10px}.gdn img{width:74px;height:74px;border-radius:14px;background:rgba(143,192,99,.28);flex:none}.gdn div{flex:1;min-width:0}.gdn b{display:block;font:700 18px "Gowun Batang",serif;color:var(--gold2);margin-bottom:6px}.gdn em{font-style:normal;font-size:14px;color:var(--ink)}
 .gdb{height:10px;border-radius:9px;background:#0e1424;overflow:hidden;margin-bottom:6px}.gdb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7ccf5a,#f2c46d)}
 .gdr{display:flex;gap:8px;flex-wrap:wrap}.gdr button{flex:1 1 120px;min-height:48px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Gowun Dodum",sans-serif;padding:0 10px}.gdr .pri{border:0;background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08}.gdr .sm{flex:0 1 auto;font-weight:400;font-size:14px;color:var(--mute)}
@@ -266,7 +266,7 @@ const css=document.createElement('style');css.textContent=`
 @media(max-width:360px){.gdg{gap:5px}.gdg img{width:46px;height:46px}.gdg button{font-size:13px}}
 `;document.head.appendChild(css);
 const pop=document.createElement('div');pop.id='gdPop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','내 텃밭');$('goPop').after(pop);
-let view=null,all=false;
+let view=null,all=true;
 const XB='<button class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>';
 const toast=s=>window.DSD&&DSD.toast(s),sync=()=>{G.Y.sync()};
 const sparkle=i=>{const o=G.Y.plots[i];if(G.fx)G.fx(o.x,1.3,o.z,7)};
@@ -285,24 +285,24 @@ function refresh(){if(!view||view.k!=='plot')return;const d=load(),q=d.p[view.i]
  const K=CROPS[q.c],pt=K.k==='pet';$('gdMsg').textContent=pt?(r?`${K.n} 선물을 준비했어요`:dr?`배가 고파요. 먹이를 주면 ${dur(T0-g)} 뒤에 ${K.n} 선물을 줘요`:`${K.n} 선물까지 ${dur(T0-g)}`):r?(K.k?'열매가 다 익었어요. 수확해 주세요':'다 자랐어요. 수확해 주세요'):dr?'흙이 말라서 쉬고 있어요. 물을 주면 다시 자라요':(K.k?'열매가 익기까지 ':'다 자라기까지 ')+dur(T0-g)+(T0-g>WET-(now-q.w)?' · 물은 '+dur(WET-(now-q.w))+' 뒤에 필요해요':'');
  const th=thirsty(q,now),sig=[r,dr,th].join();if(sig===view.sig)return;view.sig=sig;const a=$('gdAct');a.innerHTML='';const i=view.i;
  const add=(t,c,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c;b.onclick=f;a.append(b)};
- if(r)add(pt?K.n+' 받기':'수확하기','pri',()=>harvest([i]));if(r){const m=count(d,ripe);if(m>1)add(`모두 수확 (${m})`,'',()=>harvest())}if(!r){if(th)add(pt?'먹이 주기':'물 주기','pri',()=>water([i]));else add(pt?'쓰다듬기':'흙이 촉촉해요','',()=>{if(pt){if(G.love)G.love(G.Y.plots[i]);toast(K.who+'가 좋아해요'.replace('가',K.who==='닭'?'이':'가'))}else toast('아직 촉촉해요. 나중에 와서 물을 주세요')});if(!K.k)add('뽑아내기','sm',()=>{if(view.sure){const e=load();e.p[i]=null;store(e);sync();G.close();toast('밭을 비웠어요')}else{view.sure=1;toast('한 번 더 누르면 뽑아내요. 되돌릴 수 없어요')}})}
+ if(r)add(pt?K.n+' 받기':'수확하기','pri',()=>harvest([i]));if(r){const m=count(d,ripe);if(m>1)add(`일괄 수확 (${m})`,'',()=>harvest());if(!K.k)add('일괄 수확하고 같은 작물 심기','',()=>harvest(null,true))}if(!r){if(th)add(pt?'먹이 주기':'물 주기','pri',()=>water([i]));else add(pt?'쓰다듬기':'흙이 촉촉해요','',()=>{if(pt){if(G.love)G.love(G.Y.plots[i]);toast(K.who+'가 좋아해요'.replace('가',K.who==='닭'?'이':'가'))}else toast('아직 촉촉해요. 나중에 와서 물을 주세요')});if(!K.k)add('뽑아내기','sm',()=>{if(view.sure){const e=load();e.p[i]=null;store(e);sync();G.close();toast('밭을 비웠어요')}else{view.sure=1;toast('한 번 더 누르면 뽑아내요. 되돌릴 수 없어요')}})}
  if(window.DSD_ALL&&!r)add('관리자: 바로 키우기','sm',()=>{const e=load();e.p.forEach(p=>{if(p)p.g=CROPS[p.c].t});store(e);sync();G.close()})}
 /* 씨앗 고르기 */
 const tt=c=>FA.speed()<1?dur(durT(c)):CROPS[c].tt;
 function openSeeds(i){const d=load(),zk=zoneOf(i),Z=ZONES[zk],em=d.p.filter((q,k)=>!q&&zoneOf(k)===zk).length;if(!em){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}
- open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${tt(k)}</small></button>`).join('')}</div>`+(em>1?`<label class="gdc"><input type="checkbox" id="gdAll"${all?' checked':''}>${Z.n} 빈칸 ${em}곳에 모두 심기</label>`:'')+keepNote());
- if($('gdAll'))$('gdAll').onchange=e=>{all=e.target.checked};
+ open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+(em>1?`<div class="gdt two"><button type="button" data-all="1">일괄 심기 · 빈칸 ${em}곳</button><button type="button" data-all="0">이 칸만 심기</button></div>`:'')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${tt(k)}</small></button>`).join('')}</div>`+keepNote());
+ const mk=()=>pop.querySelectorAll('[data-all]').forEach(b=>b.classList.toggle('on',(b.dataset.all==='1')===all));mk();pop.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{all=b.dataset.all==='1';mk()});
  pop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>plant(b.dataset.c,i))}
 function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!q&&(k===i||(all&&zoneOf(k)===zoneOf(i))))to.push(k)});if(!to.length){toast('이미 심은 밭이에요');G.close();return}
  to.forEach(k=>d.p[k]={c,g:0,w:now});if(!store(d)){toast('이 브라우저에서는 저장이 막혀 있어요. 다른 브라우저로 열어 주세요');return}
- all=false;sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${tt(c)} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
+ sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${tt(c)} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
 function water(list){const d=load(),now=Date.now();let n=0,f=0,s=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&thirsty(q,now)){q.g=grown(q,now);q.w=now;CROPS[q.c].k==='pet'?f++:n++;if(s++<8)sparkle(k)}});
  if(!s){toast(count(d,ripe)?'다 자란 것이 있어요. 수확해 주세요':'지금은 모두 촉촉하고 배불러요');return}
  store(d);sync();if(view)G.close();toast([n?`${n}곳에 물`:'',f?`동물 ${f}곳에 먹이`:''].filter(Boolean).join(', ')+(f?'를 줬어요':'을 줬어요'))}
-function harvest(list){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+(CROPS[q.c].k==='pet'?FA.gift():1);const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:null;if(n++<8)sparkle(k)}});
+function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+(CROPS[q.c].k==='pet'?FA.gift():1);const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
  const news=[];Object.keys(got).forEach(c=>{const b=d.h[c];d.h[c]=b+got[c];if(CROPS[c].acc&&b<CROPS[c].need&&d.h[c]>=CROPS[c].need)news.push(c)});store(d);grant(d);sync();
- const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
+ const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심고 물을 줬어요':Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
 /* 수확 소품 */
 function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;KEYS.forEach(c=>{const a=CROPS[c].acc;if(a&&d.h[c]>=CROPS[c].need&&!s.own.includes(a)){s.own.push(a);ch=true}});if(ch)DSD.saveAcc(s)}
 const wearIt=a=>{const s=DSD.accState();s.wear[DSD.ACC[a].slot]=a;DSD.saveAcc(s);G.close();toast(DSD.ACC[a].n+' 착용했어요')};
@@ -320,5 +320,5 @@ G.ui={open,head,close:()=>G.close()};
 G.act=k=>{if(view&&(view.k===k||(k==='basket'&&view.k==='gold'))){G.close();return}
  if(k==='seed'){const d=load(),me=DSD.me();let best=-1,bd=1e9;d.p.forEach((q,i)=>{if(q)return;const o=G.Y.plots[i],s=Math.hypot(o.x-me.x,o.z-me.z);if(s<bd){bd=s;best=i}});if(best<0){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}G.Y.mark(best);openSeeds(best)}
  else if(k==='water')water();else if(k==='harvest')harvest();else if(k==='zone')openZones();else if(k==='mgr')DSD_MGR.open();else FA.openEx()};
-G.hello=()=>{const mg=DSD_MGR.hello(),d=load(),gi=FA.daily();FA.chip();if(gi&&mg)return`오늘의 선물 이삭 ${gi}개를 받았어요. ${mg}`;if(mg)return mg;if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
+G.hello=()=>{setTimeout(()=>{if(DSD.me().sc==='y'&&pop.hidden)FA.announce()},1700);const mg=DSD_MGR.hello(),d=load(),gi=FA.daily();FA.chip();if(gi&&mg)return`오늘의 선물 이삭 ${gi}개를 받았어요. ${mg}`;if(mg)return mg;if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
 })();

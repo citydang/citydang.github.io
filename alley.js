@@ -123,7 +123,7 @@ D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=
 D.openBag=()=>{const el=overlay('bagOv');el.innerHTML=`${EXIT}<div class="bag" id="bagIn"></div>`;el.hidden=false;const done=()=>close(el);el.querySelector('.exit').onclick=()=>{done();if(!$('clawOv')||$('clawOv').hidden)return;if(D.clawRefresh)D.clawRefresh()};
  const box=$('bagIn');const render=()=>{const st=D.accState();box.innerHTML='';const h=mk('h3','','내 소품 ');h.append(mk('b','',`${st.own.length} / ${IDS.length}`));box.append(h,mk('p','mt','가진 소품을 누르면 바로 입거나 벗어요. 털 장식은 붙일 곳을 고르는 화면으로 가요.'));
   TABS.forEach(t=>{const ids=IDS.filter(id=>D.ACC[id].slot===t);box.append(mk('h4','',`${SLOTN[t]} ${ids.filter(id=>st.own.includes(id)).length}/${ids.length}`));const g=mk('div','items');
-   ids.forEach(id=>{const has=st.own.includes(id);if(!has){const d=mk('div','item off');d.append(mk('em','','?'),mk('span','',D.ACC[id].y?D.ACC[id].y+' 수확':'아직 없어요'));g.append(d);return}
+   ids.forEach(id=>{const has=st.own.includes(id);if(!has){const d=mk('div','item off');d.append(mk('em','','?'),mk('span','',D.ACC[id].r?D.ACC[id].y+' 직위':D.ACC[id].y?D.ACC[id].y+' 수확':'아직 없어요'));g.append(d);return}
     const on=t==='fur'?st.wear.fur.some(f=>f.id===id):st.wear[t]===id;const b=btn('item',null,()=>{if(t==='fur'){done();const c=$('clawOv');if(c&&!c.hidden&&c.querySelector('.exit'))c.querySelector('.exit').click();D.openDress(id);return}st.wear[t]=on?'':id;D.saveAcc(st);const y=box.scrollTop;render();box.scrollTop=y},on);b.append(iconCanvas(id,48),mk('span','',D.ACC[id].n));if(on)b.append(mk('i','',t==='fur'?'붙임':'착용 중'));g.append(b)});box.append(g)})};
  render()};
 

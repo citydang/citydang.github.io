@@ -73,7 +73,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="view">
 <canvas id="scene" aria-label="3D 가상 교회 화면. 바닥을 누르면 양이 걸어가고, 의자나 벤치를 누르면 앉아요. 끌면 화면이 돌아가요"></canvas>
 <div id="load">교회를 짓는 중이에요…</div>
-<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" role="status" hidden></p><p id="mine">함께한 날 <b>1</b>일</p><div class="hyr"><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button type="button" id="hyInfo" aria-label="곡 정보 열기" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><button type="button" id="gdGold"></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
+<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" role="status" hidden></p><p id="mine">함께한 날 <b>1</b>일</p><div class="hyr"><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button type="button" id="hyInfo" aria-label="곡 정보 열기" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><span id="gdRank"></span><button type="button" id="gdGold"></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
 
 <style>
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
@@ -263,7 +263,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 .rail button{flex:1 1 0;min-width:62px;max-width:120px;height:56px;background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;padding:4px 2px;line-height:1.2}
 .rail button:active{transform:scale(.96)}
 .rail button.on{border-color:var(--gold2);color:var(--gold2)}
-.rail button[hidden]{display:none}
+.rail button[hidden]{display:none}.rail .gy{background:linear-gradient(#3f8f4f,#2c6b3a);border-color:#9fe08a;color:#f3ffe9}body:not(.iny):not(.inc) #rail button{min-width:56px}
 /* 화면이 준비되기 전에는 광장 버튼만 보여요 (다른 장소 버튼이 한꺼번에 보이지 않게) */
 body:not(.rdy) #rail button:not([data-sc~="p"]){display:none}
 #gdGold:empty{display:none}
@@ -287,6 +287,7 @@ body:not(.rdy) #rail button:not([data-sc~="p"]){display:none}
 <button data-a="gdWater" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>물·먹이</button>
 <button data-a="gdZone" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>구역</button>
 <button data-a="gdBasket" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 22V9"/><ellipse cx="12" cy="4.800" rx="2" ry="2.800"/><path d="M12 11c-3.500 0-5-1.800-5-4.500 3 0 5 1.500 5 4.500zM12 11c3.500 0 5-1.800 5-4.500-3 0-5 1.500-5 4.500zM12 17c-3.500 0-5-1.800-5-4.500 3 0 5 1.500 5 4.500zM12 17c3.500 0 5-1.800 5-4.500-3 0-5 1.500-5 4.500z"/></svg>이삭</button>
+<button data-a="enterY" data-sc="p" class="gy"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2.5-5 6.5-5 0 3.4-2.5 5-6.500 5z"/></svg>내 텃밭</button>
 <button data-a="mural" data-sc="p"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>벽화</button>
 <button data-a="hymn" data-sc="c" id="bHymn" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.7-6 6-6s6 2 6 6"/><path d="M18 11V4l3 1.5"/><circle cx="16.5" cy="11" r="1.5"/></svg><span>찬송가 듣기</span></button>
 <button data-a="inst" data-sc="c" id="bInst" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>반주만 듣기</span></button>
@@ -331,21 +332,21 @@ body:not(.rdy) #rail button:not([data-sc~="p"]){display:none}
 <script src="lib/three.min.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1223e"></script>
-<script src="hymns.js?v=1223e"></script>
-<script src="fish.js?v=1223e"></script>
-<script src="farm.js?v=1223e"></script>
-<script src="manager.js?v=1223e"></script>
-<script src="garden.js?v=1223f"></script>
-<script src="chapel.js?v=1223g"></script>
-<script src="app.js?v=1223g"></script>
-<script src="mural.js?v=1223e"></script>
-<script src="bible.js?v=1223e"></script>
-<script src="mind.js?v=1223e"></script>
-<script src="gate.js?v=1223e"></script>
-<script src="hold.js?v=1223e"></script>
-<script src="adminmark.js?v=1223e"></script>
-<script src="alley.js?v=1223e"></script>
-<script src="save.js?v=1223e"></script>
+<script src="content.js?v=1223h"></script>
+<script src="hymns.js?v=1223h"></script>
+<script src="fish.js?v=1223h"></script>
+<script src="farm.js?v=1223h"></script>
+<script src="manager.js?v=1223h"></script>
+<script src="garden.js?v=1223h"></script>
+<script src="chapel.js?v=1223h"></script>
+<script src="app.js?v=1223h"></script>
+<script src="mural.js?v=1223h"></script>
+<script src="bible.js?v=1223h"></script>
+<script src="mind.js?v=1223h"></script>
+<script src="gate.js?v=1223h"></script>
+<script src="hold.js?v=1223h"></script>
+<script src="adminmark.js?v=1223h"></script>
+<script src="alley.js?v=1223h"></script>
+<script src="save.js?v=1223h"></script>
 </body>
 </html>
