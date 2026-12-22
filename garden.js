@@ -211,7 +211,7 @@ G.build=ctx=>{
   return cropG[k]=p.items.length?p.geom():null}
  Y.sync=()=>{FA.sync();const d=load(),now=Date.now();pl.forEach((o,i)=>{const q=d.p[i],st=q?stage(q,now):-1,key=q?q.c+st:'';if(o.b)o.b.material=q&&!dry(q,now)?soilWet:soilDry;o.o.visible=st===3;o.d.visible=!!q&&dry(q,now);
    if(key!==o.key){if(o.m)S.remove(o.m);o.m=null;o.key=key;const ge=q&&(CROPS[q.c].k?fixGeom(q.c,st):cropGeom(q.c,st));if(ge){const m=new T.Mesh(ge,vm);m.position.set(o.x,o.my,o.z);m.castShadow=m.receiveShadow=true;S.add(m);o.m=m;o.pop=1}}
-   if(q&&o.m){const g=grown(q,now)/durT(q.c),r=[0,.08,.45,1],k=st===3?1:Math.min(1,(g-r[st])/(r[st+1]-r[st]));o.sc=st===3||o.tree||o.pet?1:.82+.18*k}});Y.last=now;const r=d.p.filter(q=>q&&ripe(q,now)).length,e=$('gdAllBtn');if(e){e.hidden=!r;const t='다 자란 것 '+r+'개 일괄 수확하기';if(r&&e.textContent!==t)e.textContent=t}};
+   if(q&&o.m){const g=grown(q,now)/durT(q.c),r=[0,.08,.45,1],k=st===3?1:Math.min(1,(g-r[st])/(r[st+1]-r[st]));o.sc=st===3||o.tree||o.pet?1:.82+.18*k}});Y.last=now;};
  Y.mark=i=>{const o=pl[i];hot.visible=!!o;if(o){hot.position.set(o.x,o.b?.46:.12,o.z);hot.scale.setScalar(o.b?1:o.tree?.6:.45)}};
  const iconFruit=c=>{const p=pack(),K=CROPS[c];[[-.42,.4,.1],[.42,.4,.1],[0,.4,.5],[0,1,.2]].forEach(([x,y,z])=>{p.add('s',K.c,x,y,z,.42,c==='citrus'?.36:.41,.42).add('c','#6a4a2a',x,y+.44,z,.03,.16,.03).add('l','#4f9f3a',x+.14,y+.46,z,.17,.04,.1,0,0,.3)});return p.geom()};
  /* 아이콘: 실제 작물 모양을 찍어서 사용 */
@@ -258,7 +258,6 @@ const css=document.createElement('style');css.textContent=`
 #gdPop p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mute);word-break:keep-all}#gdPop p b{color:var(--ink)}
 .gdg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}.gdg button,.gdg div{display:grid;justify-items:center;align-content:start;gap:1px;min-height:96px;padding:5px 2px 7px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-size:14px;line-height:1.25;box-sizing:border-box}.gdg img{width:56px;height:56px}.gdg small{color:var(--gold2);font-size:12.5px}.gdg button:active{transform:scale(.97)}
 .gdg.g3{grid-template-columns:repeat(3,1fr)}.gdh{margin:4px 2px 7px;color:var(--gold2);font:700 16px "Gowun Batang",serif}#gdPop .gdl .gdz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Gowun Dodum",sans-serif;padding:5px 9px 5px 5px;min-height:56px}.gdz small{font-weight:400}.gdz.ok small{color:var(--gold2)}.rail button[data-sc~="y"]{min-width:56px}
-#gdAllBtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;min-height:50px;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;font:700 16.5px "Gowun Dodum",sans-serif;white-space:nowrap;box-shadow:0 5px 18px rgba(0,0,0,.4)}#gdAllBtn[hidden],body:not(.iny) #gdAllBtn,.gdopen #gdAllBtn{display:none}
 .gdc{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;color:var(--ink)}.gdc input{width:22px;height:22px;accent-color:#d9ad55}
 .gdn{display:flex;align-items:center;gap:12px;margin-bottom:10px}.gdn img{width:74px;height:74px;border-radius:14px;background:rgba(143,192,99,.28);flex:none}.gdn div{flex:1;min-width:0}.gdn b{display:block;font:700 18px "Gowun Batang",serif;color:var(--gold2);margin-bottom:6px}.gdn em{font-style:normal;font-size:14px;color:var(--ink)}
 .gdb{height:10px;border-radius:9px;background:#0e1424;overflow:hidden;margin-bottom:6px}.gdb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7ccf5a,#f2c46d)}
@@ -268,7 +267,6 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 const pop=document.createElement('div');pop.id='gdPop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','내 텃밭');$('goPop').after(pop);
 let view=null,all=false;
-const ab=document.createElement('button');ab.id='gdAllBtn';ab.type='button';ab.hidden=true;ab.onclick=()=>harvest();pop.after(ab);
 const XB='<button class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button>';
 const toast=s=>window.DSD&&DSD.toast(s),sync=()=>{G.Y.sync()};
 const sparkle=i=>{const o=G.Y.plots[i];if(G.fx)G.fx(o.x,1.3,o.z,7)};
