@@ -71,7 +71,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="view">
 <canvas id="scene" aria-label="3D 가상 교회 화면. 바닥을 누르면 양이 걸어가고, 의자나 벤치를 누르면 앉아요. 끌면 화면이 돌아가요"></canvas>
 <div id="load">교회를 짓는 중이에요…</div>
-<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
+<div class="hud"><h1 id="place">만남의 광장</h1><p id="here" hidden></p><p id="mine">오늘 기도 <b>0</b>번 · 함께한 날 <b>1</b>일</p><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button type="button" id="gdGold"></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
 
 <style>
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
@@ -278,7 +278,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <button data-a="gdWater" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>물·먹이</button>
 <button data-a="gdHarvest" data-sc="y"><svg viewBox="0 0 24 24"><path d="M4 10h16l-2 10H6z"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M9 14v3M12 14v3M15 14v3"/></svg>일괄 수확</button>
 <button data-a="gdZone" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>구역</button>
-<button data-a="gdBasket" data-sc="y"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4M10 12h4"/></svg>수확함</button>
+<button data-a="gdBasket" data-sc="y"><svg viewBox="0 0 24 24"><path d="M12 22V9"/><ellipse cx="12" cy="4.800" rx="2" ry="2.800"/><path d="M12 11c-3.500 0-5-1.800-5-4.500 3 0 5 1.500 5 4.500zM12 11c3.500 0 5-1.800 5-4.500-3 0-5 1.500-5 4.500zM12 17c-3.500 0-5-1.800-5-4.500 3 0 5 1.500 5 4.500zM12 17c3.500 0 5-1.800 5-4.500-3 0-5 1.500-5 4.500z"/></svg>이삭</button>
 <button data-a="mural" data-sc="p"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>벽화</button>
 <button data-a="hymn" data-sc="c" id="bHymn" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.7-6 6-6s6 2 6 6"/><path d="M18 11V4l3 1.5"/><circle cx="16.5" cy="11" r="1.5"/></svg><span>찬송가 듣기</span></button>
 <button data-a="inst" data-sc="c" id="bInst" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>반주만 듣기</span></button>
@@ -323,10 +323,11 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1222r"></script>
-<script src="hymns.js?v=1222r"></script>
-<script src="fish.js?v=1222r"></script>
-<script src="garden.js?v=1222r"></script>
+<script src="content.js?v=1222s"></script>
+<script src="hymns.js?v=1222s"></script>
+<script src="fish.js?v=1222s"></script>
+<script src="farm.js?v=1222s"></script>
+<script src="garden.js?v=1222s"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1603,6 +1604,7 @@ function tap(e){
   if(k==='snowman'){toast('눈사람이 반갑게 인사해요. 따뜻한 겨울 보내세요');return}
   if(typeof k==='string'&&/^room\d$/.test(k)){toast(k.slice(4)+'호실은 공사 중이에요. 새로운 공간이 곧 들어와요');return}
   if(k==='door'){if(me.sc==='p'){walkTo(0,-12.8,'enter')}else if(me.sc==='c'){walkTo(0,10.1,'exit')}else{walkTo(0,7.4,'exit')}return}
+  if(k.k==='up'){const a=DSD_FARM.B[k.b].at;DSD_GARDEN.close();walkTo(a[0],a[1],'up:'+k.b);return}
   if(k==='fish'){DSD_GARDEN.close();walkTo(DSD_FISH.STAND[0],DSD_FISH.STAND[1],'fish');return}
   if(k==='garden'){walkTo(-15.6,8.2,'enterY');return}
   if(k==='gexit'){walkTo(30,8.2,'exit');return}
@@ -1673,7 +1675,7 @@ function switchTo(sc,then){
 }
 fx.enter=then=>{if(me.sc==='c'){then&&then();return}switchTo('c',then)};
 fx.exit=()=>{if(me.sc==='p')return;switchTo('p')};
-fx.goRoom=sc=>{if(me.sc===sc)return;switchTo(sc)};DSD_GARDEN.fx=(x,y,z,n)=>fx.sparkle(x,y,z,n);DSD_GARDEN.love=o=>fx.hearts(o.x,2,o.z,Y_.scene);
+fx.goRoom=sc=>{if(me.sc===sc)return;switchTo(sc)};$('gdGold').onclick=()=>DSD_FARM.openEx();DSD_GARDEN.fx=(x,y,z,n)=>fx.sparkle(x,y,z,n);DSD_GARDEN.love=o=>fx.hearts(o.x,2,o.z,Y_.scene);
 DSD_GARDEN.jump=(x,z,then)=>{if(me.sc!=='y')return;$('fade').classList.add('on');setTimeout(()=>{me.path=[];me.seat=-1;me.target=-1;me.goal='';me.act='idle';me.x=x;me.z=z;me.r=Math.PI;Y_.cam.az=0;Y_.cam.target.set(x,1,z-3);placeCam();pres(true);$('fade').classList.remove('on');if(then)then()},420)};
 P.spawn={x:0,z:-12.4,r:0};
 
@@ -1760,7 +1762,7 @@ function frame(now){
    const p=me.path[0],dx=p.x-me.x,dz=p.z-me.z,d=Math.hypot(dx,dz),sp=5.2*dt;
    me.act='walk';if(d>.01)me.r=Math.atan2(dx,dz);
    if(d<=sp){me.x=p.x;me.z=p.z;me.path.shift();
-    if(!me.path.length){if(me.target>=0){me.seat=me.target;me.act='sit';me.r=S.seats[me.seat].r;if(me.goal==='pray'){me.goal='';setTimeout(beginPray,300)}}else{me.act='idle';if(me.goal==='enter')fx.enter();else if(me.goal==='exit')fx.exit();else if(me.goal==='enterR')switchTo('r');else if(me.goal==='enterS')switchTo('s');else if(me.goal==='enterG')switchTo('g');else if(me.goal==='enterF')switchTo('f');else if(me.goal==='enterY')switchTo('y');else if(me.goal==='fish'){me.r=Math.PI;DSD_FISH.start()}else if(me.goal.startsWith('plot:')){const n=+me.goal.slice(5),o=Y_.plots[n];me.r=Math.atan2(o.x-me.x,o.z-me.z);DSD_GARDEN.openPlot(n)}else if(me.goal.startsWith('use:')){const k=me.goal.slice(4);me.r=SC[me.sc].stand[k].r;useThing(k)}me.goal=''}}}
+    if(!me.path.length){if(me.target>=0){me.seat=me.target;me.act='sit';me.r=S.seats[me.seat].r;if(me.goal==='pray'){me.goal='';setTimeout(beginPray,300)}}else{me.act='idle';if(me.goal==='enter')fx.enter();else if(me.goal==='exit')fx.exit();else if(me.goal==='enterR')switchTo('r');else if(me.goal==='enterS')switchTo('s');else if(me.goal==='enterG')switchTo('g');else if(me.goal==='enterF')switchTo('f');else if(me.goal==='enterY')switchTo('y');else if(me.goal.startsWith('up:')){const b=me.goal.slice(3);me.r=b==='barn'?2.6:b==='farm'?.6:Math.PI;DSD_FARM.openB(b)}else if(me.goal==='fish'){me.r=Math.PI;DSD_FISH.start()}else if(me.goal.startsWith('plot:')){const n=+me.goal.slice(5),o=Y_.plots[n];me.r=Math.atan2(o.x-me.x,o.z-me.z);DSD_GARDEN.openPlot(n)}else if(me.goal.startsWith('use:')){const k=me.goal.slice(4);me.r=SC[me.sc].stand[k].r;useThing(k)}me.goal=''}}}
    else{const nx=me.x+dx/d*sp,nz=me.z+dz/d*sp;if(S.inObs&&!me.goal&&S.inObs(nx,nz)){if(!S.inObs(nx,me.z))me.x=nx;else if(!S.inObs(me.x,nz))me.z=nz;else{me.path=[];me.act='idle'}}else{me.x=nx;me.z=nz}}
    if(me.sc==='p'){const r=Math.hypot(me.x,me.z);if(r<3.1&&r>0){me.x*=3.1/r;me.z*=3.1/r}}
    pres();
@@ -1824,9 +1826,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222r"></script>
-<script src="bible.js?v=1222r"></script>
-<script src="mind.js?v=1222r"></script>
+<script src="mural.js?v=1222s"></script>
+<script src="bible.js?v=1222s"></script>
+<script src="mind.js?v=1222s"></script>
 <script>
 /* 첫 화면 모금 소개 + 방문 세기 */
 (()=>{const $=i=>document.getElementById(i),C=window.CENTER_CONTENT||{},t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),L=Array.isArray(C.ad)?C.ad:[],f=L.find(a=>a&&a.gate&&(!a.starts||t>=a.starts)&&(!a.ends||t<=a.ends)&&/^https:\/\/[^\s"'<>]+$/.test(a.link||''));
@@ -1852,7 +1854,7 @@ try{const K='dsd.seen',last=localStorage.getItem(K);if(!window.DSD_DB||localStor
 (async()=>{try{const db=window.DSD_DB;if(!db)return;const {data}=await db.auth.getSession();if(!data||!data.session)return;const r=await db.rpc('dsd_is_admin');if(r.data!==true)return;
  window.DSD_ALL=true;try{localStorage.setItem('dsd.nostat','1')}catch(e){}DSD.saveAcc(DSD.accState());if(localStorage.getItem('dsd.adm')!=='1'){localStorage.setItem('dsd.adm','1');DSD.toast('관리자로 확인됐어요. 소품을 모두 쓸 수 있어요')}}catch(e){}})();
 </script>
-<script src="alley.js?v=1222r"></script>
-<script src="save.js?v=1222r"></script>
+<script src="alley.js?v=1222s"></script>
+<script src="save.js?v=1222s"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
    로그인하지 않아도 모두 이용할 수 있어요. 기도 노트와 기도 횟수는 계정에 보내지 않아요.
    Supabase에서 카카오나 구글 로그인을 켜면 저장 안내와 [저장하기] 버튼이 저절로 나타나요. */
 (()=>{
-const $=i=>document.getElementById(i),KEYS=['acc','garden','fish'],cfg=window.CHAPEL_CONFIG||{};
+const $=i=>document.getElementById(i),KEYS=['acc','garden','fish','farm'],cfg=window.CHAPEL_CONFIG||{};
 const get=(k,d)=>{try{const v=localStorage.getItem('chapel.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem('chapel.'+k,JSON.stringify(v));return true}catch(e){return false}};
 const S=window.DSD_SAVE={on:false};
@@ -17,7 +17,8 @@ function merge(a,b){a=obj(a);b=obj(b);const o={v:1},A=obj(a.acc),B=obj(b.acc),wa
  if(a.acc||b.acc)o.acc={own:[...new Set([...arr(A.own),...arr(B.own)])],wear:worn(wa)?wa:wb};
  if(a.garden||b.garden){const x=obj(a.garden),y=obj(b.garden),hx=obj(x.h),hy=obj(y.h),px=arr(x.p),py=arr(y.p),h={};Object.keys({...hx,...hy}).forEach(k=>h[k]=Math.max(hx[k]|0,hy[k]|0));
   o.garden={p:Array.from({length:Math.max(px.length,py.length)},(_,i)=>{const m=px[i],n=py[i];return m&&n?((+n.w||0)>(+m.w||0)?n:m):m||n||null}),h}}
- if(a.fish||b.fish){const x=obj(obj(a.fish).s),y=obj(obj(b.fish).s),s={};Object.keys({...x,...y}).forEach(k=>{const m=obj(x[k]),n=obj(y[k]);s[k]={n:Math.max(m.n|0,n.n|0),cm:Math.max(+m.cm||0,+n.cm||0)}});o.fish={s}}
+ if(a.fish||b.fish){const x=obj(obj(a.fish).s),y=obj(obj(b.fish).s),s={};Object.keys({...x,...y}).forEach(k=>{const m=obj(x[k]),n=obj(y[k]);s[k]={n:Math.max(m.n|0,n.n|0),cm:Math.max(+m.cm||0,+n.cm||0),k:Math.max(m.k==null?m.n|0:m.k|0,n.k==null?n.n|0:n.k|0)}});o.fish={s}}
+ if((a.farm||b.farm)&&window.DSD_FARM)o.farm=DSD_FARM.merge(a.farm,b.farm);
  return o}
 S._t={merge,snap};
 function apply(d){d=obj(d);KEYS.forEach(k=>{if(d[k]&&typeof d[k]==='object')put(k,d[k]);else try{localStorage.removeItem('chapel.'+k)}catch(e){}});
@@ -65,13 +66,13 @@ S.open=()=>{const w=document.createElement('div');pop.innerHTML='';pop.append(w)
  if(ses){const u=ses.user,p=(u.app_metadata||{}).provider;w.innerHTML=`<h3>저장 관리</h3><p>${p==='kakao'?'카카오 계정에':p==='google'?'구글 계정에':'로그인한 계정에'} 자동으로 저장되고 있어요. 다른 휴대폰에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`;
   add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
   let sure=false;const d=add(w,'저장 기록과 계정 삭제','no',async()=>{if(!sure){sure=true;d.textContent='정말 삭제할까요? 되돌릴 수 없어요';return}const {error}=await DSD_DB.rpc('save_leave');if(error){toast('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요');return}try{localStorage.removeItem('chapel.link')}catch(e){}ses=null;S.on=false;await DSD_DB.auth.signOut({scope:'local'});close();toast('계정에 저장된 기록을 삭제했어요')})}
- else{w.innerHTML='<h3>모은 것을 저장할까요?</h3><p>지금은 이 브라우저에만 있어요. 계정에 저장하면 휴대폰을 바꿔도 소품, 텃밭, 낚시 도감이 그대로 이어져요.</p>';
+ else{w.innerHTML='<h3>모은 것을 저장할까요?</h3><p>지금은 이 브라우저에만 있어요. 계정에 저장하면 휴대폰을 바꿔도 소품, 텃밭, 이삭, 낚시 도감이 그대로 이어져요.</p>';
   if(prov.kakao)add(w,'카카오로 저장하기','kk',()=>login('kakao'));if(prov.google&&!window.DSD_INAPP)add(w,'구글로 저장하기','gg',()=>login('google'));add(w,'나중에 할게요','no',close);
   const s=document.createElement('small');s.innerHTML=(prov.google&&window.DSD_INAPP?'구글 저장은 인터넷 브라우저로 열었을 때 할 수 있어요.<br>':'')+'만 14세 이상만 저장할 수 있어요. 저장하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.';w.append(s)}
  pop.hidden=false};
 /* 처음 무언가를 얻었을 때 한 번씩만 물어봐요 (뽑기 · 심기 · 수확 · 낚시) */
 S.got=k=>{if(ses||!can())return;const a=obj(get('ask',{}));if(a[k])return;a[k]=1;put('ask',a);queue=true};
-const free=()=>pop.hidden&&(!$('gdPop')||$('gdPop').hidden)&&(!$('fsCard')||$('fsCard').hidden)&&!document.querySelector('.ov:not([hidden]) .res');
+const free=()=>pop.hidden&&!(window.DSD_FISH&&DSD_FISH.on)&&(!$('gdPop')||$('gdPop').hidden)&&(!$('fsCard')||$('fsCard').hidden)&&!document.querySelector('.ov:not([hidden]) .res');
 setInterval(()=>{if(!queue||!free())return;queue=false;if(!ses&&can())S.open()},700);
 /* [저장하기]: 안내를 넘긴 사람에게만 보이고, 저장한 사람에게는 사라져요 */
 S.btn=()=>{const b=document.querySelector('#rail [data-a="save"]');if(!b)return;const show=!ses&&can()&&Object.keys(obj(get('ask',{}))).length>0&&DSD.me().sc==='p';b.hidden=!show;document.body.classList.toggle('svon',show)};

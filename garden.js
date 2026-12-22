@@ -1,7 +1,8 @@
 /* 도심당 · 내 텃밭 — 광장 왼쪽에 붙은 개인 맵 (광장과 같은 64 × 128)
    모두 무료. 결제·후원과 연결하지 않아요. 텃밭 정보는 이 기기(브라우저)에만 저장돼요. */
 (()=>{
-const H=36e5,WET=24*H;
+const H=36e5,FA=window.DSD_FARM; /* 우물 단계: 물이 가는 시간 · 풍차 단계: 자라는 시간 */
+const wetT=c=>CROPS[c].k==='pet'?24*H:FA.wet(),durT=c=>CROPS[c].k==='pet'?CROPS[c].t:CROPS[c].t*FA.speed();
 const CROPS={
  sprout:{n:'새싹채소',t:H/6,tt:'10분',c:'#7ccf5a',acc:'sproutpin',need:1},
  lettuce:{n:'상추',t:12*H,tt:'12시간',c:'#8fd05f',acc:'lettucehat',need:3},
@@ -44,13 +45,13 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LSK))}catch(e){
  d=d&&typeof d==='object'?d:{};const p=Array.isArray(d.p)?d.p:[],h=d.h&&typeof d.h==='object'?d.h:{};
  return{p:Array.from({length:N},(_,i)=>{const q=p[i],f=fixOf(i);if(f)return q&&q.c===f?{c:f,g:Math.max(0,+q.g||0),w:+q.w||0}:{c:f,g:CROPS[f].t*.45,w:0};return q&&CROPS[q.c]&&!CROPS[q.c].k?{c:q.c,g:Math.max(0,+q.g||0),w:+q.w||0}:null}),h:Object.fromEntries(KEYS.map(k=>[k,Math.max(0,h[k]|0)])),note:d.note?1:0}}
 function store(d){try{localStorage.setItem(LSK,JSON.stringify(d));return true}catch(e){return false}}
-const grown=(q,now)=>Math.min(CROPS[q.c].t,q.g+(q.w?Math.max(0,Math.min(now-q.w,WET)):0));
-const ripe=(q,now)=>grown(q,now)>=CROPS[q.c].t;
-const dry=(q,now)=>!ripe(q,now)&&now-q.w>=WET;
-const thirsty=(q,now)=>!ripe(q,now)&&now-q.w>=WET/2; /* 절반쯤 마르면 미리 줄 수 있어요 */
-const stage=(q,now)=>{const k=grown(q,now)/CROPS[q.c].t;return k>=1?3:k>=.45?2:k>=.08?1:0};
+const grown=(q,now)=>Math.min(durT(q.c),q.g+(q.w?Math.max(0,Math.min(now-q.w,wetT(q.c))):0));
+const ripe=(q,now)=>grown(q,now)>=durT(q.c);
+const dry=(q,now)=>!ripe(q,now)&&now-q.w>=wetT(q.c);
+const thirsty=(q,now)=>!ripe(q,now)&&now-q.w>=wetT(q.c)/2; /* 절반쯤 마르면 미리 줄 수 있어요 */
+const stage=(q,now)=>{const k=grown(q,now)/durT(q.c);return k>=1?3:k>=.45?2:k>=.08?1:0};
 function dur(ms){const m=Math.max(1,Math.ceil(ms/6e4));if(m<60)return m+'분';const h=Math.floor(m/60);if(h<24)return h+'시간'+(m%60&&h<6?' '+(m%60)+'분':'');const d=Math.floor(h/24);return d+'일'+(h%24?' '+(h%24)+'시간':'')}
-G._t={load,store,grown,ripe,dry,stage,WET};
+G._t={load,store,grown,ripe,dry,stage,durT,wetT};
 
 /* ---------- 3D ---------- */
 G.build=ctx=>{
@@ -105,22 +106,13 @@ G.build=ctx=>{
 
  /* 북쪽: 오두막 · 풍차 · 우물 · 헛간 */
  Y.obs=[];const ob=(cx,cz,hw,hd)=>Y.obs.push({cx,cz,hw,hd});
- {const p=pack();const x=-9,z=-27;p.add('b','#f7efdf',x,1.7,z,8,3.4,5.4).add('b','#a86f45',x,.15,z,8.4,.3,5.8);
-  p.add('r','#c9583f',x,4.3,z,6.5,2,4.6).add('b','#8f5a38',x,1.15,z+2.75,1.3,2.3,.1).add('s','#f2c46d',x+.42,1.1,z+2.84,.07);
-  [-2.6,2.6].forEach(a=>{p.add('b','#8f5a38',x+a,1.9,z+2.72,1.7,1.4,.08).add('b','#bfe3f5',x+a,1.9,z+2.78,1.45,1.15,.06).add('b','#8f5a38',x+a,1.9,z+2.82,.08,1.15,.04).add('b','#a86f45',x+a,1.05,z+2.95,1.8,.28,.4);for(let i=0;i<6;i++)p.add('l',['#ff6f91','#ffe26a','#ffffff'][i%3],x+a-.7+i*.28,1.32,z+2.98,.15)});
-  p.add('b','#b5674a',x+2.4,5.1,z-.4,.8,2,.8).add('b','#d9b48c',x,.12,z+3.5,2.2,.18,1.3);
-  /* 풍차 */
-  const a=12,b=-27;p.add('r','#f7efdf',a,3.4,b,2.7,6.8,2.7).add('t','#c9583f',a,7.6,b,2.3,1.8,2.3).add('b','#8f5a38',a,1.1,b+1.86,1.2,2.2,.3).add('b','#bfe3f5',a,4.1,b+1.5,.9,.9,.2);
-  /* 헛간 */
-  const c=24,d=-20;p.add('b','#b5523f',c,2,d,7,4,8).add('r','#6f4a36',c,5,d,5.9,2,6.5).add('b','#f7efdf',c-3.55,1.5,d,.1,3,3.2).add('b','#b5523f',c-3.62,1.5,d,.06,.22,3.9,.75).add('b','#b5523f',c-3.62,1.5,d,.06,.22,3.9,-.75);
+ {const p=pack();
   /* 짚단 */
   [[17.6,-22.6],[17.6,-20.9],[17.7,-17.4]].forEach(([i,j])=>p.add('c','#e4c36a',i,.75,j,.75,1.4,.75,0,0,Math.PI/2));p.add('c','#e4c36a',17.6,2.05,-21.75,.72,1.4,.72,0,0,Math.PI/2);
-  /* 우물 */
-  p.add('c','#b9b2a6',-25,.5,1,1.3,1,1.3).add('c','#4f9fd0',-25,1.01,1,1.05,.03,1.05).add('b','#8f5a38',-26.1,1.7,1,.16,2.6,.16).add('b','#8f5a38',-23.9,1.7,1,.16,2.6,.16).add('t','#c9583f',-25,3.5,1,2.1,1.1,1.6).add('c','#6f4a36',-25,2.5,1,.1,2.2,.1,0,0,Math.PI/2).add('c','#a86f45',-25,1.7,1,.28,.45,.28);
   /* 허수아비 */
   p.add('c','#8a6040',-23.6,1.2,-9,.09,2.4,.09).add('b','#4f7fb8',-23.6,1.65,-9,.85,.95,.4).add('c','#4f7fb8',-23.6,1.9,-9,.13,2.3,.13,0,0,Math.PI/2).add('s','#f3dcae',-23.6,2.55,-9,.38).add('c','#e0b95c',-23.6,2.8,-9,.68,.07,.68).add('k','#e0b95c',-23.6,3.1,-9,.36,.6,.36).add('l','#3a2a20',-23.73,2.6,-8.64,.045).add('l','#3a2a20',-23.47,2.6,-8.64,.045).add('b','#c8333a',-23.6,2.18,-8.95,.55,.12,.5);
-  put(p);ob(-9,-27,4.4,3.4);ob(12,-27,2.2,2.2);ob(24,-20,3.8,4.2);ob(17.6,-20.4,1,2.9);ob(-25,1,1.6,1.4);ob(-23.6,-9,.5,.5);
-  const bl=pack();for(let i=0;i<4;i++){const r=i*Math.PI/2,cx=Math.cos(r),sy=Math.sin(r);bl.add('b','#8f5a38',cx*1.9,sy*1.9,0,3.8,.14,.1,0,0,r).add('b','#fffaf0',cx*2.2-sy*.4,sy*2.2+cx*.4,.02,2.9,.75,.05,0,0,r)}bl.add('s','#8f5a38',0,0,0,.28);Y.blades=put(bl,12,5.9,-25)}
+  put(p);ob(-9,-26.6,6.6,3.6);ob(12.8,-27,3.6,2.6);ob(24,-20.6,4.2,6.4);ob(17.6,-20.4,1,2.9);ob(-25,1,2,1.8);ob(-23.6,-9,.5,.5);
+ }
 
  /* 남쪽: 연못 · 과수원 · 라벤더 · 온실 · 닭장 · 정자 */
  {const p=pack();
@@ -129,7 +121,7 @@ G.build=ctx=>{
   for(let i=0;i<34;i++){const a=i/34*6.283;p.add('s',jit('#b7b0a3',.12),-17+Math.cos(a)*7.2,.1,28+Math.sin(a)*7.2,.55+R()*.25,.34,.5+R()*.2)}
   [[-21.6,26],[-21.2,30.4],[-20,32],[-12.4,24.2]].forEach(([x,z],i)=>{p.add('c','#5fa554',x,-.08,z,.7,.03,.7);if(i%2)for(let k=0;k<6;k++)p.add('l','#ffb3cf',x+Math.cos(k*1.05)*.2,.08,z+Math.sin(k*1.05)*.2,.13,.2,.13)});
   for(let i=0;i<14;i++)p.add('c','#6f9f4a',-23.2+R()*2,.8,23+R()*2.6,.04,1.6,.04).add('c','#7a5230',-23.2+R()*2,1.5,23+R()*2.6,.08,.4,.08);
-  ob(-17,28,6.6,6.6);hit(3.2,4,3.2,-25,2,1,'fish');
+  ob(-17,28,6.6,6.6);
   for(let i=0;i<3;i++)for(let j=0;j<4;j++){const x=9+i*7,z=17+j*7.4;tree(p,x,z,1.25);ob(x,z,.5,.5)}
   for(let r=0;r<2;r++)for(let k=0;k<25;k++){const x=-28.4+k*.95,z=61.6+r*1.5;p.add('l','#5f8f4e',x,.16,z,.42,.24,.4);for(let i=0;i<4;i++){const a=i*1.6+R();p.add('l',jit('#9a7be0',.14),x+Math.cos(a)*.2,.72+R()*.14,z+Math.sin(a)*.2,.1,.34,.1)}}
   /* 하우스 */
@@ -167,6 +159,8 @@ G.build=ctx=>{
  for(let i=0;i<3;i++)pet(duck(),57,12.6,15.4,82.6,85.4,.4,{y:-.1});
  for(let i=0;i<2;i++)pet(cow(),58,19,28,84.6,88,.5,{});
  ['#ffffff','#c9a27e','#e4dcd2'].forEach(c=>pet(rab(c),59,10.5,16.5,77.2,80.8,1.5,{hop:1}));
+ /* 동물농장 단계마다 식구가 늘어요 */
+ let kin=1;Y.more=l=>{while(kin<l){kin++;pet(hen(['#ffffff','#b5714a','#f3dcae','#e8b04a'][kin-2]),56,18,28,77.6,80.6,.9,{peck:1});if(kin===2)pet(duck(),57,12.6,15.4,82.6,85.4,.4,{y:-.1});if(kin===3||kin===5)pet(cow(),58,19,28,84.6,88,.5,{});if(kin===4)pet(rab('#8a6a52'),59,10.5,16.5,77.2,80.8,1.5,{hop:1})}};
  /* 나비 */
  Y.flies=[];for(let i=0;i<9;i++){const g=new T.Group(),mt=new T.MeshBasicMaterial({color:['#ffd84f','#ffffff','#ff9fc0'][i%3],side:T.DoubleSide});[-1,1].forEach(q=>{const w=new T.Mesh(new T.CircleGeometry(.16,8).rotateX(-Math.PI/2).translate(q*.13,0,0),mt);g.add(w)});S.add(g);Y.flies.push({g,cx:(R()-.5)*34,cz:-16+R()*50,p:R()*6})}
 
@@ -215,15 +209,15 @@ G.build=ctx=>{
   if(K.k==='tree'){if(st>0)for(let i=0;i<16;i++){const a=i*2.4,b=i%4,r=[1.62,1.75,1.5,1.05][b],X=Math.cos(a)*r,Y1=2.35+b*.62,Z1=Math.sin(a)*r;if(st===1)p.add('l','#ffffff',X,Y1,Z1,.1);else if(st===2)p.add('s','#a8cf6a',X,Y1,Z1,.13);else{p.add('s',jit(K.c,.05),X,Y1,Z1,.23,c==='citrus'?.2:.22,.23);p.add('l','#4f8f3a',X+.05,Y1+.23,Z1,.1,.03,.06)}}}
   else if(st===3){if(c==='milk')[-.8,0,.8].forEach(x=>p.add('c','#ffffff',x,.3,0,.17,.6,.17).add('c','#ffffff',x,.68,0,.09,.2,.09).add('c','#6fa8dc',x,.8,0,.11,.08,.11).add('c','#6fa8dc',x,.3,0,.175,.2,.175));else if(c==='clover')for(let i=0;i<5;i++){const a=i*1.256,x=Math.cos(a)*.35,z=Math.sin(a)*.25;p.add('c','#3f8f3a',x,.2,z,.02,.4,.02);for(let k=0;k<4;k++)p.add('l','#4fb85a',x+Math.cos(k*1.57)*.09,.42,z+Math.sin(k*1.57)*.09,.09,.03,.09)}else for(let i=0;i<5;i++){const a=i*1.256;p.add('s',c==='egg'?['#fff1dc','#f0c9a0'][i%2]:'#cfe8e0',Math.cos(a)*(i?.36:0),.16,Math.sin(a)*(i?.28:0),.15,.2,.15)}}
   return cropG[k]=p.items.length?p.geom():null}
- Y.sync=()=>{const d=load(),now=Date.now();pl.forEach((o,i)=>{const q=d.p[i],st=q?stage(q,now):-1,key=q?q.c+st:'';if(o.b)o.b.material=q&&!dry(q,now)?soilWet:soilDry;o.o.visible=st===3;o.d.visible=!!q&&dry(q,now);
+ Y.sync=()=>{FA.sync();const d=load(),now=Date.now();pl.forEach((o,i)=>{const q=d.p[i],st=q?stage(q,now):-1,key=q?q.c+st:'';if(o.b)o.b.material=q&&!dry(q,now)?soilWet:soilDry;o.o.visible=st===3;o.d.visible=!!q&&dry(q,now);
    if(key!==o.key){if(o.m)S.remove(o.m);o.m=null;o.key=key;const ge=q&&(CROPS[q.c].k?fixGeom(q.c,st):cropGeom(q.c,st));if(ge){const m=new T.Mesh(ge,vm);m.position.set(o.x,o.my,o.z);m.castShadow=m.receiveShadow=true;S.add(m);o.m=m;o.pop=1}}
-   if(q&&o.m){const g=grown(q,now)/CROPS[q.c].t,r=[0,.08,.45,1],k=st===3?1:Math.min(1,(g-r[st])/(r[st+1]-r[st]));o.sc=st===3||o.tree||o.pet?1:.82+.18*k}});Y.last=now;const r=d.p.filter(q=>q&&ripe(q,now)).length,e=$('gdAllBtn');if(e){e.hidden=!r;const t='다 자란 것 '+r+'개 일괄 수확하기';if(r&&e.textContent!==t)e.textContent=t}};
+   if(q&&o.m){const g=grown(q,now)/durT(q.c),r=[0,.08,.45,1],k=st===3?1:Math.min(1,(g-r[st])/(r[st+1]-r[st]));o.sc=st===3||o.tree||o.pet?1:.82+.18*k}});Y.last=now;const r=d.p.filter(q=>q&&ripe(q,now)).length,e=$('gdAllBtn');if(e){e.hidden=!r;const t='다 자란 것 '+r+'개 일괄 수확하기';if(r&&e.textContent!==t)e.textContent=t}};
  Y.mark=i=>{const o=pl[i];hot.visible=!!o;if(o){hot.position.set(o.x,o.b?.46:.12,o.z);hot.scale.setScalar(o.b?1:o.tree?.6:.45)}};
  const iconFruit=c=>{const p=pack(),K=CROPS[c];[[-.42,.4,.1],[.42,.4,.1],[0,.4,.5],[0,1,.2]].forEach(([x,y,z])=>{p.add('s',K.c,x,y,z,.42,c==='citrus'?.36:.41,.42).add('c','#6a4a2a',x,y+.44,z,.03,.16,.03).add('l','#4f9f3a',x+.14,y+.46,z,.17,.04,.1,0,0,.3)});return p.geom()};
  /* 아이콘: 실제 작물 모양을 찍어서 사용 */
  let ir=null;const ico={};Y.icon=c=>{if(ico[c])return ico[c];if(!ir){const cv=document.createElement('canvas'),r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(128,128,false);const s=new T.Scene();s.add(new T.HemisphereLight('#ffffff','#9ab07a',1));const l=new T.DirectionalLight('#fff4e0',.7);l.position.set(2,5,5);s.add(l);ir={r,s,cam:new T.PerspectiveCamera(30,1,.1,40)}}
   const g=CROPS[c].k==='tree'?iconFruit(c):CROPS[c].k?fixGeom(c,3):cropGeom(c,3),m=new T.Mesh(g,vm);g.computeBoundingBox();const h=g.boundingBox.max.y;m.position.y=-h/2;ir.s.add(m);const d=CROPS[c].k==='tree'?4.3:CROPS[c].k?(c==='milk'?4.4:2.7):7.2+h*.6;ir.cam.position.set(0,d*.55,d*.84);ir.cam.lookAt(0,0,0);ir.r.setClearColor(0,0);ir.r.render(ir.s,ir.cam);ir.s.remove(m);return ico[c]=ir.r.domElement.toDataURL()};
- Y.shoot=(o,p,l,w,h)=>{Y.icon('lettuce');ir.r.setSize(w,h,false);ir.s.add(o);const c=new T.PerspectiveCamera(30,w/h,.05,20);c.position.set(...p);c.lookAt(...l);ir.r.setClearColor(0,0);ir.r.render(ir.s,c);ir.s.remove(o);const u=ir.r.domElement.toDataURL();ir.r.setSize(128,128,false);return u};
+ Y.shoot=(o,p,l,w,h)=>{Y.icon('lettuce');ir.r.setSize(w,h,false);ir.s.add(o);const c=new T.PerspectiveCamera(30,w/h,.05,160);c.position.set(...p);c.lookAt(...l);ir.r.setClearColor(0,0);ir.r.render(ir.s,c);ir.s.remove(o);const u=ir.r.domElement.toDataURL();ir.r.setSize(128,128,false);return u};
 
  /* 걷기 */
  const B={x0:-31,x1:31,z0:-31,z1:95},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -233,11 +227,12 @@ G.build=ctx=>{
  Y.route=(ax,az,bx,bz)=>{if(clear(ax,az,bx,bz))return[];const V=[{x:ax,z:az},{x:bx,z:bz}];Y.obs.forEach(o=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>{const x=o.cx+u*(o.hw+.8),z=o.cz+v*(o.hd+.8);if(x>B.x0&&x<B.x1&&z>B.z0&&z<B.z1&&!Y.inObs(x,z,.3))V.push({x,z})}));
   const D=V.map(()=>1e9),pr=V.map(()=>-1),dn=V.map(()=>false);D[0]=0;for(;;){let u=-1;for(let i=0;i<V.length;i++)if(!dn[i]&&D[i]<1e9&&(u<0||D[i]<D[u]))u=i;if(u<0||u===1)break;dn[u]=true;for(let v=0;v<V.length;v++){if(dn[v])continue;const d=D[u]+Math.hypot(V[v].x-V[u].x,V[v].z-V[u].z);if(d<D[v]&&clear(V[u].x,V[u].z,V[v].x,V[v].z)){D[v]=d;pr[v]=u}}}
   if(pr[1]<0)return[];const out=[];for(let v=pr[1];v>0;v=pr[v])out.unshift(V[v]);return out};
+ FA.build({T,S,Y,pack,put,vm,hit});
  Y.spawn={x:29.4,z:8.2,r:-Math.PI/2};
- Y.cam={target:new T.Vector3(0,1,4),az:0,el:.55,rad:14,radBase:14,follow:true,solids:[[-14,-4,6,-30,-24],[20,28,6.5,-24.5,-15.5],[-22.2,-11.8,6,76,86]]};
+ Y.cam={target:new T.Vector3(0,1,4),az:0,el:.55,rad:14,radBase:14,follow:true,solids:[[-16,-2,10,-30,-24],[19.5,28.5,7,-28,-15.5],[-22.2,-11.8,6,76,86]]};
  let tick=0;
  Y.anim=(t,dt)=>{const c=Y.cam.target;sky.position.set(c.x,0,c.z);Y.clouds.position.set(c.x,0,c.z);Y.clouds.rotation.y=t*.004;sun.target.position.set(c.x,0,c.z-3);sun.position.set(c.x+16,34,c.z+11);
-  window.DSD_FISH.anim(t,dt);Y.blades.rotation.z=-t*.45;Y.water.material.color.setHSL(.555,.62,.65+Math.sin(t*1.3)*.015);
+  window.DSD_FISH.anim(t,dt);FA.anim(dt);Y.blades.rotation.z=-t*.45;Y.water.material.color.setHSL(.555,.62,.65+Math.sin(t*1.3)*.015);
   if((tick-=dt)<0){tick=1;Y.sync();if(!$('gdPop').hidden)refresh()}
   pl.forEach((o,i)=>{if(o.o.visible)o.o.position.y=o.ly+.2+Math.sin(t*3+i)*.14;if(o.d.visible)o.d.position.y=o.ly-(o.b?.4:0)+Math.sin(t*2+i)*.1;if(o.m){o.pop=Math.max(0,(o.pop||0)-dt*2.2);const k=(o.sc||1)*(1-o.pop*o.pop*.75);o.m.scale.set(o.sc||1,o.tree?1:k,o.sc||1);if(o.b)o.m.rotation.z=Math.sin(t*1.4+o.x*.5+o.z)*.012}});
   if(hot.visible)hot.material.opacity=.6+Math.sin(t*4)*.35;
@@ -286,33 +281,35 @@ G.openPlot=i=>{const d=load(),q=d.p[i];G.Y.mark(i);if(!q){openSeeds(i);return}co
  open({k:'plot',i},head(K.k==='pet'?K.who:K.k==='tree'?K.n+'나무':K.n)+`<div class="gdn"><img alt="" src="${G.Y.icon(q.c)}"><div><div class="gdb"><i id="gdBar"></i></div><em id="gdMsg"></em></div></div><div class="gdr" id="gdAct"></div>`);
  view.sig='';refresh()};
 function refresh(){if(!view||view.k!=='plot')return;const d=load(),q=d.p[view.i],now=Date.now();if(!q){G.close();return}
- const T0=CROPS[q.c].t,g=grown(q,now),r=ripe(q,now),dr=dry(q,now);$('gdBar').style.width=Math.max(3,g/T0*100)+'%';
+ const T0=durT(q.c),WET=wetT(q.c),g=grown(q,now),r=ripe(q,now),dr=dry(q,now);$('gdBar').style.width=Math.max(3,g/T0*100)+'%';
  const K=CROPS[q.c],pt=K.k==='pet';$('gdMsg').textContent=pt?(r?`${K.n} 선물을 준비했어요`:dr?`배가 고파요. 먹이를 주면 ${dur(T0-g)} 뒤에 ${K.n} 선물을 줘요`:`${K.n} 선물까지 ${dur(T0-g)}`):r?(K.k?'열매가 다 익었어요. 수확해 주세요':'다 자랐어요. 수확해 주세요'):dr?'흙이 말라서 쉬고 있어요. 물을 주면 다시 자라요':(K.k?'열매가 익기까지 ':'다 자라기까지 ')+dur(T0-g)+(T0-g>WET-(now-q.w)?' · 물은 '+dur(WET-(now-q.w))+' 뒤에 필요해요':'');
  const th=thirsty(q,now),sig=[r,dr,th].join();if(sig===view.sig)return;view.sig=sig;const a=$('gdAct');a.innerHTML='';const i=view.i;
  const add=(t,c,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c;b.onclick=f;a.append(b)};
  if(r)add(pt?K.n+' 받기':'수확하기','pri',()=>harvest([i]));if(r){const m=count(d,ripe);if(m>1)add(`모두 수확 (${m})`,'',()=>harvest())}if(!r){if(th)add(pt?'먹이 주기':'물 주기','pri',()=>water([i]));else add(pt?'쓰다듬기':'흙이 촉촉해요','',()=>{if(pt){if(G.love)G.love(G.Y.plots[i]);toast(K.who+'가 좋아해요'.replace('가',K.who==='닭'?'이':'가'))}else toast('아직 촉촉해요. 나중에 와서 물을 주세요')});if(!K.k)add('뽑아내기','sm',()=>{if(view.sure){const e=load();e.p[i]=null;store(e);sync();G.close();toast('밭을 비웠어요')}else{view.sure=1;toast('한 번 더 누르면 뽑아내요. 되돌릴 수 없어요')}})}
  if(window.DSD_ALL&&!r)add('관리자: 바로 키우기','sm',()=>{const e=load();e.p.forEach(p=>{if(p)p.g=CROPS[p.c].t});store(e);sync();G.close()})}
 /* 씨앗 고르기 */
+const tt=c=>FA.speed()<1?dur(durT(c)):CROPS[c].tt;
 function openSeeds(i){const d=load(),zk=zoneOf(i),Z=ZONES[zk],em=d.p.filter((q,k)=>!q&&zoneOf(k)===zk).length;if(!em){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}
- open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${CROPS[k].tt}</small></button>`).join('')}</div>`+(em>1?`<label class="gdc"><input type="checkbox" id="gdAll"${all?' checked':''}>${Z.n} 빈칸 ${em}곳에 모두 심기</label>`:'')+keepNote()+(window.DSD_INAPP?'<div class="gdr"><button type="button" id="gdOut">인터넷 브라우저로 열기</button></div>':''));
+ open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${tt(k)}</small></button>`).join('')}</div>`+(em>1?`<label class="gdc"><input type="checkbox" id="gdAll"${all?' checked':''}>${Z.n} 빈칸 ${em}곳에 모두 심기</label>`:'')+keepNote()+(window.DSD_INAPP?'<div class="gdr"><button type="button" id="gdOut">인터넷 브라우저로 열기</button></div>':''));
  if($('gdAll'))$('gdAll').onchange=e=>{all=e.target.checked};if($('gdOut'))$('gdOut').onclick=()=>$('iaGo')&&$('iaGo').click();
  pop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>plant(b.dataset.c,i))}
 function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!q&&(k===i||(all&&zoneOf(k)===zoneOf(i))))to.push(k)});if(!to.length){toast('이미 심은 밭이에요');G.close();return}
  to.forEach(k=>d.p[k]={c,g:0,w:now});if(!store(d)){toast('이 브라우저에서는 저장이 막혀 있어요. 다른 브라우저로 열어 주세요');return}
- all=false;sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${CROPS[c].tt} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
+ all=false;sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${tt(c)} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
 function water(list){const d=load(),now=Date.now();let n=0,f=0,s=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&thirsty(q,now)){q.g=grown(q,now);q.w=now;CROPS[q.c].k==='pet'?f++:n++;if(s++<8)sparkle(k)}});
  if(!s){toast(count(d,ripe)?'다 자란 것이 있어요. 수확해 주세요':'지금은 모두 촉촉하고 배불러요');return}
  store(d);sync();if(view)G.close();toast([n?`${n}곳에 물`:'',f?`동물 ${f}곳에 먹이`:''].filter(Boolean).join(', ')+(f?'를 줬어요':'을 줬어요'))}
-function harvest(list){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+1;const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:null;if(n++<8)sparkle(k)}});
+function harvest(list){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+(CROPS[q.c].k==='pet'?FA.gift():1);const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
  const news=[];Object.keys(got).forEach(c=>{const b=d.h[c];d.h[c]=b+got[c];if(CROPS[c].acc&&b<CROPS[c].need&&d.h[c]>=CROPS[c].need)news.push(c)});store(d);grant(d);sync();
- const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+more)}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
+ const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
 /* 수확 소품 */
 function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;KEYS.forEach(c=>{const a=CROPS[c].acc;if(a&&d.h[c]>=CROPS[c].need&&!s.own.includes(a)){s.own.push(a);ch=true}});if(ch)DSD.saveAcc(s)}
 const wearIt=a=>{const s=DSD.accState();s.wear[DSD.ACC[a].slot]=a;DSD.saveAcc(s);G.close();toast(DSD.ACC[a].n+' 착용했어요')};
 function gift(cs,txt){open({k:'gift'},head('새 소품을 얻었어요')+`<p>${txt}개 수확했어요. 텃밭에서만 얻을 수 있는 소품이에요.</p><div class="gdl">${cs.map(c=>`<div class="ok"><img alt="" src="${G.Y.icon(c)}"><span>${DSD.ACC[CROPS[c].acc].n}<small>${CROPS[c].n} 수확 선물</small></span><button type="button" data-w="${CROPS[c].acc}">입어 보기</button></div>`).join('')}</div>`);bindWear()}
 const bindWear=()=>pop.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>wearIt(b.dataset.w));
-function openBasket(){const d=load();grant(d);const own=DSD.accState().own;open({k:'basket'},head('수확함')+ZK.map(z=>`<h4 class="gdh">${ZONES[z].n}</h4><div class="gdl">${ZONES[z].c.map(c=>{const o=CROPS[c],a=o.acc&&DSD.ACC[o.acc],has=a&&own.includes(o.acc);return`<div class="${has?'ok':''}"><img alt="" src="${G.Y.icon(c)}"><span>${o.n} ${d.h[c]}개${a?`<small>${has?a.n+' 얻었어요':`${o.need}개 모으면 ${a.n} (${Math.min(o.need,d.h[c])}/${o.need})`}</small>`:''}</span>${has?`<button type="button" data-w="${o.acc}">입어 보기</button>`:''}</div>`}).join('')}</div>`).join('')+keepNote());bindWear()}
+function openBasket(){const d=load();grant(d);const own=DSD.accState().own;open({k:'gold'},head('이삭')+FA.tabs('log')+ZK.map(z=>`<h4 class="gdh">${ZONES[z].n}</h4><div class="gdl">${ZONES[z].c.map(c=>{const o=CROPS[c],a=o.acc&&DSD.ACC[o.acc],has=a&&own.includes(o.acc);return`<div class="${has?'ok':''}"><img alt="" src="${G.Y.icon(c)}"><span>${o.n} ${d.h[c]}개${a?`<small>${has?a.n+' 얻었어요':`${o.need}개 모으면 ${a.n} (${Math.min(o.need,d.h[c])}/${o.need})`}</small>`:''}</span>${has?`<button type="button" data-w="${o.acc}">입어 보기</button>`:''}</div>`}).join('')}</div>`).join('')+keepNote());FA.bind();bindWear()}
+G.basket=openBasket;
 /* 구역 이동 */
 let fic='';const fishIcon=()=>fic||(fic=G.Y.shoot((()=>{const T=window.THREE,m=new T.MeshStandardMaterial({color:'#5fa8d8'}),g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.5,14,10),m),t=new T.Mesh(new T.ConeGeometry(.34,.5,4),m),e=new T.Mesh(new T.SphereGeometry(.07,8,6),new T.MeshBasicMaterial({color:'#14181c'}));b.scale.set(.5,.72,1.15);t.position.z=-.72;t.rotation.x=Math.PI/2;t.scale.x=.3;e.position.set(.2,.1,.38);g.add(b,t,e);g.rotation.y=.25;return g})(),[3.2,.8,.4],[0,0,-.1],128,128));
 function openZones(){const d=load();open({k:'zone'},head('어느 구역으로 갈까요?')+`<div class="gdl">${ZK.map(z=>{const r=count(d,ripe,z),w=count(d,dry,z),e=ZONES[z].fix?0:d.p.filter((q,i)=>!q&&zoneOf(i)===z).length,t=[r?`수확 ${r}`:'',w?`${z==='farm'?'먹이':'물'} 필요 ${w}`:'',e?`빈칸 ${e}`:''].filter(Boolean).join(' · ')||'잘 자라고 있어요';return`<button type="button" class="gdz${r?' ok':''}" data-z="${z}"><img alt="" src="${G.Y.icon(ZONES[z].c[z==='veg'?2:0])}"><span>${ZONES[z].n}<small>${t}</small></span></button>`}).join('')}<button type="button" class="gdz" id="gdFish"><img alt="" src="${fishIcon()}"><span>연못 낚시<small>민물고기 도감 ${window.DSD_FISH.known()} / 50</small></span></button></div>`);
@@ -320,8 +317,8 @@ function openZones(){const d=load();open({k:'zone'},head('어느 구역으로 �
  pop.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const [x,z]=ZONES[b.dataset.z].at;G.close();if(G.jump)G.jump(x,z)})}
 /* 아래 메뉴 */
 G.ui={open,head,close:()=>G.close()};
-G.act=k=>{if(view&&view.k===k){G.close();return}
+G.act=k=>{if(view&&(view.k===k||(k==='basket'&&view.k==='gold'))){G.close();return}
  if(k==='seed'){const d=load(),me=DSD.me();let best=-1,bd=1e9;d.p.forEach((q,i)=>{if(q)return;const o=G.Y.plots[i],s=Math.hypot(o.x-me.x,o.z-me.z);if(s<bd){bd=s;best=i}});if(best<0){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}G.Y.mark(best);openSeeds(best)}
- else if(k==='water')water();else if(k==='harvest')harvest();else if(k==='zone')openZones();else openBasket()};
-G.hello=()=>{const d=load();const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
+ else if(k==='water')water();else if(k==='harvest')harvest();else if(k==='zone')openZones();else FA.openEx()};
+G.hello=()=>{const d=load(),gi=FA.daily();FA.chip();if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
 })();
