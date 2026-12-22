@@ -29,6 +29,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs figure{margin:0;position:relative}.thumbs img{width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:6px;background:#000a;color:#fff;font-size:12px;padding:2px 6px}
 #login{max-width:420px;margin:60px auto}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#eee8dc}.pill.paid{background:#d8f0e0}.pill.test{background:#e6e3ff}.pill.pending{background:#fff1c9}
+.phs{display:flex;flex-wrap:wrap;gap:12px}.phs figure{margin:0;width:170px}.phs img{width:100%;border-radius:8px;border:1px solid var(--line)}.phs .btn{margin:6px 6px 0 0;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -43,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 </div>
 
 <div id="app" hidden>
-<nav><button data-s="season" class="on">벽화 시즌</button><button data-s="sales">판매 현황 · 주문</button><button data-s="settle">벽화 정산</button><button data-s="support">센터 후원 확인</button><button data-s="report">후원 보고</button></nav>
+<nav><button data-s="season" class="on">벽화 시즌</button><button data-s="sales">판매 현황 · 주문</button><button data-s="settle">벽화 정산</button><button data-s="support">센터 후원 확인</button><button data-s="report">후원 보고</button><button data-s="photos">사진 벽</button></nav>
 <main>
 <section id="season" class="on">
  <div class="card"><h2>시즌 목록</h2><table><thead><tr><th>시즌</th><th>기간</th><th>칸</th><th>칸당</th><th>상태</th><th></th></tr></thead><tbody id="sList"></tbody></table>
@@ -91,6 +92,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
   <button class="btn" id="rpSave">올리기</button> <span id="rpMsg" class="mute"></span></div>
  <div class="card"><h2>올린 보고</h2><div id="rpList"></div></div>
 </section>
+<section id="photos">
+ <div class="card"><h2>확인 기다리는 사진</h2><p class="mute">방문자가 보낸 네컷사진이에요. [걸기]를 누르면 사진관의 '모두의 사진 벽'에 보여요. 이름, 연락처, 얼굴, 부적절한 그림이 있으면 지워 주세요.</p><div id="phWait" class="phs"></div></div>
+ <div class="card"><h2>걸려 있는 사진</h2><div id="phOn" class="phs"></div></div>
+</section>
 </main>
 </div>
 
@@ -108,7 +113,7 @@ $('send').onclick=async()=>{const em=$('em').value.trim();if(!em)return;$('send'
  const {error}=await DB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
  $('send').disabled=false;msg('lmsg',error?'보내지 못했어요: '+error.message:'메일을 보냈어요. 받은편지함(스팸함 포함)에서 로그인 링크를 눌러 주세요.',!!error)};
 $('out').onclick=async()=>{await DB.auth.signOut();location.reload()};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');({sales:loadSales,settle:loadSettle,support:loadSupport,report:loadReports})[b.dataset.s]?.()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.s).classList.add('on');({sales:loadSales,settle:loadSettle,support:loadSupport,report:loadReports,photos:loadPhotos})[b.dataset.s]?.()});
 
 async function start(){const {data:{session}}=await DB.auth.getSession();if(!session){$('login').hidden=false;return}
  $('who').textContent=session.user.email;$('out').hidden=false;
@@ -166,6 +171,12 @@ async function loadReports(){const {data}=await DB.from('support_reports').selec
 $('rpSave').onclick=async()=>{const m=$('rpMonth').value,t=$('rpTitle').value.trim();if(!m||!t){msg('rpMsg','월과 제목을 넣어 주세요',1);return}
  try{const urls=[];for(const f of [...$('rpFiles').files])urls.push(await upload(f,'reports'));const {error}=await DB.from('support_reports').insert({month:m,title:t,body:$('rpBody').value.trim()||null,image_urls:urls});if(error)throw error;
   msg('rpMsg','올렸어요');$('rpTitle').value='';$('rpBody').value='';$('rpFiles').value='';loadReports()}catch(e){msg('rpMsg','실패: '+e.message,1)}};
+
+/* 사진 벽 */
+async function loadPhotos(){for(const [st,id] of [['pending','phWait'],['approved','phOn']]){const {data,error}=await DB.from('booth_photos').select('id,img,created_at').eq('status',st).order('id',{ascending:st==='pending'}).limit(60);const box=$(id);box.innerHTML='';if(error||!data||!data.length){box.innerHTML='<p class="mute">'+(error?'불러오지 못했어요':'사진이 없어요')+'</p>';continue}
+ data.forEach(r=>{if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(r.img))return;const f=document.createElement('figure'),i=document.createElement('img');i.src=r.img;f.append(i);const d=document.createElement('div');d.className='mute';d.textContent=new Date(r.created_at).toLocaleString('ko-KR');f.append(d);
+  const b=(t,c,fn)=>{const q=document.createElement('button');q.className='btn '+c;q.textContent=t;q.onclick=async()=>{q.disabled=true;const {error}=await fn();if(error)alert('실패: '+error.message);loadPhotos()};f.append(q)};
+  b(st==='pending'?'걸기':'내리기',st==='pending'?'':'sub',()=>DB.from('booth_photos').update({status:st==='pending'?'approved':'pending'}).eq('id',r.id));b('지우기','red',async()=>confirm('이 사진을 완전히 지울까요?')?DB.from('booth_photos').delete().eq('id',r.id):{});box.append(f)})}}
 
 start();
 </script>

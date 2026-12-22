@@ -236,3 +236,40 @@ grant all on public.mural_seasons, public.mural_orders, public.mural_cells, publ
 grant usage, select on all sequences in schema public to authenticated, service_role;
 grant execute on function public.dsd_is_admin() to anon, authenticated, service_role;
 grant select on public.dsd_admins to service_role;
+
+-- 도심당 사진관: 모두의 사진 벽 (보낸 사진은 관리자 확인 뒤에만 공개)
+create table if not exists public.booth_photos (
+  id bigint generated always as identity primary key,
+  img text not null,
+  layout text not null check (layout in ('strip','grid')),
+  status text not null default 'pending' check (status in ('pending','approved')),
+  token uuid not null default gen_random_uuid(),
+  created_at timestamptz not null default now()
+);
+create index if not exists booth_photos_status_idx on public.booth_photos (status, id desc);
+alter table public.booth_photos enable row level security;
+create policy "approved read" on public.booth_photos for select using (status = 'approved');
+create policy "admin all" on public.booth_photos for all to authenticated using (public.dsd_is_admin()) with check (public.dsd_is_admin());
+revoke all on public.booth_photos from anon, authenticated;
+grant select (id, img, layout, status, created_at) on public.booth_photos to anon, authenticated;
+grant update (status) on public.booth_photos to authenticated;
+grant delete on public.booth_photos to authenticated;
+
+create or replace function public.photo_submit(p_img text, p_layout text)
+returns table (id bigint, token uuid) language plpgsql security definer set search_path = public as $$
+begin
+  if p_layout is null or p_layout not in ('strip','grid') then raise exception 'BAD_LAYOUT'; end if;
+  if p_img is null or length(p_img) not between 2000 and 120000 or p_img !~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$' then raise exception 'BAD_IMAGE'; end if;
+  if (select count(*) from booth_photos b where b.status = 'pending') >= 300 then raise exception 'FULL'; end if;
+  if (select count(*) from booth_photos b where b.created_at > now() - interval '10 minutes') >= 40 then raise exception 'BUSY'; end if;
+  return query insert into booth_photos as b (img, layout) values (p_img, p_layout) returning b.id, b.token;
+end $$;
+
+create or replace function public.photo_remove(p_id bigint, p_token uuid)
+returns void language sql security definer set search_path = public as $$
+  delete from booth_photos where id = p_id and token = p_token;
+$$;
+revoke all on function public.photo_submit(text, text) from public;
+revoke all on function public.photo_remove(bigint, uuid) from public;
+grant execute on function public.photo_submit(text, text) to anon, authenticated;
+grant execute on function public.photo_remove(bigint, uuid) to anon, authenticated;
