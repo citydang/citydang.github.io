@@ -316,8 +316,8 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1222k"></script>
-<script src="hymns.js?v=1222k"></script>
+<script src="content.js?v=1222l"></script>
+<script src="hymns.js?v=1222l"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1284,7 +1284,9 @@ function normFur(a){const seen=new Set(),o=[];(Array.isArray(a)?a:[]).forEach(f=
 function normWear(w){const o={};ACC_SLOTS.forEach(sl=>{const id=w&&w[sl];o[sl]=ACC[id]&&ACC[id].slot===sl?id:''});o.fur=normFur(w&&w.fur);return o}
 function accSig(w){w=normWear(w);return w.head+','+w.neck+','+w.body+','+w.face+(w.fur.length?'|'+w.fur.map(f=>[FUR_IDS.indexOf(f.id),f.p,Math.round(f.x*100),Math.round(f.y*100),Math.round(f.z*100),Math.round(f.s*10)].join(':')).join(';'):'')}
 function parseAcc(k){const q=String(k||'').split('|'),a=q[0].split(',');return normWear({head:a[0],neck:a[1],body:a[2],face:a[3],fur:(q[1]||'').split(';').filter(Boolean).slice(0,8).map(t=>{const f=t.split(':');return{id:FUR_IDS[+f[0]],p:f[1],x:f[2]/100,y:f[3]/100,z:f[4]/100,s:f[5]/10}})})}
-function accState(){const st=LS.get('acc',{own:[],wear:{}});return{own:Array.isArray(st.own)?st.own.filter(id=>ACC[id]):[],wear:normWear(st.wear)}}
+function accOwn(){const st=LS.get('acc',{own:[],wear:{}});return Array.isArray(st.own)?st.own.filter(id=>ACC[id]):[]}
+/* DSD_ALL: 관리자로 로그인한 기기 — 소품을 모두 쓸 수 있어요 (뽑아서 모은 목록은 그대로 둬요) */
+function accState(){const st=LS.get('acc',{own:[],wear:{}});return{own:window.DSD_ALL?Object.keys(ACC):accOwn(),wear:normWear(st.wear)}}
 function accWear(){const st=accState();const w=st.wear;ACC_SLOTS.forEach(sl=>{if(w[sl]&&!st.own.includes(w[sl]))w[sl]=''});w.fur=w.fur.filter(f=>st.own.includes(f.id));return w}
 let checkTex=null;
 function flat(k,r,d){const s=new T.Shape();if(k==='star'){for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,q=i%2?r*.45:r;s[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}}else{s.moveTo(0,-r);s.bezierCurveTo(-r*1.5,r*.1,-r*.85,r*1.15,0,r*.4);s.bezierCurveTo(r*.85,r*1.15,r*1.5,r*.1,0,-r)}return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:10})}
@@ -1623,7 +1625,7 @@ P.spawn={x:0,z:-12.4,r:0};
 /* ---------- 골목 기능 연결 ---------- */
 window.DSD_ACCSIG=()=>accSig(accWear());
 window.DSD=Object.assign(window.DSD||{},{ACC,ACC_SLOTS,accState,accWear,normWear,accSig,applyAcc,buildAcc,parseAcc,makeLamb,poseLamb,WOOL,T,toast,LS,
- me:()=>me,setPhotos:l=>F_.setPhotos(l),saveAcc:st=>{LS.set('acc',{own:st.own.filter(id=>ACC[id]),wear:normWear(st.wear)});if(myLamb)myLamb.accSig=null;pres(true)},
+ me:()=>me,setPhotos:l=>F_.setPhotos(l),saveAcc:st=>{LS.set('acc',{own:window.DSD_ALL?accOwn():st.own.filter(id=>ACC[id]),wear:normWear(st.wear)});if(myLamb)myLamb.accSig=null;pres(true)},
  visit:(sc,k)=>{if(needEnter())return;if(me.sc===sc){goUse(k);return}switchTo(sc,()=>goUse(k))},
  goto:(x,z)=>{if(me.sc!=='p'){toast('광장에서 갈 수 있어요');return}walkTo(x,z)}});
 /* ---------- 네컷사진용 도심당 배경 찍기 (실제 3D 장면) ---------- */
@@ -1763,9 +1765,9 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({entered,sc:me.sc,x:r2(me.x),z:r2(me.z)})
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 }
 </script>
-<script src="mural.js?v=1222k"></script>
-<script src="bible.js?v=1222k"></script>
-<script src="mind.js?v=1222k"></script>
+<script src="mural.js?v=1222l"></script>
+<script src="bible.js?v=1222l"></script>
+<script src="mind.js?v=1222l"></script>
 <script>
 /* 첫 화면 모금 소개 + 방문 세기 */
 (()=>{const $=i=>document.getElementById(i),C=window.CENTER_CONTENT||{},t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),L=Array.isArray(C.ad)?C.ad:[],f=L.find(a=>a&&a.gate&&(!a.starts||t>=a.starts)&&(!a.ends||t<=a.ends)&&/^https:\/\/[^\s"'<>]+$/.test(a.link||''));
@@ -1787,6 +1789,10 @@ try{const K='dsd.seen',last=localStorage.getItem(K);if(!window.DSD_DB||localStor
   location.href=/KAKAOTALK/i.test(ua)?'kakaotalk://web/openExternal?url='+encodeURIComponent('https://'+u):/Android/i.test(ua)?'intent://'+u+'#Intent;scheme=https;end':'x-safari-https://'+u};
 })();
 </script>
-<script src="alley.js?v=1222k"></script>
+<script>
+(async()=>{try{const db=window.DSD_DB;if(!db)return;const {data}=await db.auth.getSession();if(!data||!data.session)return;const r=await db.rpc('dsd_is_admin');if(r.data!==true)return;
+ window.DSD_ALL=true;try{localStorage.setItem('dsd.nostat','1')}catch(e){}DSD.saveAcc(DSD.accState());if(localStorage.getItem('dsd.adm')!=='1'){localStorage.setItem('dsd.adm','1');DSD.toast('관리자로 확인됐어요. 소품을 모두 쓸 수 있어요')}}catch(e){}})();
+</script>
+<script src="alley.js?v=1222l"></script>
 </body>
 </html>

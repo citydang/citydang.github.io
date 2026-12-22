@@ -129,7 +129,7 @@ D.openBag=()=>{const el=overlay('bagOv');el.innerHTML=`${EXIT}<div class="bag" i
 
 /* ---------- 소품 뽑기 (기계 3종) ---------- */
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function clawDay(){let c=D.LS.get('claw',{d:'',n:0,miss:0});if(c.d!==todayKey())c={d:todayKey(),n:0,miss:0};return c}
+function clawDay(){let c=D.LS.get('claw',{d:'',n:0,miss:0});if(c.d!==todayKey())c={d:todayKey(),n:0,miss:0};if(window.DSD_ALL)c.n=0;return c}
 const MACH={head:{c:'#e0629c',b:'#ffe3ef'},face:{c:'#2f86b8',b:'#dff3fd'},neck:{c:'#c98a2a',b:'#fff3d2'},body:{c:'#d9742a',b:'#ffe9d6'},fur:{c:'#3f9d78',b:'#def6e8'}};
 D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button class="bagb" type="button" id="cBag"></button>
  <div class="play"><div class="tabs" id="cTabs"></div><p class="say" id="cSay" role="status"></p>
@@ -141,7 +141,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  const quit=()=>{alive=false;clearInterval(held);removeEventListener('keydown',key);removeEventListener('resize',fit);D.clawRefresh=null;close(el)};el.querySelector('.exit').onclick=quit;
  $('cBag').onclick=()=>{if(!busy)D.openBag()};
  const say=t=>{if(alive)$('cSay').textContent=t};
- const poolOf=k=>{const own=D.accState().own;return IDS.filter(id=>!own.includes(id)&&D.ACC[id].slot===k)};
+ const poolOf=k=>{const own=window.DSD_ALL?[]:D.accState().own;return IDS.filter(id=>!own.includes(id)&&D.ACC[id].slot===k)};
  const info=()=>{if(!alive)return;const c=clawDay();$('cLeft').textContent=`오늘 ${Math.max(0,3-c.n)}번 남음`;$('cBag').textContent=`내 소품 ${D.accState().own.length}/${IDS.length}`};
  let toys=[],claw;
  const setup=()=>{claw={u:.5,v:.5,y:0,open:1,hold:null};const mx=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),spot=mx([...Array(12).keys()]);/* 한 기계 안에 같은 소품은 하나씩만 */toys=mx(poolOf(part0)).slice(0,12).map((id,n)=>{const i=spot[n];return{id,u:.12+(i%4)*.25+(Math.random()-.5)*.05,v:.14+Math.floor(i/4)*.34+(Math.random()-.5)*.05}})};
@@ -168,7 +168,7 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  const give=id=>{const s=D.accState();if(!s.own.includes(id)){s.own.push(id);D.saveAcc(s)}const c=clawDay();c.miss=0;D.LS.set('claw',c);info();if(alive)result(id)};
  const lose=t=>{const c=clawDay();c.miss=(c.miss||0)+1;D.LS.set('claw',c);info();say(t+(c.n<3?' 한 번 더 해 볼까요?':' 내일 다시 만나요.'))};
  $('cDrop').onclick=async()=>{if(busy)return;const pool=poolOf(part0);if(!pool.length){say('이 기계의 소품은 모두 모았어요. 다른 기계를 골라 보세요');return}const c=clawDay();if(c.n>=3){say('오늘 뽑기 3번을 모두 했어요. 자정에 다시 채워져요');return}
-  busy=true;$('cDrop').disabled=true;c.n++;D.LS.set('claw',c);info();const sure=c.n===3&&c.miss>=2;
+  busy=true;$('cDrop').disabled=true;c.n++;D.LS.set('claw',c);info();const sure=(window.DSD_ALL||c.n===3)&&c.miss>=2;
   {say('내려가요…');let best=null,bd=9;toys.forEach(t=>{const d=Math.hypot(t.u-claw.u,(t.v-claw.v)*.8);if(d<bd){bd=d;best=t}});const win=best&&(sure||bd<.06||(bd<.11&&Math.random()<.75));if(sure&&best){best.u=claw.u;best.v=claw.v}
    await to(claw,'y',1,900);await to(claw,'open',0,300);if(win)claw.hold=best;await to(claw,'y',0,900);if(win){toys=toys.filter(t=>t!==best);await anim(300,()=>{});give(best.id);setup()}else{await to(claw,'open',1,300);lose('아쉬워요!')}}
   busy=false;if(alive){$('cDrop').disabled=false;draw()}};
