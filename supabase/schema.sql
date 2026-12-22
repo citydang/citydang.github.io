@@ -408,7 +408,8 @@ begin
   if coalesce(p_ver, 0) = 0 then
     insert into user_saves(user_id, data) values (u, p_data) on conflict (user_id) do nothing returning ver into v;
   else
-    update user_saves set data = p_data, ver = ver + 1, updated_at = now() where user_id = u and ver = p_ver returning ver into v;
+    -- 예전 화면이 모르는 항목(예: 이삭)은 지우지 않고 남겨요
+    update user_saves set data = data || p_data, ver = ver + 1, updated_at = now() where user_id = u and ver = p_ver returning ver into v;
   end if;
   return coalesce(v, -1);
 end $$;

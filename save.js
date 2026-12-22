@@ -2,7 +2,8 @@
    로그인하지 않아도 모두 이용할 수 있어요. 기도 노트와 기도 횟수는 계정에 보내지 않아요.
    Supabase에서 카카오나 구글 로그인을 켜면 저장 안내와 [저장하기] 버튼이 저절로 나타나요. */
 (()=>{
-const $=i=>document.getElementById(i),KEYS=['acc','garden','fish','farm'],cfg=window.CHAPEL_CONFIG||{};
+const $=i=>document.getElementById(i),KEYS=['acc','garden','fish','farm'],LK='link'+KEYS.length, /* 저장 항목이 늘면 연결 기록도 새로 만들어, 열어 둔 예전 화면과 섞이지 않게 해요 */
+ cfg=window.CHAPEL_CONFIG||{};
 const get=(k,d)=>{try{const v=localStorage.getItem('chapel.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem('chapel.'+k,JSON.stringify(v));return true}catch(e){return false}};
 const S=window.DSD_SAVE={on:false};
@@ -21,20 +22,20 @@ function merge(a,b){a=obj(a);b=obj(b);const o={v:1},A=obj(a.acc),B=obj(b.acc),wa
  if((a.farm||b.farm)&&window.DSD_FARM)o.farm=DSD_FARM.merge(a.farm,b.farm);
  return o}
 S._t={merge,snap};
-function apply(d){d=obj(d);KEYS.forEach(k=>{if(d[k]&&typeof d[k]==='object')put(k,d[k]);else try{localStorage.removeItem('chapel.'+k)}catch(e){}});
+function apply(d,wipe){d=obj(d);KEYS.forEach(k=>{if(d[k]&&typeof d[k]==='object')put(k,d[k]);else if(wipe)try{localStorage.removeItem('chapel.'+k)}catch(e){}});
  try{if(window.DSD&&DSD.saveAcc)DSD.saveAcc(DSD.accState());if(window.DSD_GARDEN&&DSD_GARDEN.Y)DSD_GARDEN.Y.sync()}catch(e){}}
 
 /* ---------- 서버와 맞추기 ---------- */
-async function push(ver){const u=ses.user.id,d=snap(),j=JSON.stringify(d),{data:v,error}=await DSD_DB.rpc('save_put',{p_data:d,p_ver:ver||0});lastPush=Date.now();if(error)throw error;if(v>0){put('link',{u,ver:v,j});return true}return false}
+async function push(ver){const u=ses.user.id,d=snap(),j=JSON.stringify(d),{data:v,error}=await DSD_DB.rpc('save_put',{p_data:d,p_ver:ver||0});lastPush=Date.now();if(error)throw error;if(v>0){put(LK,{u,ver:v,j});return true}return false}
 async function sync(tries){const u=ses.user.id,{data:row,error}=await DSD_DB.from('user_saves').select('data,ver').maybeSingle();if(error)throw error;if(!ses||ses.user.id!==u)return;
- const link=get('link',null),cur=snap(),same=link&&link.u===u,other=link&&link.u&&link.u!==u,dirty=!same||JSON.stringify(cur)!==link.j;let ok=true;
- if(!row){if(other)apply({});ok=await push(0)}
+ const link=get(LK,null),cur=snap(),same=link&&link.u===u,other=link&&link.u&&link.u!==u,dirty=!same||JSON.stringify(cur)!==link.j;let ok=true;
+ if(!row){if(other)apply({},true);ok=await push(0)}
  else if(same&&row.ver===link.ver){if(dirty)ok=await push(row.ver)}
- else{apply(other||(same&&!dirty)?row.data:merge(cur,row.data));const j=JSON.stringify(snap());put('link',{u,ver:row.ver,j});if(!other&&dirty)ok=await push(row.ver)}
+ else{const more=KEYS.some(k=>cur[k]&&!row.data[k]);apply(other||(same&&!dirty)?row.data:merge(cur,row.data),other);const j=JSON.stringify(snap());put(LK,{u,ver:row.ver,j});if(!other&&(dirty||more))ok=await push(row.ver)}
  if(!ok&&(tries||0)<2)return sync((tries||0)+1)}
 async function run(){if(busy||!ses)return;busy=true;try{await sync(0);ready=true;failed=false}catch(e){failed=true}busy=false}
 async function tick(now){if(!ses||busy||document.hidden&&!now)return;if(!ready){if(Date.now()-lastPush>30000){lastPush=Date.now();run()}return}
- const link=get('link',null);if(!link||link.u!==ses.user.id)return;const j=JSON.stringify(snap());if(j===link.j){last=j;return}
+ const link=get(LK,null);if(!link||link.u!==ses.user.id)return;const j=JSON.stringify(snap());if(j===link.j){last=j;return}
  if(!now&&(j!==last||Date.now()-lastPush<8000)){last=j;return}
  busy=true;try{if(!await push(link.ver)){busy=false;return run()}failed=false}catch(e){failed=true;lastPush=Date.now()}busy=false}
 setInterval(()=>tick(false),4000);document.addEventListener('visibilitychange',()=>{if(document.hidden)tick(true);else if(ses&&ready)run()});
@@ -65,7 +66,7 @@ const add=(box,t,c,f)=>{const b=document.createElement('button');b.type='button'
 S.open=()=>{const w=document.createElement('div');pop.innerHTML='';pop.append(w);
  if(ses){const u=ses.user,p=(u.app_metadata||{}).provider;w.innerHTML=`<h3>저장 관리</h3><p>${p==='kakao'?'카카오 계정에':p==='google'?'구글 계정에':'로그인한 계정에'} 자동으로 저장되고 있어요. 다른 휴대폰에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`;
   add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
-  let sure=false;const d=add(w,'저장 기록과 계정 삭제','no',async()=>{if(!sure){sure=true;d.textContent='정말 삭제할까요? 되돌릴 수 없어요';return}const {error}=await DSD_DB.rpc('save_leave');if(error){toast('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요');return}try{localStorage.removeItem('chapel.link')}catch(e){}ses=null;S.on=false;await DSD_DB.auth.signOut({scope:'local'});close();toast('계정에 저장된 기록을 삭제했어요')})}
+  let sure=false;const d=add(w,'저장 기록과 계정 삭제','no',async()=>{if(!sure){sure=true;d.textContent='정말 삭제할까요? 되돌릴 수 없어요';return}const {error}=await DSD_DB.rpc('save_leave');if(error){toast('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요');return}try{localStorage.removeItem('chapel.'+LK)}catch(e){}ses=null;S.on=false;await DSD_DB.auth.signOut({scope:'local'});close();toast('계정에 저장된 기록을 삭제했어요')})}
  else{w.innerHTML='<h3>모은 것을 저장할까요?</h3><p>지금은 이 브라우저에만 있어요. 계정에 저장하면 휴대폰을 바꿔도 소품, 텃밭, 이삭, 낚시 도감이 그대로 이어져요.</p>';
   if(prov.kakao)add(w,'카카오로 저장하기','kk',()=>login('kakao'));if(prov.google&&!window.DSD_INAPP)add(w,'구글로 저장하기','gg',()=>login('google'));add(w,'나중에 할게요','no',close);
   const s=document.createElement('small');s.innerHTML=(prov.google&&window.DSD_INAPP?'구글 저장은 인터넷 브라우저로 열었을 때 할 수 있어요.<br>':'')+'만 14세 이상만 저장할 수 있어요. 저장하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.';w.append(s)}
