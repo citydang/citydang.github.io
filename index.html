@@ -782,6 +782,22 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   [-4.5,-1.5,1.5,4.5].forEach(x=>box(.08,1.4,.08,blackM,x,5.4,6.75,cafe));
   const sgT=canvasTex(640,120,(x,w,h)=>{x.fillStyle='#1d1f23';x.fillRect(0,0,w,h);x.fillStyle='#ffffff';x.font='700 62px "Gowun Dodum",sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillText('식당',34,h/2);x.fillStyle='#f2c46d';x.fillRect(178,h/2-26,4,52);x.fillStyle='#e8e3d6';x.font='400 34px "Gowun Dodum",sans-serif';x.fillText('아이들의 따뜻한 한 끼',204,h/2)});
   const sg=new T.Mesh(new T.PlaneGeometry(6,1.12),new T.MeshBasicMaterial({map:sgT}));sg.position.set(0,7.35,6.73);cafe.add(sg);
+  /* 지붕 전광판 */
+  {const CB=(window.CENTER_CONTENT||{}).cafeBoard||{},bw=10.4,bh=5.85,y0=10.7;const fr=M('#1d1f23',{metalness:.6,roughness:.35});
+   [-3.8,3.8].forEach(x=>box(.28,y0-8.6,.28,fr,x,(y0+8.6)/2,2.4,cafe));box(9,.2,.6,fr,0,8.75,2.4,cafe);
+   box(bw+.4,bh+.4,.3,fr,0,y0+bh/2,2.4,cafe,'cafeBoard');
+   const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const tx=new T.CanvasTexture(cv);tx.anisotropy=4;
+   const scr=new T.Mesh(new T.PlaneGeometry(bw,bh),new T.MeshBasicMaterial({map:tx}));scr.position.set(0,y0+bh/2,2.57);scr.userData.hit='cafeBoard';P.hits.push(scr);cafe.add(scr);
+   const F='"Gowun Dodum",sans-serif';
+   const draw=im=>{const x=cv.getContext('2d'),W=1280,H=720;x.fillStyle='#14161b';x.fillRect(0,0,W,H);let iw=W;
+    if(im){const s=Math.min(W*.76/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;iw=w;x.drawImage(im,0,(H-h)/2,w,h)}else{iw=W*.75;x.fillStyle='#2a2e35';x.fillRect(0,0,iw,H)}
+    const px=iw,pw=W-px;const g=x.createLinearGradient(px,0,W,H);g.addColorStop(0,'#1f2a44');g.addColorStop(1,'#2f3d5e');x.fillStyle=g;x.fillRect(px,0,pw,H);x.fillStyle='#f2c46d';x.fillRect(px,0,8,H);
+    x.textAlign='center';x.textBaseline='middle';const cx=px+pw/2;x.fillStyle='#f2d28a';x.font=`700 ${Math.min(58,pw*.17)}px ${F}`;x.fillText(String(CB.title||''),cx,H*.32,pw-40);
+    x.fillStyle='#e8e3d6';x.font=`400 ${Math.min(34,pw*.1)}px ${F}`;(Array.isArray(CB.lines)?CB.lines:[]).slice(0,3).forEach((t,i)=>x.fillText(String(t),cx,H*.5+i*58,pw-40));
+    x.fillStyle='#f2c46d';x.beginPath();x.roundRect?x.roundRect(cx-pw*.36,H*.78,pw*.72,70,35):x.rect(cx-pw*.36,H*.78,pw*.72,70);x.fill();x.fillStyle='#1d1f23';x.font=`700 ${Math.min(30,pw*.09)}px ${F}`;x.fillText('바로가기 ›',cx,H*.78+36);
+    tx.needsUpdate=true};
+   draw(null);const src=safeSrc(CB.src);if(src){const im=new Image();im.onload=()=>{draw(im);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw(im))};im.src=src}
+   P.openCafeBoard=()=>openNotice({title:String(CB.title||'안내'),img:src,link:String(CB.link||''),btn:'스마트스토어 바로가기',html:(Array.isArray(CB.lines)&&CB.lines[0]?'<p class="hl">'+esc(CB.lines[0])+'</p>':'')+(CB.desc?'<p>'+esc(CB.desc)+'</p>':'')});}
   /* terrace */
   box(12,.14,3.4,M('#a77a52',{roughness:.7}),0,.07,7.3,cafe,'cafe');
   [-3.6,3.6].forEach(x=>{const z=7.6;cyl(.45,.45,.05,whiteM,x,.78,z,cafe,'cafe');cyl(.04,.06,.76,blackM,x,.39,z,cafe);cyl(.035,.035,2.6,blackM,x,1.4,z,cafe);box(2.6,.06,2.6,whiteM,x,2.7,z,cafe);
@@ -1319,6 +1335,7 @@ function tap(e){
  const h=ray.intersectObjects(S.hits,false)[0];
  if(h){const k=h.object.userData.hit;
   if(k==='bell'){bell();return}if(k==='organ'){hymn();return}if(k==='candle'){lightCandle();return}if(k==='verse'){showVerse();return}
+  if(k==='cafeBoard'){if(P.openCafeBoard)P.openCafeBoard();return}
   if(k==='tram'||k==='station'){fx.board();return}
   if(k==='snowman'){toast('눈사람이 반갑게 인사해요. 따뜻한 겨울 보내세요');return}
   if(typeof k==='string'&&/^room\d$/.test(k)){toast(k.slice(4)+'호실은 공사 중이에요. 새로운 공간이 곧 들어와요');return}

@@ -31,6 +31,13 @@ window.CENTER_CONTENT = {
     // link를 넣으면 광고판을 눌렀을 때 그 페이지가 열려요
   ],
 
+  cafeBoard: {                      // 식당 지붕 전광판 (16:9) — 누르면 안내 창 → '바로가기'
+    src: 'photos/board-01.jpg',
+    title: '스마트스토어',
+    lines: ['반려동물과 함께하는 일상', '지금 구경하러 가기'],
+    desc: '아래 버튼을 누르면 네이버 스마트스토어 쇼핑몰로 이동해요.',
+    link: 'https://naver.me/GhwG4vjo'
+  },
   apply: {                          // 광장 '후원 공고 신청' 팻말 → 사업계획서 메일 접수
     form: 'https://forms.gle/HRndDBhu32gHAdV98',  // 구글폼 주소 (넣으면 게시판을 눌렀을 때 구글폼이 열려요)
     email: 'kimjunseob4425@naver.com'  // 신청서를 받을 메일 주소
