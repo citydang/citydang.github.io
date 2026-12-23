@@ -138,7 +138,7 @@ function done(t,h){const w=document.createElement('div');w.id='mgDone';w.setAttr
 async function handle(){let p={};try{p=JSON.parse(sessionStorage.getItem('dsd_mgr')||'{}')}catch(e){}sessionStorage.removeItem('dsd_mgr');const o=ret.get('orderId')||p.o,sp='style="margin:0;font-size:15px;line-height:1.55;color:var(--ink);word-break:keep-all"';
  if(back!=='success'||!RE.test(o||'')){if(back==='fail')done('결제를 취소했어요',`<p ${sp}>결제된 금액은 없어요. 텃밭의 [매니저]에서 다시 할 수 있어요.</p>`);return}
  let j={};try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/mural-confirm',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey},body:JSON.stringify({orderId:o,paymentKey:ret.get('paymentKey'),amount:Number(ret.get('amount')||p.a)})});j=await r.json()}catch(e){}
- if(j.ok){own(o);done('텃밭매니저가 왔어요',`<p ${sp}>광장 왼쪽 [내 텃밭]에서 바로 일을 시작해요.</p><p ${sp}>주문번호<br><b style="color:var(--gold2);font-size:17px;user-select:all">${esc(o)}</b><br>휴대폰을 바꾸거나 환불할 때 필요해요. 꼭 적어 두세요.</p>`)}
+ if(j.ok){own(o);done('텃밭매니저가 왔어요',`<p ${sp}>광장의 [내 텃밭]에서 바로 일을 시작해요.</p><p ${sp}>주문번호<br><b style="color:var(--gold2);font-size:17px;user-select:all">${esc(o)}</b><br>휴대폰을 바꾸거나 환불할 때 필요해요. 꼭 적어 두세요.</p>`)}
  else done('결제를 마치지 못했어요',`<p ${sp}>${esc(errMsg(j))}</p><p ${sp}>결제가 빠져나갔다면 주문번호 ${esc(o)}와 함께 문의해 주세요.</p>`)}
 /* 하루에 한 번 이용권이 그대로인지 확인 (환불되면 끝나요) */
 async function verify(){const s=st();if(!s.o||!window.DSD_DB)return;const v=get('mgrv',{});if(v.o===s.o&&Date.now()-v.t<24*H)return;const r=await check(s.o);if(r===null)return;put('mgrv',{o:s.o,t:Date.now()});if(r===false){const q=st();q.o='';save(q);M.btn()}}
