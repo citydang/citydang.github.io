@@ -12,12 +12,14 @@ Z.SETS={
  's-angel':{n:'천사',m:'d',p:'wreath lace wings',f:'fcloud'},'s-bible':{n:'말씀 묵상',m:'d',p:'squareglass crossneck minibible',f:'fcross'},'s-pilgrim':{n:'순례자',m:'d',p:'strawhat crossneck backpack',f:'fcross'},'s-choir':{n:'찬양대',m:'d',p:'beret lace',f:'fnote'},'s-shepherd':{n:'목동',m:'d',p:'strawhat muffler lantern',f:'fclover'},
  's-ysprout':{n:'새싹',p:'lettucehat sproutpin@.17',f:'fclover',y:['sprout','lettuce']},'s-yfield':{n:'텃밭 농부',p:'pumpkinhat carrotbag cornbag',f:'',y:['carrot','corn','pumpkin']},'s-yorchard':{n:'과수원',p:'applehat fruitbasket',f:'fflower',y:['apple','citrus','peach']},
  's-yflower':{n:'꽃밭',p:'rosecrown tulipband@.06 sunneck',f:'fflower',y:['tulip','sunflower','rose']},'s-yhouse':{n:'하우스',p:'melonhat tomatoneck berrybag',f:'fberry',y:['berry','tomato','melon']},'s-yfarm':{n:'동물농장',p:'clovercrown cowbell chickpal ducktube',f:'',y:['egg','duckegg','milk','clover']}};
+/* 양장점 옷 (이삭으로 사는 전신 의상, couture.js) */
+Object.assign(Z.SETS,DSD_COUTURE.LIST);
 Z.AURAS={
  'a-earl':{n:'백작 후광',k:'rank',t:3,by:'텃밭 백작이 되면 받아요'},'a-marquis':{n:'후작 후광',k:'rank',t:2,by:'텃밭 후작이 되면 받아요'},'a-duke':{n:'공작 후광',k:'rank',t:1,by:'텃밭 공작이 되면 받아요'},
  'a-dart1':{n:'다트 황금 후광',k:'dart',t:1,by:'다트 1~3등'},'a-dart2':{n:'다트 은빛 후광',k:'dart',t:2,by:'다트 4~10등'},'a-dart3':{n:'다트 구릿빛 후광',k:'dart',t:3,by:'다트 11~30등'},
  'a-hoop1':{n:'농구 황금 후광',k:'hoop',t:1,by:'농구 1~3등'},'a-hoop2':{n:'농구 은빛 후광',k:'hoop',t:2,by:'농구 4~10등'},'a-hoop3':{n:'농구 구릿빛 후광',k:'hoop',t:3,by:'농구 11~30등'}};
 const {SETS,AURAS}=Z;Z.of=m=>Object.keys(SETS).filter(k=>SETS[k].m===m);
-Z.parts=id=>SETS[id].p.split(' ').map(s=>{const [i,y]=s.split('@');return{id:i,y:+y||0}});
+Z.parts=id=>(SETS[id].p||'').split(' ').filter(Boolean).map(s=>{const [i,y]=s.split('@');return{id:i,y:+y||0}});
 /* 예전에 낱개로 모은 소품은 그 소품이 들어 있는 셋트로 바꿔 드려요 */
 const HOME={capeearl:'a-earl',capemarquis:'a-marquis',capeduke:'a-duke',citrushat:'s-yorchard',peachpin:'s-yorchard'};
 Object.keys(SETS).forEach(k=>{Z.parts(k).map(p=>p.id).concat(SETS[k].f||[]).forEach(i=>{if(!HOME[i])HOME[i]=k})});Z.HOME=HOME;

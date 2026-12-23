@@ -37,7 +37,7 @@ const css=document.createElement('style');css.textContent=`
 .turn{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;text-align:center;font-size:14px}.turn button{pointer-events:auto;width:48px;height:48px;border:0;border-radius:50%;background:#1f2a44;color:#f2d28a;font-size:22px;flex:none}.turn span{background:rgba(8,11,20,.65);padding:5px 10px;border-radius:12px}
 #dPrev{width:min(100%,520px,calc(100vh - 84px));height:auto;aspect-ratio:1;cursor:grab}
 .ov .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.ov .item{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:82px;padding:6px 4px;border:2px solid transparent;border-radius:14px;background:#1f2a44;color:#e8e3d6;font:13px/1.25 ${F};box-sizing:border-box}
-.ov .item[aria-pressed=true]{border-color:#f2c46d;background:#2c3a5c}.ov .item i{position:absolute;top:4px;right:4px;background:#f2c46d;color:#1d1f23;font:700 11px ${F};border-radius:8px;padding:1px 6px}.ov .item.off{background:#141b2c;color:#8f8a7e}.ov .item.sett{min-height:112px}.ov .item.sett span{font-weight:700;font-size:13.5px}.ov .item.sett small{font-size:11.5px;line-height:1.3;color:#a9a498;word-break:keep-all}.ov .item.sett small:empty{display:none}.ov .item.sett.off canvas{filter:grayscale(.85);opacity:.5}.ov .item em{font:700 28px ${F};color:#4a5672}.ov .item canvas{border-radius:12px;background:#dfe7f3}
+.ov .item[aria-pressed=true]{border-color:#f2c46d;background:#2c3a5c}.ov .item i{position:absolute;top:4px;right:4px;background:#f2c46d;color:#1d1f23;font:700 11px ${F};border-radius:8px;padding:1px 6px}.ov .item.off{background:#141b2c;color:#8f8a7e}.ov .item.sett{min-height:112px}.ov .item.sett span{font-weight:700;font-size:13.5px}.ov .item.sett small{font-size:11.5px;line-height:1.3;color:#a9a498;word-break:keep-all}.ov .item.sett small:empty{display:none}.ov .item.sett.off canvas{filter:grayscale(.85);opacity:.5}.ov .item.lux{background:linear-gradient(#3a2c5c,#221a3a);border-color:rgba(255,212,90,.55)}.ov .item.lux canvas{background:none}.ov .item.lux.off canvas{filter:none;opacity:.8}.ov .item em{font:700 28px ${F};color:#4a5672}.ov .item canvas{border-radius:12px;background:#dfe7f3}
 .bag{flex:1;overflow:auto;padding:calc(66px + env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column;gap:8px}.bag>*{width:100%;max-width:760px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;flex:none}.bag h4{margin:8px 0 0;color:#f2d28a;font:700 16px ${F}}.bag h3 b{color:#fff}#bagOv{z-index:14;background:rgba(8,11,20,.97)}#clawOv{background:rgba(8,11,20,.94)}
 .wl{columns:170px;column-gap:12px}.wl figure{margin:0 0 12px;break-inside:avoid;background:#fff;border-radius:10px;padding:6px;display:grid;gap:6px;color:#3a3440}.wl img{width:100%;display:block;border-radius:6px}.wl figcaption{font-size:13px;text-align:center}
 #toast{z-index:40!important}
@@ -64,8 +64,8 @@ function overlay(id){let el=$(id);if(el)return el;el=document.createElement('div
 function close(el){el.hidden=true;el.innerHTML=''}
 
 /* ---------- 셋트·후광 그림 (내 양이 입은 모습을 찍어서 사용) ---------- */
-const picC={};function pic(id){const k=id+'|'+D.me().wool;if(picC[k])return picC[k];const au=!!AURAS[id],im=lambShot({pose:'idle',size:440,ang:au?.5:-.4,wear:au?{set:'',aura:id}:{set:id,aura:''},floor:au,near:!au}),c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(im,au?48:26,au?62:20,au?344:388,au?344:388,0,0,220,220);return picC[k]=c}
-D.setPic=id=>pic(id).toDataURL();
+const picC={};function pic(id){const k=id+'|'+D.me().wool;if(picC[k])return picC[k];const au=!!AURAS[id],im=lambShot({pose:'idle',size:440,ang:au?.5:-.4,wear:au?{set:'',aura:id}:{set:id,aura:''},floor:au,near:!au}),c=document.createElement('canvas');c.width=c.height=220;if(SETS[id]&&SETS[id].g)c.getContext('2d').drawImage(im,30,30,380,380,0,0,220,220);else c.getContext('2d').drawImage(im,au?48:26,au?62:20,au?344:388,au?344:388,0,0,220,220);return picC[k]=c}
+D.shot=o=>lambShot(o);D.picCanvas=(...a)=>picCanvas(...a);D.setPic=id=>pic(id).toDataURL();
 const picCanvas=(id,sz,now)=>{const c=document.createElement('canvas');c.width=c.height=220;c.style.width=c.style.height=sz+'px';const go=()=>c.getContext('2d').drawImage(pic(id),0,0);if(now||picC[id+'|'+D.me().wool])go();else PQ.push([c,go])&&PQ.length===1&&requestAnimationFrame(pump);return c};
 /* 목록 그림은 한 장면에 두 장씩 천천히 만들어 버벅이지 않게 해요 */
 const PQ=[];function pump(){for(let i=0;i<2&&PQ.length;i++){const [c,go]=PQ[0];if(c.isConnected)go();PQ.shift()}if(PQ.length)requestAnimationFrame(pump)}
@@ -82,17 +82,17 @@ function lambShot(o){const size=o.size||600;r3();
  const L=R3.L,q0=o.wear||D.accWear(),w=o.floor?q0:{set:q0.set,aura:''};if(L.accSig!==D.accSig(w))D.applyAcc(L,w);
  const p=o.pose||'hello',act=p==='pray'?'pray':p==='sit'?'sit':'idle';
  L.x=0;L.z=0;L.y=p==='jump'?.45:0;L.r=o.ang==null?-.35:o.ang;
- D.poseLamb(L,{act,nick:'',seated:p==='sit'},1.3);L.lab.visible=false;L.bub.visible=false;L.glow.material.opacity=p==='pray'?.5:0;
+ D.poseLamb(L,{act,nick:'',seated:p==='sit'},o.t||1.3);L.lab.visible=false;L.bub.visible=false;L.glow.material.opacity=p==='pray'?.5:0;
  L.head.rotation.set(p==='pray'?.35:0,0,p==='hello'?.22:p==='heart'?-.18:p==='wink'?.12:0);
  L.eyes.forEach((e,i)=>e.scale.y=(p==='wink'&&i===1)?.008:.04);
  L.legs.forEach((lg,i)=>{lg.rotation.x=p==='jump'?(i<2?-.5:.5):0});
- R3.r.setSize(size,size,false);const cam=R3.cam;if(o.floor){cam.position.set(0,3.6,6.9);cam.lookAt(0,.86,0)}else{cam.position.set(0,o.near?1.45:1.55,o.near?5.3:6.2);cam.lookAt(0,o.near?1.1:1.2,0)}cam.updateMatrixWorld();
+ R3.r.setSize(size,size,false);const cam=R3.cam;const cu=w.set&&SETS[w.set]&&SETS[w.set].g;if(o.floor&&cu){cam.position.set(0,3.7,8.4);cam.lookAt(0,1,0)}else if(o.couture||cu){cam.position.set(0,1.95,o.dist||6.9);cam.lookAt(0,o.ly||1.02,0)}else if(o.floor){cam.position.set(0,3.6,6.9);cam.lookAt(0,.86,0)}else{cam.position.set(0,o.near?1.45:1.55,o.near?5.3:6.2);cam.lookAt(0,o.near?1.1:1.2,0)}cam.updateMatrixWorld();
  R3.r.setClearColor(0x000000,0);R3.r.render(R3.sc,cam);return R3.r.domElement}
 /* 화면에서 누른 곳의 털·얼굴 위치 찾기 */
 
 /* ---------- 내 양 꾸미기: 셋트 하나 + 바닥후광 하나 ---------- */
-const howTo=id=>AURAS[id]?AURAS[id].by:SETS[id].m?Z.MACH[SETS[id].m].n+' 기계에서 뽑아요':'텃밭 수확으로 받아요';
-const tile=(id,has,on,fn,quiet)=>{const o=SETS[id]||AURAS[id],b=btn('item sett'+(has?'':' off'),null,fn,has?on:null);b.append(picCanvas(id,76),mk('span','',o.n),mk('small','',has||quiet?'':howTo(id)));if(has&&on)b.append(mk('i','',AURAS[id]?'켜짐':'착용 중'));return b};
+const howTo=id=>AURAS[id]?AURAS[id].by:SETS[id].g?`양장점 · 이삭 ${SETS[id].g.toLocaleString('ko-KR')}`:SETS[id].m?Z.MACH[SETS[id].m].n+' 기계에서 뽑아요':'텃밭 수확으로 받아요';
+const tile=(id,has,on,fn,quiet)=>{const o=SETS[id]||AURAS[id],b=btn('item sett'+(has?'':' off')+(o.g?' lux':''),null,fn,has?on:null);b.append(picCanvas(id,76),mk('span','',o.n),mk('small','',has||quiet?'':howTo(id)));if(has&&on)b.append(mk('i','',AURAS[id]?'켜짐':'착용 중'));return b};
 D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=AURAS[focus]?'aura':'set',ang=-.45,alive=true,raf=0;
  el.innerHTML=`${EXIT}<div class="stage"><canvas id="dPrev" width="720" height="720"></canvas><div class="turn"><button id="tL" aria-label="왼쪽으로 돌리기">↺</button><span id="dTip">끌어서 양을 돌려 보세요</span><button id="tR" aria-label="오른쪽으로 돌리기">↻</button></div></div><div class="side2" id="dSide"></div>`;
  el.hidden=false;el.querySelector('.exit').onclick=()=>{alive=false;close(el)};
@@ -105,14 +105,14 @@ D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=
  const render=()=>{side.innerHTML='';const ids=tab==='set'?SIDS:AIDS,own=ids.filter(i=>st.own.includes(i)),tr=mk('div','row');side.append(mk('h3','','내 양 꾸미기'));tr.append(btn('chip',`셋트 ${SIDS.filter(i=>st.own.includes(i)).length}/${SIDS.length}`,()=>{tab='set';render()},tab==='set'),btn('chip',`바닥후광 ${AIDS.filter(i=>st.own.includes(i)).length}/${AIDS.length}`,()=>{tab='aura';render()},tab==='aura'));side.append(tr);
   const g=mk('div','items'),n=btn('item',tab==='set'?'벗기':'끄기',()=>{st.wear[tab]='';save();render();draw()},!st.wear[tab]);g.append(n);
   own.concat(ids.filter(i=>!own.includes(i))).forEach(id=>{const has=own.includes(id);g.append(tile(id,has,st.wear[tab]===id,()=>{if(!has){D.toast(howTo(id));return}st.wear[tab]=id;save();const y=side.scrollTop;render();side.scrollTop=y;draw()}))});side.append(g);
-  if(tab==='set')side.append(btn('big sub','셋트 뽑으러 가기',()=>{alive=false;close(el);D.visit('g','w')}));else side.append(btn('big sub','다트·농구 순위 보기',()=>{alive=false;close(el);DSD_RANK.open('dart')}),mk('p','mt','다트와 농구 후광은 순위 안에 있는 동안 켤 수 있어요.'));
+  if(tab==='set')side.append(btn('big','양장점 구경하기',()=>{alive=false;close(el);D.go('o')}),btn('big sub','셋트 뽑으러 가기',()=>{alive=false;close(el);D.visit('g','w')}));else side.append(btn('big sub','다트·농구 순위 보기',()=>{alive=false;close(el);DSD_RANK.open('dart')}),mk('p','mt','다트와 농구 후광은 순위 안에 있는 동안 켤 수 있어요.'));
   side.append(btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.visit('f','b1')}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. '+(window.DSD_SAVE&&DSD_SAVE.on?'셋트는 계정에 자동으로 저장되고 있어요.':'셋트는 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.')));if(window.DSD_SAVE)DSD_SAVE.row(side)};
  render();draw()};
 
 /* ---------- 내 셋트 (보관함) ---------- */
 D.openBag=()=>{const el=overlay('bagOv');el.innerHTML=`${EXIT}<div class="bag" id="bagIn"></div>`;el.hidden=false;el.querySelector('.exit').onclick=()=>{close(el);if(!$('clawOv')||$('clawOv').hidden)return;if(D.clawRefresh)D.clawRefresh()};
  const box=$('bagIn');const render=()=>{const st=D.accState();box.innerHTML='';const h=mk('h3','','내 셋트 ');h.append(mk('b','',`${SIDS.filter(i=>st.own.includes(i)).length} / ${SIDS.length}`));box.append(h,mk('p','mt','가진 셋트를 누르면 바로 입거나 벗어요.'));
-  [...Object.keys(Z.MACH).map(m=>[Z.MACH[m].n+' 기계',Z.of(m)]),['텃밭 수확',SIDS.filter(i=>SETS[i].y)]].forEach(([t,ids])=>{box.append(mk('h4','',`${t} ${ids.filter(id=>st.own.includes(id)).length}/${ids.length}`));const g=mk('div','items');
+  [['양장점',SIDS.filter(i=>SETS[i].g).reverse()],...Object.keys(Z.MACH).map(m=>[Z.MACH[m].n+' 기계',Z.of(m)]),['텃밭 수확',SIDS.filter(i=>SETS[i].y)]].forEach(([t,ids])=>{box.append(mk('h4','',`${t} ${ids.filter(id=>st.own.includes(id)).length}/${ids.length}`));const g=mk('div','items');
    ids.forEach(id=>{const has=st.own.includes(id),on=st.wear.set===id;g.append(tile(id,has,on,()=>{if(!has){D.toast(howTo(id));return}st.wear.set=on?'':id;D.saveAcc(st);const y=box.scrollTop;render();box.scrollTop=y},1))});box.append(g)})};
  render()};
 

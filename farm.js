@@ -22,7 +22,7 @@ const RANK=F.RANK=[['평민','#c2b08c'],['기사','#b4c3d2'],['남작','#74c489'
 const BK=Object.keys(B),K='chapel.farm',int=v=>Math.max(0,Math.floor(+v||0));
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let S=null;
-/* pd 업그레이드에 쓴 이삭 · rk 알려 준 직위 · x 바꾼 작물 수 · fx 바꾼 물고기 수 · up 건물 단계 · g 선물로 받은 이삭 · gd 선물 받은 날 · fd 오늘 담은 물고기 */
+/* pd 업그레이드와 옷에 쓴 이삭 · rk 알려 준 직위 · x 바꾼 작물 수 · fx 바꾼 물고기 수 · up 건물 단계 · g 선물로 받은 이삭 · gd 선물 받은 날 · fd 오늘 담은 물고기 */
 F.load=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}d=d&&typeof d==='object'?d:{};const x={},fx={},up={};Object.keys(PRICE).forEach(k=>{const n=int((d.x||{})[k]);if(n)x[k]=n});Object.keys(d.fx||{}).forEach(k=>{const n=int(d.fx[k]);if(n&&+k<DSD_FISH.LIST.length)fx[k]=n});BK.forEach(k=>up[k]=Math.min(MAX,Math.max(1,int((d.up||{})[k])||1)));
  const pd=d.pd==null?BK.reduce((q,k)=>q+OLD[k].slice(0,up[k]-1).reduce((a,b)=>a+b,0),0):int(d.pd);
  return S={x,fx,up,pd,rk:int(d.rk),g:int(d.g),gd:String(d.gd||''),fd:d.fd&&d.fd.d===day()?{d:d.fd.d,n:int(d.fd.n)}:{d:day(),n:0}}};
@@ -125,6 +125,8 @@ F.openEx=()=>{F.load();const c=crops(),f=fishes(),t=sum(c)+sum(f),C=DSD_GARDEN.C
  const pop=$('gdPop');bind(pop);$('gdAllX').onclick=()=>swap('all');pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>swap(b.dataset.x))};
 function trade(id){F.load();const a=F.gold();crops().forEach(q=>{if(id==='all'||id==='crops'||id==='c:'+q.k)S.x[q.k]=(S.x[q.k]|0)+q.n});fishes().forEach(q=>{if(id==='all'||id==='fish'||id==='f:'+q.i)S.fx[q.i]=(S.fx[q.i]|0)+q.n});store();return F.gold()-a}
 F.trade=trade;
+/* 양장점에서 쓰는 기능: 이삭 쓰기 · 아직 바꾸지 않은 수확물의 이삭 */
+F.spend=n=>{F.load();n=int(n);if(!n||F.gold()<n)return false;S.pd+=n;store();return true};F.trade=id=>trade(id);F.waiting=()=>{F.load();try{return sum(crops())+sum(fishes())}catch(e){return 0}};
 /* 매니저가 쓰는 기능: 오늘 담은 물고기 수 맞추기 · 가장 싼 건물부터 올리기 */
 F.fishSet=n=>{F.load();if(n>S.fd.n){S.fd.n=n;store()}};
 F.upAuto=()=>{F.load();const o=[];for(let i=0;i<20;i++){const k=BK.filter(k=>B[k].cost[S.up[k]-1]).sort((a,b)=>B[a].cost[S.up[a]-1]-B[b].cost[S.up[b]-1])[0];if(!k||F.gold()<B[k].cost[S.up[k]-1])break;S.pd+=B[k].cost[S.up[k]-1];S.up[k]++;o.push(B[k].n+' '+S.up[k]+'단계');store();if(X){raise(k);F.pop[k]=1}}return o};
