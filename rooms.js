@@ -82,7 +82,7 @@ Z.room=(R,c,side)=>{
   draw(null);const ld=(s,f)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{draw(im)}catch(e){}};im.onerror=()=>{if(f)ld(f,'')};im.src=s};if(q.img)ld(q.img,q.fallback)};
  const photo=(p,q,m)=>{const cv=document.createElement('canvas');cv.width=512;cv.height=384;const x=cv.getContext('2d'),t=new T.CanvasTexture(cv);m.map=t;const dr=im=>{x.fillStyle='#fffaf0';x.fillRect(0,0,512,384);if(im){const k=Math.max(480/im.naturalWidth,352/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.save();x.beginPath();x.rect(16,16,480,352);x.clip();x.drawImage(im,256-w/2,192-h/2,w,h);x.restore()}else{x.fillStyle=q.tint;x.fillRect(16,16,480,352);x.fillStyle=q.color;x.globalAlpha=.55;heart(x,256,160,46);x.globalAlpha=1;x.textAlign='center';x.textBaseline='middle';x.font=`400 32px ${F}`;x.fillText('사진이 걸릴 자리',256,280)}t.needsUpdate=true};dr(null);if(p){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{dr(im)}catch(e){}};im.src=p.src}};
  const panel=(q,ti,lines)=>text(c,480,640,(x,w,h)=>{x.fillStyle='#fffaf0';x.fillRect(0,0,w,h);x.fillStyle=q.color;x.fillRect(0,0,w,104);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffffff';x.font=`700 48px ${F}`;x.fillText(ti,w/2,55);x.fillStyle='#3a3028';x.font=`400 34px ${F}`;x.textAlign='left';let y=162;lines.forEach(l=>{wrap(x,l,w-76).forEach(t=>{if(y<h-24)x.fillText(t,38,y);y+=48});y+=20})});
- R.stand={};R.seats=[];
+ R.stand={};R.seats=[];R.walls=[];
  nos.forEach((n,i)=>{const q=Z.info(n),X=Z.BX[i],hit={k:'shop',n},cm=M(q.color,{roughness:.65}),tm=M(q.tint,{roughness:.85}),g=new T.Group();g.position.set(X,0,0);S.add(g);
   const dp=D+FR,mz=(FR-D)/2;
   box(BW,.03,dp,M(i===1?'#c79a6b':'#b98b5e',{roughness:.5}),0,.016,mz,g,hit).castShadow=false;box(BW,.035,.12,gd,0,.02,FR,g);
@@ -92,13 +92,14 @@ Z.room=(R,c,side)=>{
   box(BW+.4,H-L0,.5,dk,0,(H+L0)/2,FR,g,hit);box(BW+.4,.09,.56,gd,0,L0,FR,g);
   const st=text(c,1280,200,(x,w,h)=>{signs(x,w,h,q,82,48,FB);x.strokeStyle='rgba(255,238,194,.75)';x.lineWidth=5;x.strokeRect(9,9,w-18,h-18)});
   nos0(mesh(new T.PlaneGeometry(10.2,1.6),new T.MeshBasicMaterial({map:st}),0,6.17,FR+.27,g,hit));glowSprite(q.color,13,4,.18,g,0,6.1,FR+.5);
-  /* 부스 사이 낮은 칸막이와 기둥 */
-  [-1,1].forEach(s=>{const x=s*(BW/2+.12);if(s<0||i===2){if(i>0||s>0?!(i===2&&s>0):false){box(.22,1.7,dp,wt,x,.85,mz,g);box(.3,.08,dp,wd,x,1.74,mz,g);ob(-1,X+x,mz,.2,dp/2)}cyl(.26,.3,L0,wt,x,L0/2,FR+.02,g,null,16);cyl(.37,.37,.16,gd,x,L0-.08,FR+.02,g,null,16);cyl(.4,.4,.24,gd,x,.12,FR+.02,g,null,16)}
+  /* 부스 사이 벽(천장까지)과 앞쪽 기둥 — 호실마다 따로 막힌 공간이에요 */
+  [-1,1].forEach(s=>{const x=s*(BW/2+.12),inn=i+s>=0&&i+s<=2;R.walls.push(nos0(box(.12,H,dp,tm,s*(BW/2+.05),H/2,mz,g,hit)));box(.08,.9,dp,cm,s*(BW/2-.03),.45,mz,g).castShadow=false;box(.12,.06,dp,gd,s*(BW/2-.04),.92,mz,g).castShadow=false;box(.06,.07,dp,gd,s*(BW/2-.03),5.05,mz,g).castShadow=false;
+   if(inn&&s>0)ob(-1,X+x,mz,.2,dp/2);if(s<0||i===2){box(.62,L0,.62,wt,x,L0/2,FR+.02,g);box(.74,.18,.74,gd,x,L0-.1,FR+.02,g);box(.78,.26,.78,gd,x,.13,FR+.02,g)}
    /* 옆 진열대와 소품 */
    box(.9,.8,5,wt,s*(BW/2-.6),.4,-6.8,g,hit);box(1,.08,5.1,wd,s*(BW/2-.6),.84,-6.8,g,hit);ob(i,X+s*(BW/2-.6),-6.8,.5,2.55);
    [-8.6,-7.6,-6.6,-5.6,-4.8].forEach((z,k)=>{const xx=s*(BW/2-.6),y=.88,v=(k+(s>0?1:0))%3;if(v===0){box(.42,.5,.42,k%2?cm:wt,xx,y+.25,z,g);box(.1,.51,.43,gd,xx,y+.25,z,g)}else if(v===1){cyl(.16,.2,.3,wt,xx,y+.15,z,g,null,10);mesh(new T.IcosahedronGeometry(.28,1),leaf[k%2],xx,y+.5,z,g)}else{mesh(new T.SphereGeometry(.24,12,10),M(['#f2b8b0','#f2d28a','#b8d8c0'][(k+n)%3]),xx,y+.24,z,g)}});
-   /* 사진 이젤 */
-   [0,1].forEach(r=>{const e=new T.Group(),px=s*7.2,pz=-1.6+r*3.4;e.position.set(px,0,pz);e.rotation.y=-s*1.05;g.add(e);[-.7,.7].forEach(o=>{const l=cyl(.04,.05,2.5,wd,o,1.22,-.1,e,null,8);l.rotation.z=-o*.12});box(2.3,.1,.2,wd,0,.88,.04,e);const pm=new T.MeshBasicMaterial();box(2.3,1.76,.07,gd,0,1.8,0,e,hit);nos0(mesh(new T.PlaneGeometry(2.16,1.62),pm,0,1.8,.045,e,hit));photo(q.photos[(s<0?0:2)+r],q,pm);ob(i,X+px,pz,.6,.8)});
+   /* 벽에 건 액자: 한쪽 벽에 3장씩 */
+   [-8.1,-3.9,.3].forEach((pz,r)=>{const e=new T.Group();e.position.set(s*(BW/2-.06),3.15,pz);e.rotation.y=-s*Math.PI/2;g.add(e);const pm=new T.MeshBasicMaterial();nos0(box(3.5,2.68,.1,wd,0,0,0,e,hit));nos0(box(3.3,2.48,.12,gd,0,0,.01,e,hit));nos0(mesh(new T.PlaneGeometry(3.2,2.4),pm,0,0,.08,e,hit));photo(q.photos[(s<0?0:3)+r],q,pm);nos0(box(1,.07,.14,gd,0,1.66,.16,e));glowSprite('#ffe9bf',2.6,1.5,.22,e,0,1.25,.3)});
    /* 안내판 두 장 */
    box(3.3,4.35,.1,gd,s*6.3,3.5,-D+.22,g,hit);const t=q.live?(s<0?panel(q,'이런 이야기예요',[q.desc||q.title]):panel(q,'함께하는 방법',[q.period?'기간  '+q.period:'','부스를 누르면 자세한 안내와 참여 버튼이 나와요','후원은 각 기관의 모금 페이지나 계좌로 직접 이루어져요'].filter(Boolean))):(s<0?panel(q,'기다리는 이야기',['아이들의 식사와 배움','이웃의 치료와 돌봄','겨울나기와 생필품 나눔','함께 떠나는 체험 활동']):panel(q,'신청하는 방법',['1. 부스를 눌러 신청서를 열어요','2. 희망 위치에 '+n+'호실을 적어요','3. 사업계획서를 작성해요','4. 검토 후 연락드려요']));nos0(mesh(new T.PlaneGeometry(3.1,4.13),new T.MeshBasicMaterial({map:t}),s*6.3,3.5,-D+.29,g,hit));
    /* 앉는 자리 */
@@ -121,7 +122,7 @@ Z.room=(R,c,side)=>{
  /* 나가는 문 */
  box(3.4,3.7,.14,M('#5a3a22',{roughness:.45}),0,1.85,DF-.06,null,'door');box(.06,3.7,.18,gd,0,1.85,DF-.1);[-.3,.3].forEach(x=>mesh(new T.SphereGeometry(.08,10,8),gd,x,1.6,DF-.2));[-1.75,1.75].forEach(x=>box(.14,3.8,.2,gd,x,1.9,DF-.08));box(3.7,.14,.2,gd,0,3.8,DF-.08);
  const et=text(c,256,64,(x,w,h)=>{x.fillStyle='#2a1a10';x.fillRect(0,0,w,h);x.fillStyle='#f2d28a';x.font=`700 34px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('광장으로',w/2,h/2)});const es=nos0(mesh(new T.PlaneGeometry(1.8,.45),new T.MeshBasicMaterial({map:et}),0,4.2,DF-.07));es.rotation.y=Math.PI;
- R.cam={target:new T.Vector3(0,1.5,1),az:0,el:.2,rad:10.5,radBase:10.5,follow:true,box:{x:W-.6,y:H-.5,zmin:-D+.5,zmax:DF-.4}};
+ R.cam={target:new T.Vector3(0,1.5,1),az:0,el:.2,rad:10.5,radBase:10.5,follow:true,box:{x:W-.6,y:H-.5,zmin:-D+.5,zmax:DF-.4},solids:[],occ:R.walls};
  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lim=(x,z)=>[cl(x,-W+.8,W-.8),cl(z,-D+.8,DF-.8)];
  const inO=(x,z,m)=>obs.find(o=>Math.abs(x-o.cx)<o.hw+m&&Math.abs(z-o.cz)<o.hd+m);
  R.walk=(x,z)=>{[x,z]=lim(x,z);for(let k=0;k<4;k++){const o=inO(x,z,.4);if(!o)break;const dx=x-o.cx,dz=z-o.cz,px=o.hw+.45-Math.abs(dx),pz=o.hd+.45-Math.abs(dz);if(px<pz)x=o.cx+Math.sign(dx||1)*(o.hw+.45);else z=o.cz+Math.sign(dz||1)*(o.hd+.45);[x,z]=lim(x,z)}return[x,z]};
