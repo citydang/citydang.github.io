@@ -6,8 +6,7 @@ const D=window.DSD;if(!D)return;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const F='"Gowun Dodum",sans-serif',FB='"Gowun Batang",serif';
-const SLOTN={head:'머리',face:'얼굴',neck:'목',body:'몸·손',fur:'털 장식'};
-const IDS=Object.keys(D.ACC);
+const Z=window.DSD_DRESS,SETS=D.SETS,AURAS=D.AURAS,SIDS=Object.keys(SETS),AIDS=Object.keys(AURAS);
 
 /* ---------- 공통 오버레이 ---------- */
 const css=document.createElement('style');css.textContent=`
@@ -38,7 +37,7 @@ const css=document.createElement('style');css.textContent=`
 .turn{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;text-align:center;font-size:14px}.turn button{pointer-events:auto;width:48px;height:48px;border:0;border-radius:50%;background:#1f2a44;color:#f2d28a;font-size:22px;flex:none}.turn span{background:rgba(8,11,20,.65);padding:5px 10px;border-radius:12px}
 #dPrev{width:min(100%,520px,calc(100vh - 84px));height:auto;aspect-ratio:1;cursor:grab}
 .ov .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.ov .item{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:82px;padding:6px 4px;border:2px solid transparent;border-radius:14px;background:#1f2a44;color:#e8e3d6;font:13px/1.25 ${F};box-sizing:border-box}
-.ov .item[aria-pressed=true]{border-color:#f2c46d;background:#2c3a5c}.ov .item i{position:absolute;top:4px;right:4px;background:#f2c46d;color:#1d1f23;font:700 11px ${F};border-radius:8px;padding:1px 6px}.ov .item.off{background:#141b2c;color:#8f8a7e}.ov .item em{font:700 28px ${F};color:#4a5672}.ov .item canvas{border-radius:12px;background:#dfe7f3}
+.ov .item[aria-pressed=true]{border-color:#f2c46d;background:#2c3a5c}.ov .item i{position:absolute;top:4px;right:4px;background:#f2c46d;color:#1d1f23;font:700 11px ${F};border-radius:8px;padding:1px 6px}.ov .item.off{background:#141b2c;color:#8f8a7e}.ov .item.sett{min-height:112px}.ov .item.sett span{font-weight:700;font-size:13.5px}.ov .item.sett small{font-size:11.5px;line-height:1.3;color:#a9a498;word-break:keep-all}.ov .item.sett small:empty{display:none}.ov .item.sett.off canvas{filter:grayscale(.85);opacity:.5}.ov .item em{font:700 28px ${F};color:#4a5672}.ov .item canvas{border-radius:12px;background:#dfe7f3}
 .bag{flex:1;overflow:auto;padding:calc(66px + env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column;gap:8px}.bag>*{width:100%;max-width:760px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;flex:none}.bag h4{margin:8px 0 0;color:#f2d28a;font:700 16px ${F}}.bag h3 b{color:#fff}#bagOv{z-index:14;background:rgba(8,11,20,.97)}#clawOv{background:rgba(8,11,20,.94)}
 .wl{columns:170px;column-gap:12px}.wl figure{margin:0 0 12px;break-inside:avoid;background:#fff;border-radius:10px;padding:6px;display:grid;gap:6px;color:#3a3440}.wl img{width:100%;display:block;border-radius:6px}.wl figcaption{font-size:13px;text-align:center}
 #toast{z-index:40!important}
@@ -64,14 +63,12 @@ const css=document.createElement('style');css.textContent=`
 function overlay(id){let el=$(id);if(el)return el;el=document.createElement('div');el.id=id;el.className='ov';el.hidden=true;($('app')||document.body).appendChild(el);return el}
 function close(el){el.hidden=true;el.innerHTML=''}
 
-/* ---------- 소품 아이콘 (실제 3D 소품을 찍어서 사용) ---------- */
-let icoS=null;const icoC={};
-function iconImg(id){if(icoC[id])return icoC[id];r3();const T=D.T;if(!icoS){icoS=new T.Scene();icoS.add(new T.HemisphereLight('#ffffff','#9aa4b8',1));const l=new T.DirectionalLight('#fff4e0',.7);l.position.set(2,4,5);icoS.add(l)}
- const o=D.buildAcc(id);if(id==='flashlight')o.children[o.children.length-1].visible=false;const dir={backpack:[-.45,.3,-.85],flashlight:[.85,.3,.45],beret:[.2,.5,.85]}[id]||[.25,.18,.95];icoS.add(o);o.updateMatrixWorld(true);if(id==='flashlight')o.remove(o.children[o.children.length-1]);const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),cam=new T.PerspectiveCamera(24,1,.05,20);
- const d=Math.max(z.x,z.y,z.z*.8)/2/Math.tan(12*Math.PI/180)*1.22+z.z/2;cam.position.set(c.x+d*dir[0],c.y+d*dir[1],c.z+d*dir[2]);cam.lookAt(c);R3.r.setSize(160,160,false);R3.r.setClearColor(0,0);R3.r.render(icoS,cam);
- const cv=document.createElement('canvas');cv.width=cv.height=160;cv.getContext('2d').drawImage(R3.r.domElement,0,0);icoS.remove(o);return icoC[id]=cv}
-function icon(x,id,cx,cy,r){x.drawImage(iconImg(id),cx-r*1.2,cy-r*1.2,r*2.4,r*2.4)}
-function iconCanvas(id,sz){const c=document.createElement('canvas');c.width=c.height=sz*2;c.getContext('2d').drawImage(iconImg(id),0,0,sz*2,sz*2);c.style.width=c.style.height=sz+'px';return c}
+/* ---------- 셋트·후광 그림 (내 양이 입은 모습을 찍어서 사용) ---------- */
+const picC={};function pic(id){const k=id+'|'+D.me().wool;if(picC[k])return picC[k];const au=!!AURAS[id],im=lambShot({pose:'idle',size:440,ang:au?.5:-.4,wear:au?{set:'',aura:id}:{set:id,aura:''},floor:au,near:!au}),c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(im,au?48:26,au?62:20,au?344:388,au?344:388,0,0,220,220);return picC[k]=c}
+D.setPic=id=>pic(id).toDataURL();
+const picCanvas=(id,sz,now)=>{const c=document.createElement('canvas');c.width=c.height=220;c.style.width=c.style.height=sz+'px';const go=()=>c.getContext('2d').drawImage(pic(id),0,0);if(now||picC[id+'|'+D.me().wool])go();else PQ.push([c,go])&&PQ.length===1&&requestAnimationFrame(pump);return c};
+/* 목록 그림은 한 장면에 두 장씩 천천히 만들어 버벅이지 않게 해요 */
+const PQ=[];function pump(){for(let i=0;i<2&&PQ.length;i++){const [c,go]=PQ[0];if(c.isConnected)go();PQ.shift()}if(PQ.length)requestAnimationFrame(pump)}
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(cls,text,fn,on)=>{const b=mk('button',cls,text);if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
 const EXIT='<button class="exit" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>나가기</button>';
@@ -82,81 +79,74 @@ function r3(){if(R3)return;const T=D.T,cv=document.createElement('canvas'),r=new
  const sc=new T.Scene();sc.add(new T.HemisphereLight('#ffffff','#9aa4b8',.95));const dl=new T.DirectionalLight('#fff4e0',.75);dl.position.set(2,4,5);sc.add(dl);R3={r,sc,cam:new T.PerspectiveCamera(32,1,.1,50),L:null,wool:null}}
 function lambShot(o){const size=o.size||600;r3();
  const me=D.me();if(!R3.L||R3.wool!==me.wool){if(R3.L)R3.sc.remove(R3.L.g);R3.L=D.makeLamb(R3.sc,me.wool,true);R3.wool=me.wool;R3.L.lab.visible=false;R3.L.accSig=null}
- const L=R3.L,w=o.wear||D.accWear();if(L.accSig!==D.accSig(w))D.applyAcc(L,w);
+ const L=R3.L,q0=o.wear||D.accWear(),w=o.floor?q0:{set:q0.set,aura:''};if(L.accSig!==D.accSig(w))D.applyAcc(L,w);
  const p=o.pose||'hello',act=p==='pray'?'pray':p==='sit'?'sit':'idle';
  L.x=0;L.z=0;L.y=p==='jump'?.45:0;L.r=o.ang==null?-.35:o.ang;
  D.poseLamb(L,{act,nick:'',seated:p==='sit'},1.3);L.lab.visible=false;L.bub.visible=false;L.glow.material.opacity=p==='pray'?.5:0;
  L.head.rotation.set(p==='pray'?.35:0,0,p==='hello'?.22:p==='heart'?-.18:p==='wink'?.12:0);
  L.eyes.forEach((e,i)=>e.scale.y=(p==='wink'&&i===1)?.008:.04);
  L.legs.forEach((lg,i)=>{lg.rotation.x=p==='jump'?(i<2?-.5:.5):0});
- R3.r.setSize(size,size,false);const cam=R3.cam;cam.position.set(0,o.near?1.45:1.55,o.near?5.3:6.2);cam.lookAt(0,o.near?1.1:1.2,0);cam.updateMatrixWorld();
+ R3.r.setSize(size,size,false);const cam=R3.cam;if(o.floor){cam.position.set(0,3.6,6.9);cam.lookAt(0,.86,0)}else{cam.position.set(0,o.near?1.45:1.55,o.near?5.3:6.2);cam.lookAt(0,o.near?1.1:1.2,0)}cam.updateMatrixWorld();
  R3.r.setClearColor(0x000000,0);R3.r.render(R3.sc,cam);return R3.r.domElement}
 /* 화면에서 누른 곳의 털·얼굴 위치 찾기 */
-function pickLamb(u,v){const T=D.T,L=R3.L,rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(u*2-1,1-v*2),R3.cam);const list=[];[[L.body,'b'],[L.head,'h']].forEach(([g,k])=>g.children.forEach(m=>{if(m.isMesh&&!m.userData.acc)list.push([m,k,g])}));
- const hit=rc.intersectObjects(list.map(a=>a[0]),false)[0];if(!hit)return null;const [,k,g]=list.find(a=>a[0]===hit.object);const q=g.worldToLocal(hit.point.clone());return{p:k,x:q.x,y:q.y,z:q.z}}
 
-/* ---------- 내 양 꾸미기 ---------- */
-const TABS=['head','face','neck','body','fur'],FURMAX=8;
-D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=focus&&D.ACC[focus]?D.ACC[focus].slot:'head',sel=focus&&tab==='fur'?focus:null,ang=-.45,alive=true;
- el.innerHTML=`${EXIT}<div class="stage"><canvas id="dPrev" width="720" height="720"></canvas><div class="turn"><button id="tL" aria-label="왼쪽으로 돌리기">↺</button><span id="dTip"></span><button id="tR" aria-label="오른쪽으로 돌리기">↻</button></div></div><div class="side2" id="dSide"></div>`;
+/* ---------- 내 양 꾸미기: 셋트 하나 + 바닥후광 하나 ---------- */
+const howTo=id=>AURAS[id]?AURAS[id].by:SETS[id].m?Z.MACH[SETS[id].m].n+' 기계에서 뽑아요':'텃밭 수확으로 받아요';
+const tile=(id,has,on,fn,quiet)=>{const o=SETS[id]||AURAS[id],b=btn('item sett'+(has?'':' off'),null,fn,has?on:null);b.append(picCanvas(id,76),mk('span','',o.n),mk('small','',has||quiet?'':howTo(id)));if(has&&on)b.append(mk('i','',AURAS[id]?'켜짐':'착용 중'));return b};
+D.openDress=(focus)=>{const el=overlay('dressOv');const st=D.accState();let tab=AURAS[focus]?'aura':'set',ang=-.45,alive=true,raf=0;
+ el.innerHTML=`${EXIT}<div class="stage"><canvas id="dPrev" width="720" height="720"></canvas><div class="turn"><button id="tL" aria-label="왼쪽으로 돌리기">↺</button><span id="dTip">끌어서 양을 돌려 보세요</span><button id="tR" aria-label="오른쪽으로 돌리기">↻</button></div></div><div class="side2" id="dSide"></div>`;
  el.hidden=false;el.querySelector('.exit').onclick=()=>{alive=false;close(el)};
- const cv=$('dPrev'),side=$('dSide');const find=id=>st.wear.fur.find(f=>f.id===id);const save=()=>D.saveAcc(st);
- const draw=()=>{if(!alive)return;const im=lambShot({pose:'idle',size:720,ang,wear:st.wear,near:1}),x=cv.getContext('2d');const g=x.createRadialGradient(360,340,40,360,360,420);g.addColorStop(0,'#3a5080');g.addColorStop(1,'#1a2338');x.fillStyle=g;x.fillRect(0,0,720,720);x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(360,616,170,26,0,0,7);x.fill();x.drawImage(im,0,0,720,720)};
- const tip=()=>{$('dTip').textContent=tab==='fur'?(sel?'양을 눌러 붙일 곳을 고르세요':'붙일 장식을 고르세요'):'끌어서 양을 돌려 보세요'};
- const place=q=>{let f=find(sel);if(!f){if(st.wear.fur.length>=FURMAX){D.toast(`털 장식은 ${FURMAX}개까지 붙일 수 있어요`);return}f={id:sel,s:1};st.wear.fur.push(f)}Object.assign(f,q);draw()};
- let drag=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
- cv.onpointerdown=e=>{e.preventDefault();const [u,v]=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}const q=tab==='fur'&&sel?pickLamb(u,v):null;if(q){const had=!!find(sel);place(q);drag={put:1};if(!had)render()}else drag={u,a:ang}};
- cv.onpointermove=e=>{if(!drag)return;const [u,v]=pt(e);if(drag.put){const q=pickLamb(u,v);if(q&&find(sel))place(q)}else{ang=drag.a+(u-drag.u)*4;draw()}};
- cv.onpointerup=cv.onpointercancel=()=>{if(drag&&drag.put)save();drag=null};
+ const cv=$('dPrev'),side=$('dSide'),save=()=>D.saveAcc(st);
+ const wearNow=()=>({set:st.own.includes(st.wear.set)?st.wear.set:'',aura:st.own.includes(st.wear.aura)?st.wear.aura:''});
+ const paint=()=>{raf=0;if(!alive)return;const w=wearNow(),im=lambShot({pose:'idle',size:720,ang,wear:w,near:1,floor:!!w.aura}),x=cv.getContext('2d');const g=x.createRadialGradient(360,340,40,360,360,420);g.addColorStop(0,'#3a5080');g.addColorStop(1,'#1a2338');x.fillStyle=g;x.fillRect(0,0,720,720);if(!w.aura){x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(360,616,170,26,0,0,7);x.fill()}x.drawImage(im,0,0,720,720)};
+ const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+ let drag=null;cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:e.clientX,a:ang}};cv.onpointermove=e=>{if(drag){ang=drag.a+(e.clientX-drag.x)/cv.clientWidth*4;draw()}};cv.onpointerup=cv.onpointercancel=()=>{drag=null};
  $('tL').onclick=()=>{ang-=.6;draw()};$('tR').onclick=()=>{ang+=.6;draw()};
- const render=()=>{side.innerHTML='';tip();side.append(mk('h3','','내 양 꾸미기'));const tr=mk('div','row');TABS.forEach(t=>tr.append(btn('chip',SLOTN[t],()=>{tab=t;sel=null;render()},tab===t)));side.append(tr);
-  const own=st.own.filter(id=>D.ACC[id].slot===tab),g=mk('div','items');
-  if(tab!=='fur'){const n=btn('item','없음',()=>{st.wear[tab]='';save();render();draw()},!st.wear[tab]);g.append(n)}
-  own.forEach(id=>{const on=tab==='fur'?sel===id:st.wear[tab]===id;const b=btn('item',null,()=>{if(tab==='fur')sel=id;else{st.wear[tab]=id;save()}render();draw()},on);b.append(iconCanvas(id,44),mk('span','',D.ACC[id].n));if(tab==='fur'&&find(id))b.append(mk('i','','붙임'));g.append(b)});
-  side.append(g);if(!own.length)side.append(mk('p','mt','아직 뽑은 소품이 없어요.'));
-  if(tab==='fur'&&own.length){const f=sel&&find(sel);side.append(mk('p','mt',sel?'양의 털이나 얼굴을 누르면 그 자리에 붙어요. 붙인 뒤 끌면 옮겨져요. 뒤쪽은 양을 돌려서 붙이세요.':`장식을 하나 고른 뒤 양을 누르세요. ${FURMAX}개까지 붙일 수 있어요.`));
-   if(f){const l=mk('label','sl','크기'),i=document.createElement('input');i.type='range';i.min=.6;i.max=1.8;i.step=.1;i.value=f.s;i.oninput=()=>{f.s=+i.value;draw()};i.onchange=save;l.append(i);side.append(l,btn('chip','이 장식 떼기',()=>{st.wear.fur=st.wear.fur.filter(q=>q!==f);save();render();draw()}))}}
-  side.append(btn('big sub',SLOTN[tab]+' 소품 뽑으러 가기',()=>{alive=false;close(el);D.visit('g',tab)}),btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.visit('f','b1')}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. '+(window.DSD_SAVE&&DSD_SAVE.on?'소품은 계정에 자동으로 저장되고 있어요.':'소품은 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.')));if(window.DSD_SAVE)DSD_SAVE.row(side)};
+ const render=()=>{side.innerHTML='';const ids=tab==='set'?SIDS:AIDS,own=ids.filter(i=>st.own.includes(i)),tr=mk('div','row');side.append(mk('h3','','내 양 꾸미기'));tr.append(btn('chip',`셋트 ${SIDS.filter(i=>st.own.includes(i)).length}/${SIDS.length}`,()=>{tab='set';render()},tab==='set'),btn('chip',`바닥후광 ${AIDS.filter(i=>st.own.includes(i)).length}/${AIDS.length}`,()=>{tab='aura';render()},tab==='aura'));side.append(tr);
+  const g=mk('div','items'),n=btn('item',tab==='set'?'벗기':'끄기',()=>{st.wear[tab]='';save();render();draw()},!st.wear[tab]);g.append(n);
+  own.concat(ids.filter(i=>!own.includes(i))).forEach(id=>{const has=own.includes(id);g.append(tile(id,has,st.wear[tab]===id,()=>{if(!has){D.toast(howTo(id));return}st.wear[tab]=id;save();const y=side.scrollTop;render();side.scrollTop=y;draw()}))});side.append(g);
+  if(tab==='set')side.append(btn('big sub','셋트 뽑으러 가기',()=>{alive=false;close(el);D.visit('g','w')}));else side.append(btn('big sub','다트·농구 순위 보기',()=>{alive=false;close(el);DSD_RANK.open('dart')}),mk('p','mt','다트와 농구 후광은 순위 안에 있는 동안 켤 수 있어요.'));
+  side.append(btn('big sub','네컷사진 찍으러 가기',()=>{alive=false;close(el);D.visit('f','b1')}),mk('p','mt','꾸민 모습은 다른 방문자에게도 보여요. '+(window.DSD_SAVE&&DSD_SAVE.on?'셋트는 계정에 자동으로 저장되고 있어요.':'셋트는 이 기기의 브라우저에만 저장돼서, 방문 기록을 지우거나 기기를 바꾸면 사라져요.')));if(window.DSD_SAVE)DSD_SAVE.row(side)};
  render();draw()};
 
-/* ---------- 내 소품 (보관함) ---------- */
-D.openBag=()=>{const el=overlay('bagOv');el.innerHTML=`${EXIT}<div class="bag" id="bagIn"></div>`;el.hidden=false;const done=()=>close(el);el.querySelector('.exit').onclick=()=>{done();if(!$('clawOv')||$('clawOv').hidden)return;if(D.clawRefresh)D.clawRefresh()};
- const box=$('bagIn');const render=()=>{const st=D.accState();box.innerHTML='';const h=mk('h3','','내 소품 ');h.append(mk('b','',`${st.own.length} / ${IDS.length}`));box.append(h,mk('p','mt','가진 소품을 누르면 바로 입거나 벗어요. 털 장식은 붙일 곳을 고르는 화면으로 가요.'));
-  TABS.forEach(t=>{const ids=IDS.filter(id=>D.ACC[id].slot===t);box.append(mk('h4','',`${SLOTN[t]} ${ids.filter(id=>st.own.includes(id)).length}/${ids.length}`));const g=mk('div','items');
-   ids.forEach(id=>{const has=st.own.includes(id);if(!has){const d=mk('div','item off');d.append(mk('em','','?'),mk('span','',D.ACC[id].r?D.ACC[id].y+' 직위':D.ACC[id].y?D.ACC[id].y+' 수확':'아직 없어요'));g.append(d);return}
-    const on=t==='fur'?st.wear.fur.some(f=>f.id===id):st.wear[t]===id;const b=btn('item',null,()=>{if(t==='fur'){done();const c=$('clawOv');if(c&&!c.hidden&&c.querySelector('.exit'))c.querySelector('.exit').click();D.openDress(id);return}st.wear[t]=on?'':id;D.saveAcc(st);const y=box.scrollTop;render();box.scrollTop=y},on);b.append(iconCanvas(id,48),mk('span','',D.ACC[id].n));if(on)b.append(mk('i','',t==='fur'?'붙임':'착용 중'));g.append(b)});box.append(g)})};
+/* ---------- 내 셋트 (보관함) ---------- */
+D.openBag=()=>{const el=overlay('bagOv');el.innerHTML=`${EXIT}<div class="bag" id="bagIn"></div>`;el.hidden=false;el.querySelector('.exit').onclick=()=>{close(el);if(!$('clawOv')||$('clawOv').hidden)return;if(D.clawRefresh)D.clawRefresh()};
+ const box=$('bagIn');const render=()=>{const st=D.accState();box.innerHTML='';const h=mk('h3','','내 셋트 ');h.append(mk('b','',`${SIDS.filter(i=>st.own.includes(i)).length} / ${SIDS.length}`));box.append(h,mk('p','mt','가진 셋트를 누르면 바로 입거나 벗어요.'));
+  [...Object.keys(Z.MACH).map(m=>[Z.MACH[m].n+' 기계',Z.of(m)]),['텃밭 수확',SIDS.filter(i=>SETS[i].y)]].forEach(([t,ids])=>{box.append(mk('h4','',`${t} ${ids.filter(id=>st.own.includes(id)).length}/${ids.length}`));const g=mk('div','items');
+   ids.forEach(id=>{const has=st.own.includes(id),on=st.wear.set===id;g.append(tile(id,has,on,()=>{if(!has){D.toast(howTo(id));return}st.wear.set=on?'':id;D.saveAcc(st);const y=box.scrollTop;render();box.scrollTop=y},1))});box.append(g)})};
  render()};
 
-/* ---------- 소품 뽑기 (기계 3종) ---------- */
+/* ---------- 셋트 뽑기 (기계 5대) ---------- */
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function clawDay(){let c=D.LS.get('claw',{d:'',n:0,miss:0});if(c.d!==todayKey())c={d:todayKey(),n:0,miss:0};if(window.DSD_ALL)c.n=0;return c}
-const MACH={head:{c:'#e0629c',b:'#ffe3ef'},face:{c:'#2f86b8',b:'#dff3fd'},neck:{c:'#c98a2a',b:'#fff3d2'},body:{c:'#d9742a',b:'#ffe9d6'},fur:{c:'#3f9d78',b:'#def6e8'}};
+const MACH=Z.MACH;
 D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button class="bagb" type="button" id="cBag"></button>
  <div class="play"><div class="tabs" id="cTabs"></div><p class="say" id="cSay" role="status"></p>
  <div class="mach" id="cM"><div class="glass" id="cG"><canvas id="cCv" width="720" height="560"></canvas></div>
   <div class="pad" id="cPad"><button data-m="0,-1" style="grid-area:u" aria-label="뒤로">▲</button><button data-m="-1,0" style="grid-area:l" aria-label="왼쪽">◀</button><button data-m="0,1" style="grid-area:d" aria-label="앞으로">▼</button><button data-m="1,0" style="grid-area:r" aria-label="오른쪽">▶</button></div>
   <div class="act"><button id="cDrop" type="button"></button><span id="cLeft"></span></div></div>
  <p class="mt foot">모든 기계를 합쳐 하루 3번 무료예요. 두 번 놓치면 세 번째는 꼭 나와요.</p></div>`;
- el.hidden=false;let alive=true,part0=MACH[part]?part:'head',busy=false;const cv=$('cCv'),x=cv.getContext('2d'),W=720,H=560;
+ el.hidden=false;let alive=true,part0=MACH[part]?part:'w',busy=false;const cv=$('cCv'),x=cv.getContext('2d'),W=720,H=560;
  const quit=()=>{alive=false;clearInterval(held);removeEventListener('keydown',key);removeEventListener('resize',fit);D.clawRefresh=null;close(el)};el.querySelector('.exit').onclick=quit;
  $('cBag').onclick=()=>{if(!busy)D.openBag()};
  const say=t=>{if(alive)$('cSay').textContent=t};
- const poolOf=k=>{const own=window.DSD_ALL?[]:D.accState().own;return IDS.filter(id=>!D.ACC[id].y&&!own.includes(id)&&D.ACC[id].slot===k)};
- const info=()=>{if(!alive)return;const c=clawDay();$('cLeft').textContent=`오늘 ${Math.max(0,3-c.n)}번 남음`;$('cBag').textContent=`내 소품 ${D.accState().own.length}/${IDS.length}`};
+ const poolOf=k=>{const own=window.DSD_ALL?[]:D.accState().own;return Z.of(k).filter(id=>!own.includes(id))};
+ const info=()=>{if(!alive)return;const c=clawDay();$('cLeft').textContent=`오늘 ${Math.max(0,3-c.n)}번 남음`;$('cBag').textContent=`내 셋트 ${D.accState().own.filter(i=>SETS[i]).length}/${SIDS.length}`};
  let toys=[],claw;
- const setup=()=>{claw={u:.5,v:.5,y:0,open:1,hold:null};const mx=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),spot=mx([...Array(12).keys()]);/* 한 기계 안에 같은 소품은 하나씩만 */toys=mx(poolOf(part0)).slice(0,12).map((id,n)=>{const i=spot[n];return{id,u:.12+(i%4)*.25+(Math.random()-.5)*.05,v:.14+Math.floor(i/4)*.34+(Math.random()-.5)*.05}})};
+ const setup=()=>{claw={u:.5,v:.5,y:0,open:1,hold:null};const mx=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),spot=mx([[.16,.2],[.5,.16],[.84,.22],[.3,.7],[.7,.72]]);/* 한 기계 안에 같은 셋트는 하나씩만 */toys=mx(poolOf(part0)).slice(0,5).map((id,n)=>({id,u:spot[n][0]+(Math.random()-.5)*.08,v:spot[n][1]+(Math.random()-.5)*.08}))};
+ const icon=(x,id,cx,cy,r)=>x.drawImage(pic(id),cx-r*1.35,cy-r*1.6,r*2.7,r*2.7);
  const fl=(u,v)=>{const s=.72+v*.4;return{x:W/2+(u-.5)*560*s,y:300+v*190,s}};
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
  const label=(t,y,s)=>{x.fillStyle='#3a3440';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${s||30}px ${F}`;x.fillText(t,W/2,y)};
  const draw=()=>{if(!alive)return;const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,MACH[part0].b);g.addColorStop(1,'#f3edf7');x.fillStyle=g;x.fillRect(0,0,W,H);const empty=!poolOf(part0).length&&!busy;
   {x.fillStyle='#d9cfe6';x.beginPath();x.moveTo(70,280);x.lineTo(650,280);x.lineTo(W,H);x.lineTo(0,H);x.fill();
-   toys.slice().sort((a,b)=>a.v-b.v).forEach(t=>{if(t===claw.hold)return;const p=fl(t.u,t.v);x.fillStyle='rgba(40,20,60,.16)';x.beginPath();x.ellipse(p.x,p.y+32*p.s,36*p.s,9*p.s,0,0,7);x.fill();icon(x,t.id,p.x,p.y,40*p.s)});
+   toys.slice().sort((a,b)=>a.v-b.v).forEach(t=>{if(t===claw.hold)return;const p=fl(t.u,t.v);x.fillStyle='rgba(40,20,60,.16)';x.beginPath();x.ellipse(p.x,p.y+32*p.s,58*p.s,13*p.s,0,0,7);x.fill();icon(x,t.id,p.x,p.y,68*p.s)});
    const p=fl(claw.u,claw.v),top=26,cy=top+54+claw.y*(p.y-top-108);x.fillStyle='rgba(40,20,60,.3)';x.beginPath();x.ellipse(p.x,p.y+30*p.s,34*p.s,10*p.s,0,0,7);x.fill();
    x.lineCap='round';x.strokeStyle='#7a808a';x.lineWidth=12;x.beginPath();x.moveTo(0,top);x.lineTo(W,top);x.stroke();x.strokeStyle='#8a909a';x.lineWidth=6;x.beginPath();x.moveTo(p.x,top);x.lineTo(p.x,cy);x.stroke();
-   if(claw.hold)icon(x,claw.hold.id,p.x,cy+72,38);x.fillStyle='#e0b040';rr(p.x-26,cy-14,52,26,8);x.fill();const op=claw.open*26;x.strokeStyle='#6a707a';x.lineWidth=9;[-1,1].forEach(s=>{x.beginPath();x.moveTo(p.x+s*16,cy+10);x.lineTo(p.x+s*(28+op),cy+44);x.lineTo(p.x+s*(12+op*.5),cy+76);x.stroke()})}
-  if(empty){x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,200,W,140);label('이 기계의 소품을 모두 모았어요',250);label('다음 계절 소품을 기다려 주세요',296,22)}};
+   if(claw.hold)icon(x,claw.hold.id,p.x,cy+112,62);x.fillStyle='#e0b040';rr(p.x-26,cy-14,52,26,8);x.fill();const op=claw.open*26;x.strokeStyle='#6a707a';x.lineWidth=9;[-1,1].forEach(s=>{x.beginPath();x.moveTo(p.x+s*16,cy+10);x.lineTo(p.x+s*(28+op),cy+44);x.lineTo(p.x+s*(12+op*.5),cy+76);x.stroke()})}
+  if(empty){x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,200,W,140);label('이 기계의 셋트를 모두 모았어요',250);label('다른 기계도 뽑아 보세요',296,22)}};
  const fit=()=>{if(!alive)return;const g=$('cG'),w=g.clientWidth,h=g.clientHeight,s=Math.min(w/W,h/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px'};
- const mode=q=>{if(busy)return;part0=q;setup();const t=$('cTabs');t.innerHTML='';Object.keys(MACH).forEach(z=>t.append(btn('chip',z==='fur'?'털':SLOTN[z],()=>mode(z),z===q)));$('cM').style.background=MACH[q].c;$('cDrop').textContent='내리기';say(clawDay().n>=3?'오늘 뽑기를 모두 했어요. 자정에 다시 채워져요':'화살표로 집게를 옮기고 [내리기]를 누르세요');info();draw();fit()};
+ const mode=q=>{if(busy)return;part0=q;setup();const t=$('cTabs');t.innerHTML='';Object.keys(MACH).forEach(z=>t.append(btn('chip',MACH[z].n,()=>mode(z),z===q)));$('cM').style.background=MACH[q].c;$('cDrop').textContent='내리기';say(clawDay().n>=3?'오늘 뽑기를 모두 했어요. 자정에 다시 채워져요':'화살표로 집게를 옮기고 [내리기]를 누르세요');info();draw();fit()};
  let held=0;const step=(a,b)=>{if(busy)return;claw.u=Math.min(.94,Math.max(.06,claw.u+a*.022));claw.v=Math.min(.92,Math.max(.08,claw.v+b*.03));draw()};
  const tapMove=step;
  $('cPad').querySelectorAll('button').forEach(b=>{const [a,c]=b.dataset.m.split(',').map(Number);b.onpointerdown=e=>{e.preventDefault();tapMove(a,c);clearInterval(held);held=setInterval(()=>step(a,c),50)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearInterval(held);b.onclick=e=>{if(e.detail===0)tapMove(a,c)};b.oncontextmenu=e=>e.preventDefault()});
@@ -167,14 +157,14 @@ D.openClaw=(part)=>{const el=overlay('clawOv');el.innerHTML=`${EXIT}<button clas
  const to=(o,p,v,ms)=>{const a=o[p];return anim(ms,k=>{o[p]=a+(v-a)*k})};
  const give=id=>{const s=D.accState();if(!s.own.includes(id)){s.own.push(id);D.saveAcc(s)}const c=clawDay();c.miss=0;D.LS.set('claw',c);info();if(alive)result(id);if(window.DSD_SAVE)DSD_SAVE.got('claw')};
  const lose=t=>{const c=clawDay();c.miss=(c.miss||0)+1;D.LS.set('claw',c);info();say(t+(c.n<3?' 한 번 더 해 볼까요?':' 내일 다시 만나요.'))};
- $('cDrop').onclick=async()=>{if(busy)return;const pool=poolOf(part0);if(!pool.length){say('이 기계의 소품은 모두 모았어요. 다른 기계를 골라 보세요');return}const c=clawDay();if(c.n>=3){say('오늘 뽑기 3번을 모두 했어요. 자정에 다시 채워져요');return}
+ $('cDrop').onclick=async()=>{if(busy)return;const pool=poolOf(part0);if(!pool.length){say('이 기계의 셋트는 모두 모았어요. 다른 기계를 골라 보세요');return}const c=clawDay();if(c.n>=3){say('오늘 뽑기 3번을 모두 했어요. 자정에 다시 채워져요');return}
   busy=true;$('cDrop').disabled=true;c.n++;D.LS.set('claw',c);info();const sure=(window.DSD_ALL||c.n===3)&&c.miss>=2;
   {say('내려가요…');let best=null,bd=9;toys.forEach(t=>{const d=Math.hypot(t.u-claw.u,(t.v-claw.v)*.8);if(d<bd){bd=d;best=t}});const win=best&&(sure||bd<.06||(bd<.11&&Math.random()<.75));if(sure&&best){best.u=claw.u;best.v=claw.v}
    await to(claw,'y',1,900);await to(claw,'open',0,300);if(win)claw.hold=best;await to(claw,'y',0,900);if(win){toys=toys.filter(t=>t!==best);await anim(300,()=>{});give(best.id);setup()}else{await to(claw,'open',1,300);lose('아쉬워요!')}}
   busy=false;if(alive){$('cDrop').disabled=false;draw()}};
- const result=id=>{const a=D.ACC[id],fur=a.slot==='fur';say(a.n+' 획득!');const r=mk('div','res'),c=mk('div','card');c.append(mk('h3','',a.n+' 획득!'));const ic=iconCanvas(id,96);ic.style.margin='0 auto';c.append(ic,mk('p','mt',fur?'양의 털 어디든 원하는 곳에 붙일 수 있어요.':'새 소품으로 사진 찍으러 갈까요?'));
-  if(fur)c.append(btn('big','원하는 곳에 붙이기',()=>{quit();D.openDress(id)}));else c.append(btn('big','바로 착용',()=>{const s=D.accState();s.wear[a.slot]=id;D.saveAcc(s);say(a.n+' 착용했어요');r.remove()}));
-  const w=mk('div','row');w.style.justifyContent='center';w.append(btn('chip','보관함에 넣기',()=>{say('[내 소품]에서 언제든 볼 수 있어요');r.remove()}),btn('chip','네컷사진 찍기',()=>{if(!fur){const s=D.accState();s.wear[a.slot]=id;D.saveAcc(s)}quit();D.visit('f','b1')}));c.append(w);r.append(c);el.append(r)};
+ const result=id=>{const n=SETS[id].n+' 셋트';say(n+' 획득!');const r=mk('div','res'),c=mk('div','card');c.append(mk('h3','',n+' 획득!'));const ic=picCanvas(id,170,1);ic.style.margin='0 auto';c.append(ic,mk('p','mt','입어 보고 새 모습으로 사진도 찍어 보세요.'));const put=()=>{const s=D.accState();s.wear.set=id;D.saveAcc(s)};
+  c.append(btn('big','바로 입기',()=>{put();say(n+'를 입었어요');r.remove()}));
+  const w=mk('div','row');w.style.justifyContent='center';w.append(btn('chip','보관함에 넣기',()=>{say('[내 셋트]에서 언제든 볼 수 있어요');r.remove()}),btn('chip','네컷사진 찍기',()=>{put();quit();D.visit('f','b1')}));c.append(w);r.append(c);el.append(r)};
  D.clawRefresh=()=>{info();draw()};mode(part0);requestAnimationFrame(fit)};
 
 /* ---------- 네컷사진 배경 ---------- */

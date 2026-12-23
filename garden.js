@@ -4,27 +4,27 @@
 const H=36e5,FA=window.DSD_FARM; /* 우물 단계: 물이 가는 시간 · 풍차 단계: 자라는 시간 */
 const wetT=c=>CROPS[c].k==='pet'?8*H:FA.wet(),durT=c=>CROPS[c].k==='pet'?CROPS[c].t:CROPS[c].t*FA.speed();
 const CROPS={
- sprout:{n:'새싹채소',t:H/18,tt:'3분 20초',c:'#7ccf5a',acc:'sproutpin',need:1},
- lettuce:{n:'상추',t:4*H,tt:'4시간',c:'#8fd05f',acc:'lettucehat',need:3},
- carrot:{n:'당근',t:8*H,tt:'8시간',c:'#ff8a34',acc:'carrotbag',need:3},
+ sprout:{n:'새싹채소',t:H/18,tt:'3분 20초',c:'#7ccf5a',need:1},
+ lettuce:{n:'상추',t:4*H,tt:'4시간',c:'#8fd05f',need:3},
+ carrot:{n:'당근',t:8*H,tt:'8시간',c:'#ff8a34',need:3},
  potato:{n:'감자',t:12*H,tt:'12시간',c:'#d8a860'},
- corn:{n:'옥수수',t:16*H,tt:'16시간',c:'#ffd23f',acc:'cornbag',need:3},
- pumpkin:{n:'호박',t:24*H,tt:'하루',c:'#f08a24',acc:'pumpkinhat',need:3},
- tulip:{n:'튤립',t:6*H,tt:'6시간',c:'#ff6f91',acc:'tulipband',need:3},
+ corn:{n:'옥수수',t:16*H,tt:'16시간',c:'#ffd23f',need:3},
+ pumpkin:{n:'호박',t:24*H,tt:'하루',c:'#f08a24',need:3},
+ tulip:{n:'튤립',t:6*H,tt:'6시간',c:'#ff6f91',need:3},
  lavender:{n:'라벤더',t:8*H,tt:'8시간',c:'#9a7be0'},
- sunflower:{n:'해바라기',t:16*H,tt:'16시간',c:'#ffc527',acc:'sunneck',need:3},
- rose:{n:'장미',t:16*H,tt:'16시간',c:'#e0355a',acc:'rosecrown',need:3},
+ sunflower:{n:'해바라기',t:16*H,tt:'16시간',c:'#ffc527',need:3},
+ rose:{n:'장미',t:16*H,tt:'16시간',c:'#e0355a',need:3},
  paprika:{n:'파프리카',t:8*H,tt:'8시간',c:'#ffb21f'},
- berry:{n:'딸기',t:12*H,tt:'12시간',c:'#e8323c',acc:'berrybag',need:3},
- tomato:{n:'방울토마토',t:16*H,tt:'16시간',c:'#e5402f',acc:'tomatoneck',need:3},
- melon:{n:'수박',t:24*H,tt:'하루',c:'#2f8f45',acc:'melonhat',need:3},
- apple:{n:'사과',t:8*H,tt:'8시간',c:'#e8323c',acc:'applehat',need:3,k:'tree'},
- citrus:{n:'감귤',t:12*H,tt:'12시간',c:'#ff9a2a',acc:'citrushat',need:3,k:'tree'},
- peach:{n:'복숭아',t:16*H,tt:'16시간',c:'#ff9fae',acc:'peachpin',need:3,k:'tree'},
- egg:{n:'달걀',t:2*H,tt:'2시간',c:'#fff1dc',acc:'chickpal',need:3,k:'pet',who:'닭'},
- duckegg:{n:'오리알',t:H*8/3,tt:'2시간 40분',c:'#cfe8e0',acc:'ducktube',need:3,k:'pet',who:'오리'},
- milk:{n:'우유',t:4*H,tt:'4시간',c:'#ffffff',acc:'cowbell',need:3,k:'pet',who:'젖소'},
- clover:{n:'네잎클로버',t:8*H,tt:'8시간',c:'#3fa858',acc:'clovercrown',need:3,k:'pet',who:'토끼'}};
+ berry:{n:'딸기',t:12*H,tt:'12시간',c:'#e8323c',need:3},
+ tomato:{n:'방울토마토',t:16*H,tt:'16시간',c:'#e5402f',need:3},
+ melon:{n:'수박',t:24*H,tt:'하루',c:'#2f8f45',need:3},
+ apple:{n:'사과',t:8*H,tt:'8시간',c:'#e8323c',need:3,k:'tree'},
+ citrus:{n:'감귤',t:12*H,tt:'12시간',c:'#ff9a2a',need:3,k:'tree'},
+ peach:{n:'복숭아',t:16*H,tt:'16시간',c:'#ff9fae',need:3,k:'tree'},
+ egg:{n:'달걀',t:2*H,tt:'2시간',c:'#fff1dc',need:3,k:'pet',who:'닭'},
+ duckegg:{n:'오리알',t:H*8/3,tt:'2시간 40분',c:'#cfe8e0',need:3,k:'pet',who:'오리'},
+ milk:{n:'우유',t:4*H,tt:'4시간',c:'#ffffff',need:3,k:'pet',who:'젖소'},
+ clover:{n:'네잎클로버',t:8*H,tt:'8시간',c:'#3fa858',need:3,k:'pet',who:'토끼'}};
 const KEYS=Object.keys(CROPS);
 /* 구역: a=첫 칸 번호, n=칸 수, c=심을 수 있는 것, at=찾아갈 자리. 과수원과 동물농장은 심지 않고 계속 돌봐요 */
 const ZONES={
@@ -301,14 +301,15 @@ function water(list){const d=load(),now=Date.now();let n=0,f=0,s=0;(list||d.p.ma
  store(d);sync();if(view)G.close();toast([n?`${n}곳에 물`:'',f?`동물 ${f}곳에 먹이`:''].filter(Boolean).join(', ')+(f?'를 줬어요':'을 줬어요'))}
 function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+(CROPS[q.c].k==='pet'?FA.gift():1);const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
- const news=[];Object.keys(got).forEach(c=>{const b=d.h[c];d.h[c]=b+got[c];if(CROPS[c].acc&&b<CROPS[c].need&&d.h[c]>=CROPS[c].need)news.push(c)});store(d);grant(d);sync();
+ const had=DSD.accState().own;Object.keys(got).forEach(c=>{d.h[c]+=got[c]});const news=YS().filter(k=>!had.includes(k)&&setOk(d,k));store(d);grant(d);sync();
  const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심고 물을 줬어요':Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
-/* 수확 소품 */
-function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;KEYS.forEach(c=>{const a=CROPS[c].acc;if(a&&d.h[c]>=CROPS[c].need&&!s.own.includes(a)){s.own.push(a);ch=true}});if(ch)DSD.saveAcc(s)}
-const wearIt=a=>{const s=DSD.accState();s.wear[DSD.ACC[a].slot]=a;DSD.saveAcc(s);G.close();toast(DSD.ACC[a].n+' 착용했어요')};
-function gift(cs,txt){open({k:'gift'},head('새 소품을 얻었어요')+`<p>${txt}개 수확했어요. 텃밭에서만 얻을 수 있는 소품이에요.</p><div class="gdl">${cs.map(c=>`<div class="ok"><img alt="" src="${G.Y.icon(c)}"><span>${DSD.ACC[CROPS[c].acc].n}<small>${CROPS[c].n} 수확 선물</small></span><button type="button" data-w="${CROPS[c].acc}">입어 보기</button></div>`).join('')}</div>`);bindWear()}
+/* 수확 셋트: 정해진 작물을 모두 모으면 텃밭에서만 얻는 꾸미기 셋트를 받아요 */
+const setOk=(d,k)=>DSD.SETS[k].y.every(c=>d.h[c]>=CROPS[c].need),YS=()=>Object.keys(DSD.SETS).filter(k=>DSD.SETS[k].y);
+function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;YS().forEach(k=>{if(!s.own.includes(k)&&setOk(d,k)){s.own.push(k);ch=true}});if(ch)DSD.saveAcc(s)}
+const wearIt=a=>{const s=DSD.accState();s.wear.set=a;DSD.saveAcc(s);G.close();toast(DSD.SETS[a].n+' 셋트를 입었어요')};
+function gift(ks,txt){open({k:'gift'},head('새 셋트를 얻었어요')+`<p>${txt}개 수확했어요. 텃밭에서만 얻을 수 있는 셋트예요.</p><div class="gdl">${ks.map(k=>`<div class="ok"><img alt="" src="${DSD.setPic(k)}"><span>${DSD.SETS[k].n} 셋트<small>${DSD.SETS[k].y.map(c=>CROPS[c].n).join(' · ')} 수확 선물</small></span><button type="button" data-w="${k}">입어 보기</button></div>`).join('')}</div>`);bindWear()}
 const bindWear=()=>pop.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>wearIt(b.dataset.w));
-function openBasket(){const d=load();grant(d);const own=DSD.accState().own;open({k:'gold'},head('이삭')+FA.tabs('log')+ZK.map(z=>`<h4 class="gdh">${ZONES[z].n}</h4><div class="gdl">${ZONES[z].c.map(c=>{const o=CROPS[c],a=o.acc&&DSD.ACC[o.acc],has=a&&own.includes(o.acc);return`<div class="${has?'ok':''}"><img alt="" src="${G.Y.icon(c)}"><span>${o.n} ${d.h[c]}개${a?`<small>${has?a.n+' 얻었어요':`${o.need}개 모으면 ${a.n} (${Math.min(o.need,d.h[c])}/${o.need})`}</small>`:''}</span>${has?`<button type="button" data-w="${o.acc}">입어 보기</button>`:''}</div>`}).join('')}</div>`).join('')+keepNote());FA.bind();bindWear()}
+function openBasket(){const d=load();grant(d);const own=DSD.accState().own;open({k:'gold'},head('이삭')+FA.tabs('log')+`<h4 class="gdh">모으면 받는 셋트</h4><div class="gdl">${YS().map(k=>{const q=DSD.SETS[k],has=own.includes(k);return`<div class="${has?'ok':''}"><img alt="" src="${DSD.setPic(k)}"><span>${q.n} 셋트<small>${has?'얻었어요':q.y.map(c=>`${CROPS[c].n} ${Math.min(CROPS[c].need,d.h[c])}/${CROPS[c].need}`).join(' · ')}</small></span>${has?`<button type="button" data-w="${k}">입어 보기</button>`:''}</div>`}).join('')}</div>`+ZK.map(z=>`<h4 class="gdh">${ZONES[z].n}</h4><div class="gdl">${ZONES[z].c.map(c=>`<div><img alt="" src="${G.Y.icon(c)}"><span>${CROPS[c].n} ${d.h[c]}개</span></div>`).join('')}</div>`).join('')+keepNote());FA.bind();bindWear()}
 G.basket=openBasket;
 /* 구역 이동 */
 let fic='';const fishIcon=()=>fic||(fic=G.Y.shoot((()=>{const T=window.THREE,m=new T.MeshStandardMaterial({color:'#5fa8d8'}),g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.5,14,10),m),t=new T.Mesh(new T.ConeGeometry(.34,.5,4),m),e=new T.Mesh(new T.SphereGeometry(.07,8,6),new T.MeshBasicMaterial({color:'#14181c'}));b.scale.set(.5,.72,1.15);t.position.z=-.72;t.rotation.x=Math.PI/2;t.scale.x=.3;e.position.set(.2,.1,.38);g.add(b,t,e);g.rotation.y=.25;return g})(),[3.2,.8,.4],[0,0,-.1],128,128));

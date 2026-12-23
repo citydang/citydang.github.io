@@ -1,8 +1,8 @@
-/* 도심당 · 저장하기 — 카카오·구글 계정에 소품 · 텃밭 · 낚시 기록을 저장해요
+/* 도심당 · 저장하기 — 카카오·구글 계정에 꾸미기 셋트 · 텃밭 · 낚시 기록을 저장해요
    로그인하지 않아도 모두 이용할 수 있어요. 기도 노트와 기도 횟수는 계정에 보내지 않아요.
    Supabase에서 카카오나 구글 로그인을 켜면 저장 안내와 [저장하기] 버튼이 저절로 나타나요. */
 (()=>{
-const $=i=>document.getElementById(i),KEYS=['acc','garden','fish','farm','mgr'],LK='link'+KEYS.length, /* 저장 항목이 늘면 연결 기록도 새로 만들어, 열어 둔 예전 화면과 섞이지 않게 해요 */
+const $=i=>document.getElementById(i),KEYS=['acc','garden','fish','farm','mgr','rk','boat'],LK='link'+KEYS.length, /* 저장 항목이 늘면 연결 기록도 새로 만들어, 열어 둔 예전 화면과 섞이지 않게 해요 */
  cfg=window.CHAPEL_CONFIG||{};
 const get=(k,d)=>{try{const v=localStorage.getItem('chapel.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem('chapel.'+k,JSON.stringify(v));return true}catch(e){return false}};
@@ -13,13 +13,14 @@ const toast=s=>window.DSD&&DSD.toast(s),can=()=>prov.kakao||(prov.google&&!windo
 /* ---------- 기록 모으기 · 합치기 ---------- */
 const snap=()=>{const o={v:1};KEYS.forEach(k=>{const v=get(k,null);if(v&&typeof v==='object')o[k]=v});return o};
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},arr=v=>Array.isArray(v)?v:[];
-/* 두 기기에서 따로 모은 기록 합치기: 소품은 모두, 수확 수와 물고기 기록은 더 큰 쪽, 밭은 나중에 돌본 쪽 */
-function merge(a,b){a=obj(a);b=obj(b);const o={v:1},A=obj(a.acc),B=obj(b.acc),wa=obj(A.wear),wb=obj(B.wear),worn=w=>['head','neck','body','face'].some(k=>w[k])||arr(w.fur).length;
+/* 두 기기에서 따로 모은 기록 합치기: 꾸미기 셋트는 모두, 수확 수와 물고기 기록은 더 큰 쪽, 밭은 나중에 돌본 쪽 */
+function merge(a,b){a=obj(a);b=obj(b);const o={v:1},A=obj(a.acc),B=obj(b.acc),wa=obj(A.wear),wb=obj(B.wear),worn=w=>['set','aura','head','neck','body','face'].some(k=>w[k]);
  if(a.acc||b.acc)o.acc={own:[...new Set([...arr(A.own),...arr(B.own)])],wear:worn(wa)?wa:wb};
  if(a.garden||b.garden){const x=obj(a.garden),y=obj(b.garden),hx=obj(x.h),hy=obj(y.h),px=arr(x.p),py=arr(y.p),h={};Object.keys({...hx,...hy}).forEach(k=>h[k]=Math.max(hx[k]|0,hy[k]|0));
   o.garden={p:Array.from({length:Math.max(px.length,py.length)},(_,i)=>{const m=px[i],n=py[i];return m&&n?((+n.w||0)>(+m.w||0)?n:m):m||n||null}),h}}
  if(a.fish||b.fish){const x=obj(obj(a.fish).s),y=obj(obj(b.fish).s),s={};Object.keys({...x,...y}).forEach(k=>{const m=obj(x[k]),n=obj(y[k]);s[k]={n:Math.max(m.n|0,n.n|0),cm:Math.max(+m.cm||0,+n.cm||0),k:Math.max(m.k==null?m.n|0:m.k|0,n.k==null?n.n|0:n.k|0)}});o.fish={s}}
  if(a.mgr||b.mgr){const x=obj(a.mgr),y=obj(b.mgr);o.mgr=x.o||!y.o?{...y,...x}:{...x,...y}}
+ if(a.rk||b.rk)o.rk=a.rk||b.rk;if(a.boat||b.boat)o.boat=a.boat||b.boat;
  if((a.farm||b.farm)&&window.DSD_FARM)o.farm=DSD_FARM.merge(a.farm,b.farm);
  return o}
 S._t={merge,snap};
@@ -68,7 +69,7 @@ S.open=()=>{const w=document.createElement('div');pop.innerHTML='';pop.append(w)
  if(ses){const u=ses.user,p=(u.app_metadata||{}).provider;w.innerHTML=`<h3>저장 관리</h3><p>${p==='kakao'?'카카오 계정에':p==='google'?'구글 계정에':'로그인한 계정에'} 자동으로 저장되고 있어요. 다른 휴대폰에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`;
   add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
   let sure=false;const d=add(w,'저장 기록과 계정 삭제','no',async()=>{if(!sure){sure=true;d.textContent='정말 삭제할까요? 되돌릴 수 없어요';return}const {error}=await DSD_DB.rpc('save_leave');if(error){toast('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요');return}try{localStorage.removeItem('chapel.'+LK)}catch(e){}ses=null;S.on=false;await DSD_DB.auth.signOut({scope:'local'});close();toast('계정에 저장된 기록을 삭제했어요')})}
- else{w.innerHTML='<h3>모은 것을 저장할까요?</h3><p>지금은 이 브라우저에만 있어요. 계정에 저장하면 휴대폰을 바꿔도 소품, 텃밭, 이삭, 낚시 도감이 그대로 이어져요.</p>';
+ else{w.innerHTML='<h3>모은 것을 저장할까요?</h3><p>지금은 이 브라우저에만 있어요. 계정에 저장하면 휴대폰을 바꿔도 꾸미기 셋트, 텃밭, 이삭, 낚시 도감이 그대로 이어져요.</p>';
   if(prov.kakao)add(w,'카카오로 저장하기','kk',()=>login('kakao'));if(prov.google&&!window.DSD_INAPP)add(w,'구글로 저장하기','gg',()=>login('google'));add(w,'나중에 할게요','no',close);
   const s=document.createElement('small');s.innerHTML=(prov.google&&window.DSD_INAPP?'구글 저장은 인터넷 브라우저로 열었을 때 할 수 있어요.<br>':'')+'만 14세 이상만 저장할 수 있어요. 저장하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.';w.append(s)}
  pop.hidden=false};

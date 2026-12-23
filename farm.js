@@ -17,8 +17,8 @@ const B=F.B={
 Object.keys(B).forEach(k=>B[k].cost=cost(k));
 /* 예전 비용 (이미 올린 건물은 그대로 두고, 그때 쓴 이삭만 기억해요) */
 const OLD={house:[900,1800,2900,4400],mill:[800,1600,2600,4000],barn:[800,1600,2600,4000],well:[700,1400,2300,3600],farm:[800,1600,2600,4000]},MAX=7;
-/* 직위: 다섯 건물이 모두 n단계 이상이면 n번째 직위. 백작부터 망토를 받아요 */
-const RANK=F.RANK=[['평민','#c2b08c'],['기사','#b4c3d2'],['남작','#74c489'],['자작','#5cc0dc'],['백작','#6f9bff','capeearl'],['후작','#c08bff','capemarquis'],['공작','#ff7585','capeduke']];
+/* 직위: 다섯 건물이 모두 n단계 이상이면 n번째 직위. 백작부터 바닥후광을 받아요 */
+const RANK=F.RANK=[['평민','#c2b08c'],['기사','#b4c3d2'],['남작','#74c489'],['자작','#5cc0dc'],['백작','#6f9bff','a-earl'],['후작','#c08bff','a-marquis'],['공작','#ff7585','a-duke']];
 const BK=Object.keys(B),K='chapel.farm',int=v=>Math.max(0,Math.floor(+v||0));
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let S=null;
@@ -116,7 +116,7 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 const num=n=>n.toLocaleString('ko-KR'),toast=s=>DSD.toast(s);
 function chip(){const e=$('gdGold');if(!e||!X)return;const t=num(F.gold());if(e.dataset.v!==t){e.dataset.v=t;e.innerHTML=WH+t;e.setAttribute('aria-label','이삭 '+t+'개')}const r=F.rank(),q=$('gdRank');if(q&&q.dataset.v!==String(r)){q.dataset.v=r;q.textContent=RANK[r-1][0];q.style.color=RANK[r-1][1];q.style.borderColor=RANK[r-1][1]}}F.chip=chip;
-const ui=()=>DSD_GARDEN.ui,tabs=on=>`<div class="gdt">${[['ex','교환'],['up','업그레이드'],['log','수확 소품']].map(([k,n])=>`<button type="button" data-t="${k}"${k===on?' class="on"':''}>${n}</button>`).join('')}</div>`,wallet=()=>`<div class="gdw">${WH}가진 이삭 <b>${num(F.gold())}</b></div>`;
+const ui=()=>DSD_GARDEN.ui,tabs=on=>`<div class="gdt">${[['ex','교환'],['up','업그레이드'],['log','수확 셋트']].map(([k,n])=>`<button type="button" data-t="${k}"${k===on?' class="on"':''}>${n}</button>`).join('')}</div>`,wallet=()=>`<div class="gdw">${WH}가진 이삭 <b>${num(F.gold())}</b></div>`;
 const bind=pop=>{pop.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>({ex:F.openEx,up:F.openUps,log:()=>DSD_GARDEN.basket()})[b.dataset.t]())};
 F.tabs=tabs;F.bind=()=>bind($('gdPop'));
 F.openEx=()=>{F.load();const c=crops(),f=fishes(),t=sum(c)+sum(f),C=DSD_GARDEN.CROPS,L=DSD_FISH.LIST;
@@ -131,13 +131,13 @@ F.upAuto=()=>{F.load();const o=[];for(let i=0;i<20;i++){const k=BK.filter(k=>B[k
 function swap(id){const v=trade(id);if(v>0)toast(`이삭 ${num(v)}개로 바꿨어요`);const y=$('gdPop').scrollTop;F.openEx();$('gdPop').scrollTop=y}
 /* 직위 안내: 지금 직위 · 다음 직위까지 남은 것 */
 const crest=(i,on)=>`<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1l10 3.500v8c0 6.500-4.500 10.500-10 12.500C6.500 23 2 19 2 12.500v-8z" fill="${on?RANK[i][1]:'#2a3350'}" stroke="${on?'#fff3d0':'#4a5472'}" stroke-width="1.200"/>${i>3?`<path d="M6.500 15.500l-1-7 3.500 3 3-4.500 3 4.500 3.500-3-1 7z" fill="${on?'#fff3d0':'#4a5472'}"/>`:Array.from({length:i},(_,k)=>`<circle cx="${12+(k-(i-1)/2)*5}" cy="12.500" r="1.900" fill="${on?'#1d2740':'#4a5472'}"/>`).join('')}</svg>`;
-const rankCard=()=>{const r=F.rank(),nx=RANK[r],dn=BK.filter(k=>S.up[k]>r).length;return`<div class="rkc"><div class="rkn"><b style="color:${RANK[r-1][1]}">${RANK[r-1][0]}</b><span>${nx?`건물 5개가 모두 ${r+1}단계가 되면 <b>${nx[0]}</b> · ${dn}/5${nx[2]?' · 망토 선물':''}`:'가장 높은 직위예요'}</span></div><div class="rkl">${RANK.map((q,i)=>`<i class="${i===r-1?'me':''}">${crest(i,i<r)}${q[0]}</i>`).join('')}</div></div>`};
-/* 직위가 오르면 알려 주고, 백작부터 망토를 줘요 */
+const rankCard=()=>{const r=F.rank(),nx=RANK[r],dn=BK.filter(k=>S.up[k]>r).length;return`<div class="rkc"><div class="rkn"><b style="color:${RANK[r-1][1]}">${RANK[r-1][0]}</b><span>${nx?`건물 5개가 모두 ${r+1}단계가 되면 <b>${nx[0]}</b> · ${dn}/5${nx[2]?' · 바닥후광 선물':''}`:'가장 높은 직위예요'}</span></div><div class="rkl">${RANK.map((q,i)=>`<i class="${i===r-1?'me':''}">${crest(i,i<r)}${q[0]}</i>`).join('')}</div></div>`};
+/* 직위가 오르면 알려 주고, 백작부터 바닥후광을 줘요 */
 F.capes=()=>{if(!window.DSD||window.DSD_ALL)return;const r=F.rank(),s=DSD.accState();let ch=0;RANK.slice(0,r).forEach(q=>{if(q[2]&&!s.own.includes(q[2])){s.own.push(q[2]);ch=1}});if(ch)DSD.saveAcc(s)};
-F.capePic=id=>{const sc=new X.T.Scene(),L=DSD.makeLamb(sc,DSD.me().wool,true);DSD.applyAcc(L,{body:id});L.lab.visible=L.bub.visible=L.glow.visible=L.sh.visible=false;sc.remove(L.g);L.g.rotation.y=2.55;const D=id==='capeduke'?8.6:6.6;return X.Y.shoot(L.g,[0,D*.4,D],[id==='capeduke'?-.35:-.15,.72,.2],400,320)};
+F.capePic=id=>{const sc=new X.T.Scene(),L=DSD.makeLamb(sc,DSD.me().wool,true);DSD.applyAcc(L,{set:'',aura:id});L.lab.visible=L.bub.visible=L.glow.visible=L.sh.visible=false;L.aura.tick(.6);sc.remove(L.g);L.g.rotation.y=.5;return X.Y.shoot(L.g,[0,4.4,7],[0,.62,0],400,320)};
 F.announce=()=>{F.load();const r=F.rank();F.capes();if(r<=Math.max(1,S.rk))return false;S.rk=r;store();const q=RANK[r-1];let im='';if(q[2])try{im=F.capePic(q[2])}catch(e){}
- ui().open({k:'rank'},ui().head('직위가 올랐어요')+`<div class="rku"><div class="rkb">${crest(r-1,1)}</div><b style="color:${q[1]}">${q[0]}</b><p>${r>1?`건물 다섯 개를 모두 ${r}단계로 가꿨어요.`:''}${RANK[r]?` 다음 직위는 ${RANK[r][0]}이에요.`:' 가장 높은 직위예요.'}</p>${im?`<img alt="${q[0]} 망토" src="${im}"><p><b>${DSD.ACC[q[2]].n}</b>를 받았어요</p>`:''}</div><div class="gdr">${q[2]?'<button type="button" class="pri" id="rkW">망토 입기</button>':''}<button type="button" id="rkO">확인</button></div>`);
- $('rkO').onclick=()=>DSD_GARDEN.close();if($('rkW'))$('rkW').onclick=()=>{const s=DSD.accState();s.wear.body=q[2];DSD.saveAcc(s);DSD_GARDEN.close();toast(DSD.ACC[q[2]].n+'를 입었어요')};return true};
+ ui().open({k:'rank'},ui().head('직위가 올랐어요')+`<div class="rku"><div class="rkb">${crest(r-1,1)}</div><b style="color:${q[1]}">${q[0]}</b><p>${r>1?`건물 다섯 개를 모두 ${r}단계로 가꿨어요.`:''}${RANK[r]?` 다음 직위는 ${RANK[r][0]}이에요.`:' 가장 높은 직위예요.'}</p>${im?`<img alt="${q[0]} 바닥후광" src="${im}"><p><b>${DSD.AURAS[q[2]].n}</b>을 받았어요</p>`:''}</div><div class="gdr">${q[2]?'<button type="button" class="pri" id="rkW">후광 켜기</button>':''}<button type="button" id="rkO">확인</button></div>`);
+ $('rkO').onclick=()=>DSD_GARDEN.close();if($('rkW'))$('rkW').onclick=()=>{const s=DSD.accState();s.wear.aura=q[2];DSD.saveAcc(s);DSD_GARDEN.close();toast(DSD.AURAS[q[2]].n+'을 켰어요')};return true};
 F.openUps=()=>{F.load();const g=F.gold();ui().open({k:'gold'},ui().head('이삭')+tabs('up')+rankCard()+wallet()+`<div class="gdl up">${BK.map(k=>{const l=S.up[k],c=B[k].cost[l-1];return`<button type="button" class="gdz${c&&g>=c?' ok':''}" data-b="${k}"><img alt="" src="${F.pic(k,l)}"><span>${B[k].n} ${l}단계<small>${B[k].t(B[k].v[l-1])}</small></span><em>${c?WH+num(c):'최고'}</em></button>`}).join('')}</div>`+(window.DSD_ALL?'<div class="gdr"><button type="button" class="sm" id="gdAdm">관리자: 이삭 500,000 받기</button></div>':''));
  const pop=$('gdPop');bind(pop);pop.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>F.openB(b.dataset.b));if($('gdAdm'))$('gdAdm').onclick=()=>{F.load();S.g+=5e5;store();F.openUps()}};
 F.openB=k=>{F.load();const l=S.up[k],q=B[k],c=q.cost[l-1],g=F.gold(),fig=(n,x)=>`<figure class="${x}"><img alt="" src="${F.pic(k,n)}"><figcaption>${n}단계<small>${q.t(q.v[n-1])}</small></figcaption></figure>`;
