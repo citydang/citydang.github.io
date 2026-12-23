@@ -8,14 +8,13 @@ const get=(k,d)=>{try{const v=localStorage.getItem('chapel.'+k);return v==null?d
 const put=(k,v)=>{try{localStorage.setItem('chapel.'+k,JSON.stringify(v));return true}catch(e){return false}};
 const S=window.DSD_SAVE={on:false};
 let prov={kakao:false,google:false},ses=null,ready=false,busy=false,queue=false,last='',lastPush=0,failed=false;
-const toast=s=>window.DSD&&DSD.toast(s),/* 개인정보처리방침에 미리 알린 날부터 열려요. 그 전에는 관리자와 시험용 주소(?linktest)로 연 기기만 볼 수 있어요 */
- OPEN='2026-12-30',TST=(()=>{try{if(/[?&]linktest\b/.test(location.search))localStorage.setItem('dsd.linktest','1');return localStorage.getItem('dsd.linktest')==='1'}catch(e){return false}})(),live=()=>!!window.DSD_ALL||TST||new Date(Date.now()+9*3600e3).toISOString().slice(0,10)>=OPEN,can=()=>live()&&(prov.kakao||(prov.google&&!window.DSD_INAPP));
+const toast=s=>window.DSD&&DSD.toast(s),can=()=>(prov.kakao||(prov.google&&!window.DSD_INAPP));
 /* ---------- 닉네임: 한글만 1~4글자 또는 영어만 1~8글자. 서버도 같은 규칙으로 한 번 더 확인해요 ---------- */
 const NRE=/^(?:[가-힣]{1,4}|[A-Za-z]{1,8})$/,PRE=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
-const N=window.DSD_NICK={me:'',pub:'',ok:v=>NRE.test(String(v||''))},NM=new Map();let want=new Set(),nt=0;
+const N=window.DSD_NICK={me:'',pub:'',up:false,ok:v=>NRE.test(String(v||''))},NM=new Map();let want=new Set(),nt=0;
 /* 다른 사람의 이름은 그 사람이 보낸 글자를 믿지 않고, 서버에 등록된 닉네임만 받아 와서 보여 줘요 */
 N.of=u=>{if(!PRE.test(u||''))return'';const c=NM.get(u);if(!c||Date.now()-c.t>3e5){NM.set(u,{n:c?c.n:'',t:Date.now()});want.add(u);clearTimeout(nt);nt=setTimeout(async()=>{const l=[...want].slice(0,60);want=new Set();if(NM.size>600)NM.clear();try{const {data}=await DSD_DB.rpc('nick_of',{p_pub:l});(Array.isArray(data)?data:[]).forEach(q=>{if(PRE.test(q.pub)&&N.ok(q.nick))NM.set(q.pub,{n:q.nick,t:Date.now()})})}catch(e){}},400)}return c?c.n:''};
-N.load=async()=>{try{const {data}=await DSD_DB.rpc('nick_mine'),q=Array.isArray(data)?data[0]:null;N.me=q&&N.ok(q.nick)?q.nick:'';N.pub=q&&PRE.test(q.pub)?q.pub:'';if(window.DSD&&DSD.pres)DSD.pres()}catch(e){}};
+N.load=async()=>{try{const {data,error}=await DSD_DB.rpc('nick_mine'),q=Array.isArray(data)?data[0]:null;if(!error)N.up=true;N.me=q&&N.ok(q.nick)?q.nick:'';N.pub=q&&PRE.test(q.pub)?q.pub:'';if(window.DSD&&DSD.pres)DSD.pres()}catch(e){}};
 N.set=async v=>{if(!N.ok(v))return'BAD';try{const {data,error}=await DSD_DB.rpc('nick_set',{p_nick:v});if(error)return'ERR';if(data==='OK'){await N.load();if(window.DSD_RANK&&DSD_RANK.link)DSD_RANK.link()}return data}catch(e){return'ERR'}};
 
 /* ---------- 기록 모으기 · 합치기 ---------- */
@@ -53,7 +52,7 @@ setInterval(()=>tick(false),4000);document.addEventListener('visibilitychange',(
 /* ---------- 로그인 ---------- */
 async function login(p){put('back',{sc:window.DSD&&DSD.me().sc,t:Date.now()});const {error}=await DSD_DB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});if(error)toast('연결하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
 function setSes(s){const was=!!ses,old=ses&&ses.user.id;ses=s||null;S.on=!!ses;if(ses&&(!was||old!==ses.user.id)){ready=false;const b=get('back',null);
-  N.load().then(()=>{if(window.DSD_RANK&&DSD_RANK.link)DSD_RANK.link()});run().then(()=>{if(b&&Date.now()-b.t<6e5){try{localStorage.removeItem('chapel.back')}catch(e){}back(b.sc);toast(failed?'계정은 연결됐어요. 기록은 잠시 뒤 다시 저장할게요':'계정을 연동했어요. 이제 자동으로 저장돼요');if(!N.me)setTimeout(()=>{if(ses&&!N.me&&pop.hidden)S.nick(true)},1800)}})}
+  N.load().then(()=>{if(window.DSD_RANK&&DSD_RANK.link)DSD_RANK.link()});run().then(()=>{if(b&&Date.now()-b.t<6e5){try{localStorage.removeItem('chapel.back')}catch(e){}back(b.sc);toast(failed?'계정은 연결됐어요. 기록은 잠시 뒤 다시 저장할게요':'계정을 연동했어요. 이제 자동으로 저장돼요');if(!N.me)setTimeout(()=>{if(ses&&N.up&&!N.me&&pop.hidden)S.nick(true)},1800)}})}
  if(!ses){ready=false;if(N.pub){N.me=N.pub='';if(window.DSD&&DSD.pres)DSD.pres()}}S.btn()}
 /* 로그인하고 돌아오면 있던 곳으로 */
 function back(sc){const e=$('enter');if(!$('gate').hidden&&e)e.click();{if(sc&&sc!=='p'){const b=document.querySelector(`[data-go="${sc}"]`);if(b)setTimeout(()=>b.click(),500)}}}
@@ -61,6 +60,8 @@ async function boot(){const db=window.DSD_DB;if(!db)return;
  const q=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));if(q.get('error')){try{localStorage.removeItem('chapel.back')}catch(e){}history.replaceState(null,'',location.pathname);setTimeout(()=>toast('저장 연결을 취소했어요'),900)}
  db.auth.onAuthStateChange((e,s)=>setTimeout(()=>setSes(s),0));
  try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/auth/v1/settings',{headers:{apikey:cfg.supabaseKey}}),d=await r.json();prov={kakao:!!d.external.kakao,google:!!d.external.google}}catch(e){}
+ /* 닉네임 서버 표가 준비된 뒤에만 닉네임 안내를 보여요 */
+ try{const {error}=await db.rpc('nick_of',{p_pub:[]});if(!error)N.up=true}catch(e){}
  S.btn()}
 
 /* ---------- 안내 창과 버튼 ---------- */
@@ -75,9 +76,9 @@ const close=()=>{pop.hidden=true;S.btn()};pop.onclick=e=>{if(e.target===pop)clos
 const add=(box,t,c,f)=>{const b=document.createElement('button');b.type='button';b.className=c;b.textContent=t;b.onclick=f;box.append(b);return b};
 S.open=()=>{const w=document.createElement('div');pop.innerHTML='';pop.append(w);
  if(ses){const u=ses.user,p=(u.app_metadata||{}).provider;w.innerHTML=`<h3>${N.me?N.me+' 님':'내 계정'}</h3><p>${p==='kakao'?'카카오 계정에':p==='google'?'구글 계정에':'로그인한 계정에'} 자동으로 저장되고 있어요. 다른 휴대폰에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`;
-  add(w,N.me?'닉네임 바꾸기':'닉네임 정하기','ok',()=>S.nick());add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
+if(N.up)add(w,N.me?'닉네임 바꾸기':'닉네임 정하기','ok',()=>S.nick());add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
   let sure=false;const d=add(w,'저장 기록과 계정 삭제','no',async()=>{if(!sure){sure=true;d.textContent='정말 삭제할까요? 되돌릴 수 없어요';return}const {error}=await DSD_DB.rpc('save_leave');if(error){toast('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요');return}try{localStorage.removeItem('chapel.'+LK)}catch(e){}ses=null;S.on=false;await DSD_DB.auth.signOut({scope:'local'});close();toast('계정에 저장된 기록을 삭제했어요')})}
- else{w.innerHTML='<h3>계정을 연동할까요?</h3><p>지금까지 모은 것은 이 브라우저에만 있어요. 연동하면 휴대폰을 바꿔도 꾸미기 셋트, 텃밭, 이삭, 낚시 도감이 그대로 이어지고, 내 양에 닉네임을 달 수 있어요.</p>';
+ else{w.innerHTML='<h3>계정을 연동할까요?</h3><p>지금까지 모은 것은 이 브라우저에만 있어요. 연동하면 휴대폰을 바꿔도 꾸미기 셋트, 텃밭, 이삭, 낚시 도감이 그대로 이어져요.'+(N.up?' 내 양에 닉네임도 달 수 있어요.':'')+'</p>';
   if(prov.kakao)add(w,'카카오로 연동하기','kk',()=>login('kakao'));if(prov.google&&!window.DSD_INAPP)add(w,'구글로 연동하기','gg',()=>login('google'));add(w,'나중에 할게요','no',close);
   const s=document.createElement('small');s.innerHTML=(prov.google&&window.DSD_INAPP?'구글 연동은 인터넷 브라우저로 열었을 때 할 수 있어요.<br>':'')+'만 14세 이상만 연동할 수 있어요. 연동하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.';w.append(s)}
  pop.hidden=false};
@@ -93,6 +94,6 @@ const free=()=>pop.hidden&&!(window.DSD_FISH&&DSD_FISH.on)&&(!$('gdPop')||$('gdP
 setInterval(()=>{if(!queue||!free())return;queue=false;if(!ses&&can())S.open()},700);
 /* [저장하기]: 안내를 넘긴 사람에게만 보이고, 저장한 사람에게는 사라져요 */
 S.btn=()=>{const b=document.querySelector('#rail [data-a="save"]');if(!b)return;const show=!ses&&can()&&Object.keys(obj(get('ask',{}))).length>0&&DSD.me().sc==='p';b.hidden=!show;document.body.classList.toggle('svon',show)};
-S.row=box=>{if(!ses&&!can())return;const b=add(box,'','svrow'+(ses?' me':''),S.open),t=document.createElement('span');t.textContent=ses?(N.me?N.me+' 님 · 내 계정':'내 계정 · 닉네임'):'저장하기 (계정 연동)';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500"/><path d="M12 20v-7M9.200 15.500L12 12.700l2.800 2.800"/></svg>';b.append(t)};
+S.row=box=>{if(!ses&&!can())return;const b=add(box,'','svrow'+(ses?' me':''),S.open),t=document.createElement('span');t.textContent=ses?(N.me?N.me+' 님 · 내 계정':N.up?'내 계정 · 닉네임':'내 계정'):'저장하기 (계정 연동)';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500"/><path d="M12 20v-7M9.200 15.500L12 12.700l2.800 2.800"/></svg>';b.append(t)};
 boot();
 })();
