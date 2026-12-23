@@ -378,7 +378,8 @@ const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
 const QL=[[2,1],[1.5,2],[1.25,3],[1,4],[.8,6]],touchDev=navigator.maxTouchPoints>0;
 let qi=clamp(LS.get('gq',touchDev?1:0)|0,touchDev?1:0,QL.length-1);
 const setQ=i=>{qi=i;renderer.setPixelRatio(Math.min(QL[i][0],window.devicePixelRatio||1))};setQ(qi);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+/* 그림자는 쓰지 않아요. 양 발밑의 옅은 둥근 그림자만 따로 그려요 (footTex) */
+renderer.shadowMap.enabled=false;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 let qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
 function tuneQ(ms,now){
@@ -931,6 +932,7 @@ function makeFun(R,kind){B=R;const S=R.scene,isG=kind==='g',W=9,D=8,H=5.8,anims=
  R.cam={target:new T.Vector3(0,1.2,2),az:0,el:.42,rad:9.5,radBase:9.5,follow:true,box:{x:W-.6,y:H-.6,zmin:-D+.4,zmax:D-.4}};
  R.walk=(x,z)=>[clamp(x,-W+2.6,W-2.6),clamp(z,-D+3.3,D-.8)];R.spawn={x:0,z:D-.8,r:Math.PI};
 }
+const footTex=canvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);const g=x.createRadialGradient(64,64,6,64,64,62);g.addColorStop(0,'rgba(30,22,16,.62)');g.addColorStop(.45,'rgba(30,22,16,.42)');g.addColorStop(1,'rgba(30,22,16,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}),footG=new T.PlaneGeometry(1.5,1.75).rotateX(-Math.PI/2),footM=new T.MeshBasicMaterial({map:footTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-10,polygonOffsetUnits:-10});
 function makeLamb(scene,wool,isMe){
  const w=WOOL[wool]||WOOL.white;B={scene,hits:[]};
  const g=new T.Group(),body=new T.Group(),head=new T.Group();g.add(body);
@@ -948,8 +950,9 @@ function makeLamb(scene,wool,isMe){
  const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:'#ffd27a',transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));glow.scale.set(2.4,2.4,1);glow.position.y=.9;g.add(glow);
  const lab=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));lab.scale.set(1.9,.475,1);lab.position.y=1.75;lab.renderOrder=10;g.add(lab);
  const bub=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));bub.scale.set(2.2,.69,1);bub.position.y=2.4;bub.renderOrder=11;bub.visible=false;g.add(bub);
+ const sh=new T.Mesh(footG,footM);sh.position.y=.06;sh.renderOrder=2;g.add(sh);
  g.scale.setScalar(1.2);scene.add(g);
- return{g,body,head,legs,eyes,glow,lab,bub,bubUntil:0,scene,wool,isMe,labText:'',x:0,y:0,z:0,r:Math.PI,ph:Math.random()*6,sayN:-1,emo:-1};
+ return{g,sh,body,head,legs,eyes,glow,lab,bub,bubUntil:0,scene,wool,isMe,labText:'',x:0,y:0,z:0,r:Math.PI,ph:Math.random()*6,sayN:-1,emo:-1};
 }
 function setLabel(L,text){if(L.labText===text)return;L.labText=text;if(L.lab.material.map)L.lab.material.map.dispose();L.lab.material.map=labelTex(text,L.isMe);L.lab.material.needsUpdate=true}
 function showBubble(L,text){if(L.bub.material.map)L.bub.material.map.dispose();L.bub.material.map=bubbleTex(text);L.bub.material.needsUpdate=true;L.bub.visible=true;L.bubUntil=performance.now()+5000}
