@@ -27,7 +27,7 @@ function merge(a,b){a=obj(a);b=obj(b);const o={v:1},A=obj(a.acc),B=obj(b.acc),wa
   o.garden={p:Array.from({length:Math.max(px.length,py.length)},(_,i)=>{const m=px[i],n=py[i];return m&&n?((+n.w||0)>(+m.w||0)?n:m):m||n||null}),h}}
  if(a.fish||b.fish){const x=obj(obj(a.fish).s),y=obj(obj(b.fish).s),s={};Object.keys({...x,...y}).forEach(k=>{const m=obj(x[k]),n=obj(y[k]);s[k]={n:Math.max(m.n|0,n.n|0),cm:Math.max(+m.cm||0,+n.cm||0),k:Math.max(m.k==null?m.n|0:m.k|0,n.k==null?n.n|0:n.k|0)}});o.fish={s}}
  if(a.mgr||b.mgr){const x=obj(a.mgr),y=obj(b.mgr);o.mgr=x.o||!y.o?{...y,...x}:{...x,...y}}
- if(a.rk||b.rk)o.rk=a.rk||b.rk;if(a.boat||b.boat)o.boat=a.boat||b.boat;if(a.camp||b.camp)o.camp={...obj(b.camp),...obj(a.camp),n:Math.max(obj(a.camp).n|0,obj(b.camp).n|0)};
+ if(a.rk||b.rk)o.rk=a.rk||b.rk;if(a.boat||b.boat)o.boat=a.boat||b.boat;if(a.camp||b.camp)o.camp={...obj(b.camp),...obj(a.camp),n:Math.max(obj(a.camp).n|0,obj(b.camp).n|0),own:[...new Set([...arr(obj(a.camp).own),...arr(obj(b.camp).own)])],set:{...obj(obj(b.camp).set),...obj(obj(a.camp).set)}};
  if((a.farm||b.farm)&&window.DSD_FARM)o.farm=DSD_FARM.merge(a.farm,b.farm);
  return o}
 S._t={merge,snap};
