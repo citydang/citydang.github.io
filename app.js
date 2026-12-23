@@ -376,7 +376,9 @@ const cv=$('scene');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
 /* 기기에 맞는 화질: 휴대폰은 1.5배로 시작하고, 계속 느리면 한 단계씩 낮춰요. 맞춘 단계는 기억해요 */
 const QL=[[2,1],[1.5,2],[1.25,3],[1,4],[.8,6]],touchDev=navigator.maxTouchPoints>0;
-let qi=clamp(LS.get('gq',touchDev?1:0)|0,touchDev?1:0,QL.length-1);
+/* 그림자를 없앤 뒤로는 새로 재요: 예전에 낮아진 기록(gq)은 버리고 모두 1.5배부터 (gq2) */
+try{localStorage.removeItem('chapel.gq')}catch(e){}
+let qi=clamp(LS.get('gq2',touchDev?1:0)|0,touchDev?1:0,QL.length-1);
 const setQ=i=>{qi=i;renderer.setPixelRatio(Math.min(QL[i][0],window.devicePixelRatio||1))};setQ(qi);
 /* 그림자는 쓰지 않아요. 양 발밑의 옅은 둥근 그림자만 따로 그려요 (footTex) */
 renderer.shadowMap.enabled=false;
@@ -385,7 +387,7 @@ let qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
 function tuneQ(ms,now){
  if(document.hidden||ms>400||now<qWait||(window.DSD_REC&&DSD_REC.size)){qN=qT=0;return}
  qT+=ms;if(++qN<45&&qT<1500)return;const a=qT/qN;qN=qT=0;
- if(a>30){if(++qBad>=2&&qi<QL.length-1){qBad=0;setQ(qi+1);LS.set('gq',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
+ if(a>30){if(++qBad>=2&&qi<QL.length-1){qBad=0;setQ(qi+1);LS.set('gq2',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
 const cam=new T.PerspectiveCamera(55,1.6,.3,400);
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o||{}));
