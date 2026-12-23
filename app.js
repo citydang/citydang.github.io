@@ -623,7 +623,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
   shop(1,'claw','소품 뽑기','셋트 뽑기 · 다트 · 농구','#4fd8ff',(x,w,h)=>{x.fillStyle='#16202e';x.fillRect(0,0,w,h);[110,320,530].forEach((cx,i)=>{x.fillStyle=['#ff6fae','#f2c46d','#7fe0a8'][i];x.fillRect(cx-85,30,170,250);x.fillStyle='rgba(200,235,255,.55)';x.fillRect(cx-70,50,140,140);
    x.strokeStyle='#d8dde3';x.lineWidth=3;x.beginPath();x.moveTo(cx,52);x.lineTo(cx,100);x.stroke();x.beginPath();x.moveTo(cx-14,116);x.lineTo(cx,100);x.lineTo(cx+14,116);x.stroke();
    for(let k=0;k<7;k++){x.fillStyle=['#e0453a','#f6f2ea','#2f6b8f','#e0b040','#c9a6ff'][k%5];x.beginPath();x.arc(cx-55+k*18,172-(k%2)*8,11,0,7);x.fill()}x.fillStyle='#1d1f23';x.fillRect(cx-40,210,80,40)})});
-  shop(-1,'fishs','낚시전문점','물고기 도감 · 바다낚시 준비 중','#4fd8ff',(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1f5f7a');g.addColorStop(1,'#12384a');x.fillStyle=g;x.fillRect(0,0,w,h);[40,85,130].forEach((X,i)=>{x.strokeStyle=['#ffd98a','#ff8a7a','#bfe8ff'][i];x.lineWidth=6;x.beginPath();x.moveTo(X,h-10);x.lineTo(X+34,28);x.stroke();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.beginPath();x.moveTo(X+34,28);x.lineTo(X+50,150);x.stroke()});
+  shop(-1,'fishs','낚시전문점','명예의 전당 · 바다낚시 준비 중','#4fd8ff',(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1f5f7a');g.addColorStop(1,'#12384a');x.fillStyle=g;x.fillRect(0,0,w,h);[40,85,130].forEach((X,i)=>{x.strokeStyle=['#ffd98a','#ff8a7a','#bfe8ff'][i];x.lineWidth=6;x.beginPath();x.moveTo(X,h-10);x.lineTo(X+34,28);x.stroke();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.beginPath();x.moveTo(X+34,28);x.lineTo(X+50,150);x.stroke()});
    x.fillStyle='#8fd6ea';x.fillRect(215,70,230,165);x.fillStyle='#3f8fb0';x.fillRect(215,95,230,140);[[270,140,'#ff9a4a',1],[380,120,'#ffd23f',-1],[340,195,'#ff6f8f',1]].forEach(([X,Y,c,d])=>{x.save();x.translate(X,Y);x.scale(d,1);x.fillStyle=c;x.beginPath();x.ellipse(0,0,28,14,0,0,7);x.fill();x.beginPath();x.moveTo(-22,0);x.lineTo(-44,-14);x.lineTo(-44,14);x.fill();x.fillStyle='#14181c';x.beginPath();x.arc(15,-3,3.5,0,7);x.fill();x.restore()});x.strokeStyle='#ffe08a';x.lineWidth=8;x.strokeRect(215,70,230,165);
    x.fillStyle='#fffaf0';x.beginPath();x.moveTo(480,205);x.lineTo(620,205);x.lineTo(596,248);x.lineTo(506,248);x.fill();x.fillStyle='#ffd98a';x.beginPath();x.moveTo(548,60);x.lineTo(548,195);x.lineTo(612,195);x.fill();x.fillStyle='#ffffff';x.beginPath();x.moveTo(540,80);x.lineTo(540,195);x.lineTo(492,195);x.fill()},58);
   /* 골목 가로등 */
@@ -1122,7 +1122,7 @@ function switchTo(sc,then){
   setRail();updCount();placeCam();pres(true);if(sc==='c'){if(!hymnOn)hymnAuto();DSD_STAT('chapel')}
   $('fade').classList.remove('on');busy=false;
   if(sc==='g')['dart','hoop'].forEach(k=>DSD_RANK.load(k));if(sc==='h')H_.refresh();
-  toast(sc==='y'?DSD_GARDEN.hello():sc==='c'?'예배당에 들어왔어요. 의자를 누르면 앉아요':sc==='r'||sc==='s'?DSD_ROOMS.names[sc]+'이에요. 부스를 누르면 후원 안내를 볼 수 있어요':sc==='g'?'뽑기방이에요. 왼쪽은 다트, 오른쪽은 농구예요':sc==='h'?'낚시전문점이에요. 왼쪽은 도감, 오른쪽은 배 고르기예요':sc==='f'?'사진관이에요. 부스를 누르면 촬영해요':'만남의 광장이에요. 벤치에 앉거나 인사해 보세요');
+  toast(sc==='y'?DSD_GARDEN.hello():sc==='c'?'예배당에 들어왔어요. 의자를 누르면 앉아요':sc==='r'||sc==='s'?DSD_ROOMS.names[sc]+'이에요. 부스를 누르면 후원 안내를 볼 수 있어요':sc==='g'?'뽑기방이에요. 왼쪽은 다트, 오른쪽은 농구예요':sc==='h'?'낚시전문점이에요. 왼쪽은 명예의 전당, 오른쪽은 배 고르기예요':sc==='f'?'사진관이에요. 부스를 누르면 촬영해요':'만남의 광장이에요. 벤치에 앉거나 인사해 보세요');
   if(then)setTimeout(then,500);
  },480);
 }

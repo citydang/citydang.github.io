@@ -20,7 +20,7 @@ const $=i=>document.getElementById(i),C={x:-17,z:28,r:7},STAND=[-13.6,35.6];
 const FI=window.DSD_FISH={LIST,on:false,STAND,C};
 const K='chapel.fish';
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}const o=d&&typeof d.s==='object'&&d.s?d.s:{},s={};LIST.forEach((_,i)=>{const q=o[i];if(q&&q.n>0)s[i]={n:q.n|0,cm:+q.cm||0,k:q.k==null?q.n|0:q.k|0}});return{s}}
-const store=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+const store=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}if(window.DSD_RANK)DSD_RANK.fishSoon()};
 const pick=()=>Math.floor(Math.random()*LIST.length); /* 50종 모두 같은 확률 */
 /* 매니저가 낚은 물고기 n마리를 도감과 어망에 넣기 */
 FI.addMany=n=>{if(n<1)return 0;const d=load();let nw=0;for(let q=0;q<n;q++){const i=pick(),a=LIST[i][6],b=LIST[i][7],cm=Math.round((a+Math.random()*(b-a))*10)/10,o=d.s[i];if(!o)nw++;d.s[i]={n:(o?o.n:0)+1,cm:Math.max(cm,o?o.cm:0),k:(o?o.k:0)+1}}store(d);return nw};
