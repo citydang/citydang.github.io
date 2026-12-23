@@ -3,9 +3,10 @@
 (()=>{
 const F=window.DSD_FARM={},$=i=>document.getElementById(i);
 /* 한 개를 바꿀 때 받는 이삭 (오래 자랄수록 많이) */
-const PRICE=F.PRICE={sprout:1,lettuce:6,carrot:12,potato:17,corn:22,pumpkin:34,tulip:9,lavender:12,sunflower:22,rose:22,paprika:12,berry:17,tomato:22,melon:34,apple:12,citrus:17,peach:22,egg:4,duckegg:5,milk:8,clover:12};
-const fishPrice=F.fishPrice=i=>2+Math.round(DSD_FISH.LIST[i][7]/20);
-/* 건물: 1단계에서 시작해 7단계까지. 매니저에게 모두 맡기면 여섯 달쯤에 전부 7단계가 되도록 맞췄어요
+const PRICE0={sprout:1,lettuce:6,carrot:12,potato:17,corn:22,pumpkin:34,tulip:9,lavender:12,sunflower:22,rose:22,paprika:12,berry:17,tomato:22,melon:34,apple:12,citrus:17,peach:22,egg:4,duckegg:5,milk:8,clover:12},PRICE=F.PRICE={};Object.keys(PRICE0).forEach(k=>PRICE[k]=PRICE0[k]*2);
+const fishPrice0=i=>2+Math.round(DSD_FISH.LIST[i][7]/20),fishPrice=F.fishPrice=i=>fishPrice0(i)*10;
+/* 2026-12-24: 수확물 2배, 물고기 10배. 그전에 바꾼 개수(b)는 예전 값 그대로 계산해서 가진 이삭이 달라지지 않아요 */
+/* 건물: 1단계에서 시작해 7단계까지. 처음 값으로는 매니저에게 모두 맡기면 여섯 달쯤 걸렸고, 이삭 값을 올린 뒤로는 더 빨라요
    cost는 다음 단계로 올리는 데 드는 이삭 = 전체 × 건물 몫 × 단계 몫 */
 const TOTAL=F.TOTAL=705000,SH=[.014,.04,.09,.17,.276,.41],WT={house:.23,mill:.2,barn:.2,well:.17,farm:.2},cost=k=>SH.map(q=>Math.round(TOTAL*WT[k]*q/100)*100);
 const B=F.B={
@@ -25,13 +26,14 @@ let S=null;
 /* pd 업그레이드와 옷에 쓴 이삭 · rk 알려 준 직위 · x 바꾼 작물 수 · fx 바꾼 물고기 수 · up 건물 단계 · g 선물로 받은 이삭 · gd 선물 받은 날 · fd 오늘 담은 물고기 */
 F.load=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}d=d&&typeof d==='object'?d:{};const x={},fx={},up={};Object.keys(PRICE).forEach(k=>{const n=int((d.x||{})[k]);if(n)x[k]=n});Object.keys(d.fx||{}).forEach(k=>{const n=int(d.fx[k]);if(n&&+k<DSD_FISH.LIST.length)fx[k]=n});BK.forEach(k=>up[k]=Math.min(MAX,Math.max(1,int((d.up||{})[k])||1)));
  const pd=d.pd==null?BK.reduce((q,k)=>q+OLD[k].slice(0,up[k]-1).reduce((a,b)=>a+b,0),0):int(d.pd);
- return S={x,fx,up,pd,rk:int(d.rk),g:int(d.g),gd:String(d.gd||''),fd:d.fd&&d.fd.d===day()?{d:d.fd.d,n:int(d.fd.n)}:{d:day(),n:0}}};
+ const ob=d.b&&typeof d.b==='object'?d.b:{x,fx},cut=(o,n)=>{const r={};Object.keys(n).forEach(k=>{const v=Math.min(n[k],int((o||{})[k]));if(v)r[k]=v});return r};
+ return S={x,fx,b:{x:cut(ob.x,x),fx:cut(ob.fx,fx)},up,pd,rk:int(d.rk),g:int(d.g),gd:String(d.gd||''),fd:d.fd&&d.fd.d===day()?{d:d.fd.d,n:int(d.fd.n)}:{d:day(),n:0}}};
 const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}chip()};
 F.lv=k=>(S||F.load()).up[k];const val=F.val=k=>B[k].v[F.lv(k)-1];
 F.speed=()=>1-val('mill')/100;F.wet=()=>val('well')*36e5;F.gift=()=>val('farm');
 const spent=()=>S.pd;
 F.rank=()=>{if(!S)F.load();return Math.min(...BK.map(k=>S.up[k]))};
-F.gold=()=>{if(!S)F.load();return Math.max(0,S.g+Object.keys(S.x).reduce((s,k)=>s+S.x[k]*PRICE[k],0)+Object.keys(S.fx).reduce((s,k)=>s+S.fx[k]*fishPrice(+k),0)-spent())};
+F.gold=()=>{if(!S)F.load();return Math.max(0,S.g+Object.keys(S.x).reduce((s,k)=>s+S.x[k]*PRICE[k]-(S.b.x[k]|0)*(PRICE[k]-PRICE0[k]),0)+Object.keys(S.fx).reduce((s,k)=>s+S.fx[k]*fishPrice(+k)-(S.b.fx[k]|0)*(fishPrice(+k)-fishPrice0(+k)),0)-spent())};
 /* 아직 바꾸지 않은 것 */
 const crops=()=>{const h=DSD_GARDEN._t.load().h;return Object.keys(PRICE).map(k=>({k,n:Math.max(0,(h[k]|0)-(S.x[k]|0)),p:PRICE[k]})).filter(q=>q.n)};
 const fishes=()=>{const s=DSD_FISH._t.load().s;return Object.keys(s).map(i=>({i:+i,n:Math.max(0,s[i].k-(S.fx[i]|0)),p:fishPrice(+i)})).filter(q=>q.n)};
@@ -146,5 +148,5 @@ F.openB=k=>{F.load();const l=S.up[k],q=B[k],c=q.cost[l-1],g=F.gold(),fig=(n,x)=>
  ui().open({k:'bld',b:k},ui().head(q.n+' '+l+'단계')+wallet()+`<div class="gdu${c?'':' one'}">${fig(l,'')}${c?fig(l+1,'nx'):''}</div>`+(c?`<button type="button" class="gdall" id="gdBuy"${g>=c?'':' disabled'}>${g>=c?`이삭 ${num(c)}개로 올리기`:`이삭 ${num(c-g)}개가 더 필요해요`}</button>`:'<p>가장 높은 단계예요. 정성껏 돌봐 주셔서 고마워요.</p>')+`<div class="gdr"><button type="button" id="gdBx">교환하러 가기</button><button type="button" id="gdBu">모든 건물 보기</button></div>`);
  $('gdBx').onclick=F.openEx;$('gdBu').onclick=F.openUps;if($('gdBuy'))$('gdBuy').onclick=()=>{F.load();const n=S.up[k],z=q.cost[n-1];if(!z||F.gold()<z){F.openB(k);return}S.pd+=z;S.up[k]=n+1;store();raise(k);F.pop[k]=1;DSD_GARDEN.close();DSD_GARDEN.Y.sync();if(DSD_GARDEN.fx)for(let i=0;i<4;i++)DSD_GARDEN.fx(POS[k][0]+(i-1.5)*2,2+i%2*2,POS[k][1]+2,8);toast(`${q.n}이 ${n+1}단계가 됐어요`.replace(/(차|고|집|물|장)이/,(m,w)=>w+('차고'.includes(w)?'가':'이')));if(window.DSD_SAVE)DSD_SAVE.got('up');setTimeout(()=>F.announce(),900)}};
 /* 저장 계정에서 두 기기 기록 합치기 */
-F.merge=(a,b)=>{const o=v=>v&&typeof v==='object'?v:{},mx=(x,y)=>{x=o(x);y=o(y);const r={};Object.keys({...x,...y}).forEach(k=>r[k]=Math.max(int(x[k]),int(y[k])));return r};a=o(a);b=o(b);const n=int(a.g)>=int(b.g)?a:b,fa=o(a.fd),fb=o(b.fd);return{x:mx(a.x,b.x),fx:mx(a.fx,b.fx),up:mx(a.up,b.up),...(a.pd==null&&b.pd==null?{}:{pd:Math.max(int(a.pd),int(b.pd))}),rk:Math.max(int(a.rk),int(b.rk)),g:int(n.g),gd:String(n.gd||''),fd:fa.d===fb.d?{d:fa.d||'',n:Math.max(int(fa.n),int(fb.n))}:fa.d?fa:fb}};
+F.merge=(a,b)=>{const o=v=>v&&typeof v==='object'?v:{},mx=(x,y)=>{x=o(x);y=o(y);const r={};Object.keys({...x,...y}).forEach(k=>r[k]=Math.max(int(x[k]),int(y[k])));return r};a=o(a);b=o(b);const n=int(a.g)>=int(b.g)?a:b,fa=o(a.fd),fb=o(b.fd);const ba=a.b||{x:a.x,fx:a.fx},bb=b.b||{x:b.x,fx:b.fx};return{x:mx(a.x,b.x),fx:mx(a.fx,b.fx),b:{x:mx(ba.x,bb.x),fx:mx(ba.fx,bb.fx)},up:mx(a.up,b.up),...(a.pd==null&&b.pd==null?{}:{pd:Math.max(int(a.pd),int(b.pd))}),rk:Math.max(int(a.rk),int(b.rk)),g:int(n.g),gd:String(n.gd||''),fd:fa.d===fb.d?{d:fa.d||'',n:Math.max(int(fa.n),int(fb.n))}:fa.d?fa:fb}};
 })();
