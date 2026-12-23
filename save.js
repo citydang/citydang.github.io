@@ -48,7 +48,7 @@ function setSes(s){const was=!!ses,old=ses&&ses.user.id;ses=s||null;S.on=!!ses;i
   run().then(()=>{if(b&&Date.now()-b.t<6e5){try{localStorage.removeItem('chapel.back')}catch(e){}back(b.sc);toast(failed?'계정은 연결됐어요. 기록은 잠시 뒤 다시 저장할게요':'저장했어요. 이제 자동으로 저장돼요')}})}
  if(!ses)ready=false;S.btn()}
 /* 로그인하고 돌아오면 있던 곳으로 */
-function back(sc){const e=$('enter');if(!$('gate').hidden&&e){e.click();if(sc&&sc!=='p'){const b=document.querySelector(`[data-go="${sc}"]`);if(b)setTimeout(()=>b.click(),500)}}}
+function back(sc){const e=$('enter');if(!$('gate').hidden&&e)e.click();{if(sc&&sc!=='p'){const b=document.querySelector(`[data-go="${sc}"]`);if(b)setTimeout(()=>b.click(),500)}}}
 async function boot(){const db=window.DSD_DB;if(!db)return;
  const q=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));if(q.get('error')){try{localStorage.removeItem('chapel.back')}catch(e){}history.replaceState(null,'',location.pathname);setTimeout(()=>toast('저장 연결을 취소했어요'),900)}
  db.auth.onAuthStateChange((e,s)=>setTimeout(()=>setSes(s),0));

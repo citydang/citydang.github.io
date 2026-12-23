@@ -10,7 +10,7 @@ Z.info=n=>{const c=(CC.rooms||{})[n]||{},d=DEF[n],o={n,name:str(c.name)||d[0],su
 const fits=(x,t,max,f,w,fam)=>{do{x.font=`${w||700} ${f}px ${fam||F}`;f-=2}while(x.measureText(t).width>max&&f>16)};
 const wrap=(x,t,max)=>{const L=[];String(t).split('\n').forEach(p=>{let l='';p.split(' ').forEach(w=>{const q=l?l+' '+w:w;if(x.measureText(q).width>max&&l){L.push(l);l=w}else l=q});L.push(l)});return L};
 /* 글꼴이 늦게 오면 글자를 다시 그려요 */
-const text=(c,w,h,draw)=>{const t=c.canvasTex(w,h,draw);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{const x=t.image.getContext('2d');x.setTransform(1,0,0,1,0,0);x.shadowBlur=0;x.clearRect(0,0,w,h);draw(x,w,h);t.needsUpdate=true});return t};
+const text=(c,w,h,draw)=>{const t=c.canvasTex(w,h,draw);DSD_FONTS(()=>{const x=t.image.getContext('2d');x.setTransform(1,0,0,1,0,0);x.shadowBlur=0;x.clearRect(0,0,w,h);draw(x,w,h);t.needsUpdate=true});return t};
 const heart=(x,X,Y,s)=>{x.beginPath();x.moveTo(X,Y+s*.9);x.bezierCurveTo(X-s*1.5,Y-s*.1,X-s*.9,Y-s*1.1,X,Y-s*.35);x.bezierCurveTo(X+s*.9,Y-s*1.1,X+s*1.5,Y-s*.1,X,Y+s*.9);x.fill()};
 
 /* 간판 글: 후원 프로젝트 이름, 그 아래 (상호명) */

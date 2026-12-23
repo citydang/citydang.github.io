@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self' https://*.tosspayments.com https://*.toss.im; script-src 'self' https://js.tosspayments.com https://*.tosspayments.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.tosspayments.com; font-src 'self' data: https://fonts.gstatic.com https://*.tosspayments.com https://*.toss.im; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://wmemdrvsyaiijkukjhmx.supabase.co wss://wmemdrvsyaiijkukjhmx.supabase.co https://*.tosspayments.com https://*.toss.im; frame-src https://*.tosspayments.com https://*.toss.im; worker-src 'self' blob:; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self' https://*.tosspayments.com https://*.toss.im; script-src 'self' https://js.tosspayments.com https://*.tosspayments.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.tosspayments.com; font-src 'self' data: https://fonts.gstatic.com https://*.tosspayments.com https://*.toss.im; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://upload.wikimedia.org; worker-src 'self'; connect-src 'self' https://wmemdrvsyaiijkukjhmx.supabase.co wss://wmemdrvsyaiijkukjhmx.supabase.co https://*.tosspayments.com https://*.toss.im; frame-src https://*.tosspayments.com https://*.toss.im; worker-src 'self' blob:; manifest-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>도심당 · 도심 속 작은 힐링 공간</title>
 <meta name="description" content="텃밭, 꾸미기, 인형뽑기, 네컷사진까지. 잠시 쉬어 가는 힐링 공간이자, 홍보가 필요한 이웃을 무료로 알리는 광장">
@@ -26,9 +26,36 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1b2438">
 <meta name="claude:search" content="도심당 예배당은 PC와 모바일 가로 화면에서 즐기는 3D 온라인 가상 교회다. 도심 한가운데 광장 북쪽에 예배당, 서쪽에 카페, 동쪽에 학교·문화센터가 있고 도로에는 차가 오간다. 어린 양 캐릭터가 되어 분수와 벤치가 있는 만남의 광장에서 다른 사람과 인사하고, 대리석 기둥과 샹들리에가 있는 고급스러운 예배당 안에 들어가 기도하고 촛불을 켜고 종을 치고 오르간 찬송을 듣는다. 말씀은 저작권이 만료된 개역한글판. 온라인 절 산사와 비슷한 힐링형 가상 예배 공간.">
+<link rel="preload" as="script" href="start.js?v=1224a">
+<link rel="preload" as="script" href="lib/three.min.js?v=128">
+<link rel="preload" as="script" href="config.js">
+<link rel="preload" as="script" href="content.js?v=1224a">
+<link rel="preload" as="script" href="fish.js?v=1224a">
+<link rel="preload" as="script" href="farm.js?v=1224a">
+<link rel="preload" as="script" href="manager.js?v=1224a">
+<link rel="preload" as="script" href="garden.js?v=1224a">
+<link rel="preload" as="script" href="chapel.js?v=1224a">
+<link rel="preload" as="script" href="rooms.js?v=1224a">
+<link rel="preload" as="script" href="couture.js?v=1224a">
+<link rel="preload" as="script" href="dress.js?v=1224a">
+<link rel="preload" as="script" href="rank.js?v=1224a">
+<link rel="preload" as="script" href="fishshop.js?v=1224a">
+<link rel="preload" as="script" href="boutique.js?v=1224a">
+<link rel="preload" as="script" href="app.js?v=1224a">
+<link rel="preload" as="script" href="lib/supabase.js?v=2" fetchpriority="low">
+<link rel="preload" as="script" href="hymns.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="mural.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="bible.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="mind.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="gate.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="hold.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="adminmark.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="alley.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="arcade.js?v=1224a" fetchpriority="low">
+<link rel="preload" as="script" href="save.js?v=1224a" fetchpriority="low">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+
 <style>
 :root{color-scheme:dark;--bg:#121a2b;--panel:#1b2438;--card:#243050;--ink:#f7f2e7;--mute:#b9c0d4;--gold:#e3bd6a;--gold2:#f6d68f;--line:rgba(227,189,106,.28)}
 *{box-sizing:border-box;min-width:0}
@@ -72,12 +99,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="app">
 <div id="view">
 <canvas id="scene" aria-label="3D 가상 교회 화면. 바닥을 누르면 양이 걸어가고, 의자나 벤치를 누르면 앉아요. 끌면 화면이 돌아가요"></canvas>
-<div id="load">교회를 짓는 중이에요…</div>
+<div id="load"></div>
 <div class="hud"><h1 id="place">만남의 광장</h1><p id="here" role="status" hidden></p><p id="mine">함께한 날 <b>1</b>일</p><div class="hyr"><button type="button" id="hyBtn" aria-label="찬송가 듣기" title="찬송가 듣기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button type="button" id="hyInfo" aria-label="곡 정보 열기" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><span id="gdRank"></span><button type="button" id="gdGold"></button><a id="nowH" href="music.html" target="_blank" hidden></a></div>
 
 <style>
 #gate{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,12,22,.55);padding:12px;overflow:auto}
-#gate[hidden]{display:none}
+#gate[hidden]{display:none}#gQuick{display:none;margin:0;color:var(--gold2);font-size:17px}#gate.quick{background:none}#gate.quick .gbox{display:none}#gate.quick #gQuick{display:block}
 html,body{overscroll-behavior:none}
 /* 휴대폰: 페이지를 늘 맨 위가 아닌 곳에 두어, 아래로 끌어도 앱(카카오톡·스레드 등)이 창을 닫지 않게 해요. 화면은 고정이라 보이는 모습은 같아요 */
 html.hold{height:auto;overflow-y:scroll;scrollbar-width:none}html.hold::-webkit-scrollbar{display:none}html.hold body{height:calc(100vh + 600px);overflow:visible}
@@ -99,17 +126,17 @@ html.hold :is(#gate,.side,.side2,.bag,.res,.bbd,.mcard,#gdPop,#svPop,textarea){t
 </style>
 <div id="gate">
 <div class="gbox">
-<div><h2>도심당에 오신 걸 환영해요</h2><p style="color:var(--gold);margin-bottom:6px">이웃의 후원 소식을 전하는 작은 예배당</p><p id="gIntro">도심당은 도움이 필요한 아이들과 이웃의 이야기를 알리는 곳이에요. 작은 양이 되어 광장을 둘러보고, 예배당에서 조용히 기도하다 가세요.</p>
-<a class="gfund" id="gFund" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span><small>지금 함께하는 모금</small><b id="gfT"></b><em id="gfD"></em></span><i>보기 ›</i></a>
-<p class="gfn" id="gfN" hidden>도심당은 후원금을 받지 않아요. 모금은 카카오같이가치에서 진행돼요</p></div>
+<div><h2>도심당에 오신 걸 환영해요</h2><p id="gIntro">작은 양이 되어 광장을 천천히 돌아다녀 보세요.</p></div>
 <div>
 <label>함께할 양을 골라 주세요</label>
-<div class="wools" id="wools"></div>
+<div class="wools" id="wools"><button type="button" data-w="white" aria-pressed="true"><i style="background:#fbf7ef"></i>흰 양</button><button type="button" data-w="cream" aria-pressed="false"><i style="background:#f2deb6"></i>크림 양</button><button type="button" data-w="gray" aria-pressed="false"><i style="background:#d4dae2"></i>구름 양</button><button type="button" data-w="black" aria-pressed="false"><i style="background:#4a4344"></i>까만 양</button></div>
 <button class="go" id="enter">광장으로 들어가기</button>
 <p class="legal" id="gLegal"><a href="terms.html" target="_blank">이용약관</a> · <a href="refund.html" target="_blank">환불정책</a> · <a href="privacy.html" target="_blank">개인정보처리방침</a></p>
 </div>
 </div>
+<p id="gQuick">도심당을 여는 중이에요…</p>
 </div>
+<script src="start.js?v=1224a"></script>
 
 <style>
 .side{position:absolute;left:0;top:0;bottom:0;width:min(400px,100%);background:rgba(20,27,44,.94);backdrop-filter:blur(6px);border-right:1px solid var(--line);padding:16px 16px 20px;overflow:auto;z-index:5;transition:transform .25s}
@@ -254,7 +281,7 @@ textarea{width:100%;min-height:64px;font:16px/1.5 "Gowun Dodum",sans-serif;paddi
 <p class="sum">고른 인사가 내 양 위에 말풍선으로 떠요</p>
 <div class="greets" id="greets"></div>
 </div>
-<div id="goPop" role="dialog" aria-label="이동하기" hidden><div class="goh"><b>어디로 갈까요?</b><button class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div><div class="gog"><button type="button" data-go="y"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2.5-5 6.5-5 0 3.4-2.5 5-6.500 5z"/><path d="M5 21h14"/></svg>내 텃밭</button><button type="button" data-go="r"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M5 3v6M9 3v6"/><path d="M16 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg>1~3호실</button><button type="button" data-go="s"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg>4~6호실</button><button type="button" data-go="g"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M12 3v5M9 11l3-3 3 3"/><path d="M5 15h14"/></svg>뽑기방</button><button type="button" data-go="f"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진관</button><button type="button" data-go="h"><svg viewBox="0 0 24 24"><path d="M5 21L15 3"/><path d="M15 3c3 3 4 7 4 11"/><path d="M19 14v2a2.500 2.500 0 0 1-5 0"/></svg>낚시전문점</button><button type="button" data-go="o"><svg viewBox="0 0 24 24"><path d="M12 7a2.200 2.200 0 1 1 2-3"/><path d="M12 7v2.500L3.500 16c-1 .8-.5 2 .8 2h15.400c1.300 0 1.800-1.200.8-2L12 9.500"/></svg>양장점</button><button type="button" data-go="k"><svg viewBox="0 0 24 24"><path d="M2.500 20L12 4l9.500 16z"/><path d="M8.500 20L12 13l3.500 7"/></svg>캠핑장</button></div></div>
+<div id="goPop" role="dialog" aria-label="이동하기" hidden><div class="goh"><b>어디로 갈까요?</b><button class="cls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div><div class="gog"><button type="button" data-go="y"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2.5-5 6.5-5 0 3.4-2.5 5-6.500 5z"/><path d="M5 21h14"/></svg>내 텃밭</button><button type="button" data-go="r"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M5 3v6M9 3v6"/><path d="M16 21V3c-2.2 1.2-3 3.5-3 6v4h3"/></svg>1~3호실</button><button type="button" data-go="s"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/><path d="M21 7v6"/></svg>4~6호실</button><button type="button" data-go="g"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M12 3v5M9 11l3-3 3 3"/><path d="M5 15h14"/></svg>뽑기방</button><button type="button" data-go="f"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg>사진관</button><button type="button" data-go="h"><svg viewBox="0 0 24 24"><path d="M5 21L15 3"/><path d="M15 3c3 3 4 7 4 11"/><path d="M19 14v2a2.500 2.500 0 0 1-5 0"/></svg>낚시전문점</button><button type="button" data-go="o"><svg viewBox="0 0 24 24"><path d="M12 7a2.200 2.200 0 1 1 2-3"/><path d="M12 7v2.500L3.500 16c-1 .8-.5 2 .8 2h15.400c1.300 0 1.800-1.200.8-2L12 9.500"/></svg>양장점</button><button type="button" data-go="k"><svg viewBox="0 0 24 24"><path d="M2.500 20L12 4l9.500 16z"/><path d="M8.500 20L12 13l3.500 7"/></svg>캠핑장 <small style="color:#ffb86a">공사 중</small></button></div></div>
 <div id="fade"></div>
 </div>
 
@@ -340,32 +367,31 @@ body:not(.rdy) #rail button:not([data-sc~="p"]){display:none}
 #bigCv{display:block;border-radius:10px;touch-action:none}
 </style>
 
-<script src="lib/three.min.js"></script>
-<script src="lib/supabase.js"></script>
+<script src="lib/three.min.js?v=128"></script>
 <script src="config.js"></script>
-<script src="content.js?v=1223y"></script>
-<script src="hymns.js?v=1223y"></script>
-<script src="fish.js?v=1223y"></script>
-<script src="farm.js?v=1223y"></script>
-<script src="manager.js?v=1223y"></script>
-<script src="garden.js?v=1223y"></script>
-<script src="chapel.js?v=1223y"></script>
-<script src="rooms.js?v=1223y"></script>
-<script src="couture.js?v=1223y"></script>
-<script src="dress.js?v=1223y"></script>
-<script src="rank.js?v=1223y"></script>
-<script src="fishshop.js?v=1223y"></script>
-<script src="boutique.js?v=1223y"></script>
-<script src="camp.js?v=1223y"></script>
-<script src="app.js?v=1223y"></script>
-<script src="mural.js?v=1223y"></script>
-<script src="bible.js?v=1223y"></script>
-<script src="mind.js?v=1223y"></script>
-<script src="gate.js?v=1223y"></script>
-<script src="hold.js?v=1223y"></script>
-<script src="adminmark.js?v=1223y"></script>
-<script src="alley.js?v=1223y"></script>
-<script src="arcade.js?v=1223y"></script>
-<script src="save.js?v=1223y"></script>
+<script src="content.js?v=1224a"></script>
+<script src="fish.js?v=1224a"></script>
+<script src="farm.js?v=1224a"></script>
+<script src="manager.js?v=1224a"></script>
+<script src="garden.js?v=1224a"></script>
+<script src="chapel.js?v=1224a"></script>
+<script src="rooms.js?v=1224a"></script>
+<script src="couture.js?v=1224a"></script>
+<script src="dress.js?v=1224a"></script>
+<script src="rank.js?v=1224a"></script>
+<script src="fishshop.js?v=1224a"></script>
+<script src="boutique.js?v=1224a"></script>
+<script src="app.js?v=1224a"></script>
+<script src="lib/supabase.js?v=2" fetchpriority="low"></script>
+<script src="hymns.js?v=1224a" fetchpriority="low"></script>
+<script src="mural.js?v=1224a" fetchpriority="low"></script>
+<script src="bible.js?v=1224a" fetchpriority="low"></script>
+<script src="mind.js?v=1224a" fetchpriority="low"></script>
+<script src="gate.js?v=1224a" fetchpriority="low"></script>
+<script src="hold.js?v=1224a" fetchpriority="low"></script>
+<script src="adminmark.js?v=1224a" fetchpriority="low"></script>
+<script src="alley.js?v=1224a" fetchpriority="low"></script>
+<script src="arcade.js?v=1224a" fetchpriority="low"></script>
+<script src="save.js?v=1224a" fetchpriority="low"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ const MC=Object.assign({grid:30,image:'mural/season-1.png',price:1000,title:'성
 const PAY=Object.assign({mode:'ready',tossClientKey:''},CC.payments||{});
 const BIZ=Object.assign({name:'',ceo:'',bizNo:'',salesNo:'',address:'',phone:''},CC.business||{});
 const DB=(cfg.supabaseUrl&&cfg.supabaseKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey):null;
-window.DSD_DB=DB;
+window.DSD_DB=DB;if(window.DSD_SB)DSD_SB();(window.DSD_STQ||[]).forEach(k=>DSD_STAT(k));
 const FN=cfg.supabaseUrl?cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/mural-confirm':'';
 const MAXSEL=30,SHEEP=['white','cream','gray','black'];
 const $$=id=>document.getElementById(id);
@@ -244,7 +244,7 @@ function build3D(){
     const t=new T.CanvasTexture(c);const m=new T.Mesh(new T.PlaneGeometry(2.3,.92),new T.MeshBasicMaterial({map:t}));m.position.set(bx,1.08,0);m.userData.hit=hit;P.hits.push(m);g.add(m);return{t,draw}};
   const bx=pw/2+.1+1.15;
   const b1=btn(-bx,'muralInfo','#fbf8f1','#2a2e35','벽화 안내','칸 1개 1,000원'),b2=btn(bx,'muralSettle','#22304f','#f2d28a','벽화 정산','판매·기부 공개');
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{[b1,b2].forEach(b=>{b.draw();b.t.needsUpdate=true});draw3D()});
+  DSD_FONTS(()=>{[b1,b2].forEach(b=>{b.draw();b.t.needsUpdate=true});draw3D()});
   if(P.addObs)P.addObs(g.position.x,g.position.z,W/2,.75,rot);
   if(P.cam)P.cam.occ=null;
   D.setB(prevB);draw3D();
