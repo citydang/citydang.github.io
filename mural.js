@@ -195,7 +195,7 @@ async function startPay(test){
 window.DSD_TOSS=()=>loadToss();
 function loadToss(){return new Promise((res,rej)=>{if(window.TossPayments)return res();const s=document.createElement('script');s.src='https://js.tosspayments.com/v2/standard';s.onload=res;s.onerror=()=>rej(new Error('PG_NOT_READY'));document.head.appendChild(s)})}
 function stepDone(ono,list,test){hl=new Set(list||[]);redraw();
-  modal(`<h4>구매가 완료됐어요${test?' (테스트)':''}</h4><p>고른 칸에 색이 칠해졌어요.</p><p class="meta">주문번호</p><p class="ono">${esc(ono)}</p><p class="meta">이 주문번호로 '주문 조회'에서 내 칸의 위치를 다시 볼 수 있어요. 이 기기에도 저장해 두었어요.</p>${sellerLine()}
+  if(window.DSD_SAVE)DSD_SAVE.got('buy');modal(`<h4>구매가 완료됐어요${test?' (테스트)':''}</h4><p>고른 칸에 색이 칠해졌어요.</p><p class="meta">주문번호</p><p class="ono">${esc(ono)}</p><p class="meta">이 주문번호로 '주문 조회'에서 내 칸의 위치를 다시 볼 수 있어요. 이 기기에도 저장해 두었어요.</p>${sellerLine()}
   <div class="acts"><button id="mCp">주문번호 복사</button><button class="pri" id="mOk">내 칸 보기</button></div>`);
   $$('mCp').onclick=async()=>{try{await navigator.clipboard.writeText(ono);tw(0,'주문번호를 복사했어요')}catch(e){tw(0,'길게 눌러 복사해 주세요')}};$$('mOk').onclick=closeModal}
 function stepLookup(){const mine=myOrders();

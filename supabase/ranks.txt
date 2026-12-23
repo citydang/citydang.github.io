@@ -1,6 +1,6 @@
 -- 도심당 · 다트·농구 순위와 물고기 최고 기록 (명예의 전당)
 -- Supabase → SQL Editor에 붙여 넣고 한 번 실행해요. 여러 번 실행해도 괜찮아요.
--- 이름·연락처는 받지 않아요. 별명은 정해진 낱말 번호(a, b)와 숫자(c)로만 저장해요.
+-- nick.sql을 먼저 실행해요. 별명은 정해진 낱말 번호(a, b)와 숫자(c)로 저장하고, 계정을 연동한 사람은 닉네임이 보여요.
 create table if not exists public.game_ranks (
   id bigint generated always as identity unique,
   game text not null check (game in ('dart','hoop')),
@@ -22,6 +22,8 @@ create table if not exists public.fish_ranks (
   cm numeric(5,1) not null check (cm > 0),
   at timestamptz not null default now()
 );
+alter table public.game_ranks add column if not exists uid uuid references auth.users(id) on delete set null;
+alter table public.fish_ranks add column if not exists uid uuid references auth.users(id) on delete set null;
 alter table public.game_ranks enable row level security;
 alter table public.fish_ranks enable row level security;
 revoke all on public.game_ranks, public.fish_ranks from anon, authenticated;
@@ -52,8 +54,8 @@ begin
   if p_game is null or p_game not in ('dart','hoop') or p_pid is null or p_score is null or p_score < 1
      or p_score > (case p_game when 'dart' then 500 else 700 end) then raise exception 'BAD_DATA'; end if;
   perform rank_guard('rank_put', 200);
-  insert into game_ranks as g (game, pid, a, b, c, score) values (p_game, p_pid, p_a, p_b, p_c, p_score)
-    on conflict (game, pid) do update set a = excluded.a, b = excluded.b, c = excluded.c, score = greatest(g.score, excluded.score),
+  insert into game_ranks as g (game, pid, a, b, c, score, uid) values (p_game, p_pid, p_a, p_b, p_c, p_score, auth.uid())
+    on conflict (game, pid) do update set a = excluded.a, b = excluded.b, c = excluded.c, score = greatest(g.score, excluded.score), uid = coalesce(excluded.uid, g.uid),
       at = case when excluded.score > g.score then now() else g.at end;
   return rank_pos(p_game, p_pid);
 end $$;
@@ -61,12 +63,12 @@ revoke all on function public.rank_put(text, uuid, int, int, int, int) from publ
 grant execute on function public.rank_put(text, uuid, int, int, int, int) to anon, authenticated;
 
 -- 30등까지와 내 줄
-create or replace function public.rank_top(p_game text, p_pid uuid) returns table(pos int, id bigint, a int, b int, c int, score int, me boolean)
+create or replace function public.rank_top(p_game text, p_pid uuid) returns table(pos int, id bigint, a int, b int, c int, score int, me boolean, nick text)
 language sql stable security definer set search_path = public as $$
   with top as (select g.*, row_number() over (order by g.score desc, g.at, g.id)::int as p from game_ranks g where g.game = p_game order by g.score desc, g.at, g.id limit 30)
-  select t.p, t.id, t.a::int, t.b::int, t.c::int, t.score, t.pid is not distinct from p_pid from top t
+  select t.p, t.id, t.a::int, t.b::int, t.c::int, t.score, t.pid is not distinct from p_pid, k.nick from top t left join user_nicks k on k.user_id = t.uid
   union all
-  select rank_pos(p_game, p_pid), m.id, m.a::int, m.b::int, m.c::int, m.score, true from game_ranks m
+  select rank_pos(p_game, p_pid), m.id, m.a::int, m.b::int, m.c::int, m.score, true, k.nick from game_ranks m left join user_nicks k on k.user_id = m.uid
    where m.game = p_game and m.pid = p_pid and not exists (select 1 from top t where t.pid = p_pid)
   order by 1
 $$;
@@ -87,8 +89,8 @@ language plpgsql security definer set search_path = public as $$
 begin
   if p_pid is null then return false; end if;
   perform rank_guard('rank_name', 60);
-  update game_ranks g set a = p_a, b = p_b, c = p_c where g.pid = p_pid;
-  update fish_ranks f set a = p_a, b = p_b, c = p_c where f.pid = p_pid;
+  update game_ranks g set a = p_a, b = p_b, c = p_c, uid = coalesce(auth.uid(), g.uid) where g.pid = p_pid;
+  update fish_ranks f set a = p_a, b = p_b, c = p_c, uid = coalesce(auth.uid(), f.uid) where f.pid = p_pid;
   return true;
 end $$;
 revoke all on function public.rank_name(uuid, int, int, int) from public;
@@ -105,16 +107,16 @@ begin
     if k !~ '^\d{1,2}$' or v !~ '^\d{1,3}(\.\d)?$' then continue; end if;
     i := k::int; z := v::numeric;
     if i > 49 or z <= 0 or z > mx[i + 1] then continue; end if;
-    insert into fish_ranks as f (fish, pid, a, b, c, cm) values (i, p_pid, p_a, p_b, p_c, z)
-      on conflict (fish) do update set pid = excluded.pid, a = excluded.a, b = excluded.b, c = excluded.c, cm = excluded.cm, at = now() where excluded.cm > f.cm;
+    insert into fish_ranks as f (fish, pid, a, b, c, cm, uid) values (i, p_pid, p_a, p_b, p_c, z, auth.uid())
+      on conflict (fish) do update set pid = excluded.pid, a = excluded.a, b = excluded.b, c = excluded.c, cm = excluded.cm, uid = excluded.uid, at = now() where excluded.cm > f.cm;
   end loop;
 end $$;
 revoke all on function public.fish_put(uuid, int, int, int, jsonb) from public;
 grant execute on function public.fish_put(uuid, int, int, int, jsonb) to anon, authenticated;
 
-create or replace function public.fish_top(p_pid uuid) returns table(fish int, cm numeric, a int, b int, c int, me boolean)
+create or replace function public.fish_top(p_pid uuid) returns table(fish int, cm numeric, a int, b int, c int, me boolean, nick text)
 language sql stable security definer set search_path = public as $$
-  select f.fish::int, f.cm, f.a::int, f.b::int, f.c::int, f.pid is not distinct from p_pid from fish_ranks f order by f.fish
+  select f.fish::int, f.cm, f.a::int, f.b::int, f.c::int, f.pid is not distinct from p_pid, k.nick from fish_ranks f left join user_nicks k on k.user_id = f.uid order by f.fish
 $$;
 revoke all on function public.fish_top(uuid) from public;
 grant execute on function public.fish_top(uuid) to anon, authenticated;

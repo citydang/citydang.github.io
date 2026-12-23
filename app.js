@@ -276,7 +276,7 @@ const PEER_MAX=300,PEER_SHOW=40,okN=v=>typeof v==='number'&&isFinite(v),okXZ=(x,
 function sbState(){
  const a=me.act==='pray'?(me.seat>=0?'prays':'pray'):(me.act==='sit'?'sit':me.act==='walk'?'walk':'idle');
  const p=me.act==='walk'?me.path.slice(0,8).map(q=>[r2(q.x),r2(q.z)]):[];
- return{sc:me.sc,n:'',w:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),a,c:stats.candles|0,h:hymnOn?1:0,p,k:window.DSD_ACCSIG?window.DSD_ACCSIG():''};
+ return{sc:me.sc,n:'',w:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),a,c:stats.candles|0,h:hymnOn?1:0,p,k:window.DSD_ACCSIG?window.DSD_ACCSIG():'',u:window.DSD_NICK?DSD_NICK.pub:''};
 }
 function sigOf(s){return JSON.stringify(s.a==='walk'?{...s,x:0,z:0,r:0}:s)}
 function sbSend(force){
@@ -318,7 +318,7 @@ function sbOthers(){
    if(!s.path.length&&s.act==='walk')s.act='idle'}
   if(m.sc!==me.sc||me.sc==='y')continue;
   const a=String(m.a||'idle'),walking=s.act==='walk';
-  out.push({peer:id,acc:typeof m.k==='string'?m.k.slice(0,320):'',x:clamp(s.x,-32,32),z:clamp(s.z,-32,100),r:walking?s.r:(okN(m.r)?m.r:s.r),nick:(WOOL[m.w]||WOOL.white).n,wool:WOOL[m.w]?m.w:'white',act:walking?'walk':(a==='prays'?'pray':ACTS.has(a)&&a!=='walk'?a:'idle'),seated:!walking&&(a==='sit'||a==='prays'),c:clamp(m.c|0,0,15),h:m.h===1,sayI:P.sayI,sayN:P.sayN,emo:P.emo,idle:Date.now()-P.t>300000});
+  out.push({peer:id,acc:typeof m.k==='string'?m.k.slice(0,320):'',x:clamp(s.x,-32,32),z:clamp(s.z,-32,100),r:walking?s.r:(okN(m.r)?m.r:s.r),nick:window.DSD_NICK&&DSD_NICK.of(m.u)||(WOOL[m.w]||WOOL.white).n,wool:WOOL[m.w]?m.w:'white',act:walking?'walk':(a==='prays'?'pray':ACTS.has(a)&&a!=='walk'?a:'idle'),seated:!walking&&(a==='sit'||a==='prays'),c:clamp(m.c|0,0,15),h:m.h===1,sayI:P.sayI,sayN:P.sayN,emo:P.emo,idle:Date.now()-P.t>300000});
  }
  if(out.length>PEER_SHOW){const d=o=>Math.hypot(o.x-me.x,o.z-me.z);out.sort((a,b)=>d(a)-d(b));out.length=PEER_SHOW}
  return out;
@@ -426,7 +426,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   const draw=im=>{const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#14161b';x.fillRect(0,0,W,H);if(im){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}tx.needsUpdate=true};
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
-const CAMP_PRE=location.hostname!=='citydang.github.io'&&!window.DSD_CLOSED,campLoad=()=>{if(window.DSD_CAMP||campLoad.on)return;campLoad.on=true;const s=document.createElement('script');s.src='camp.js?v=1224a';s.onerror=()=>campLoad.on=false;document.body.append(s)},campShut=()=>{if(CAMP_PRE){if(window.DSD_CAMP)return false;campLoad();toast('캠핑장을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');return true}toast('캠핑장은 아직 공사 중이에요. 곧 문을 열어요');return true};window.DSD_SHUT=campShut;if(CAMP_PRE)window.DSD_CAMPLOAD=campLoad;
+const CAMP_PRE=location.hostname!=='citydang.github.io'&&!window.DSD_CLOSED,campLoad=()=>{if(window.DSD_CAMP||campLoad.on)return;campLoad.on=true;const s=document.createElement('script');s.src='camp.js?v=1224b';s.onerror=()=>campLoad.on=false;document.body.append(s)},campShut=()=>{if(CAMP_PRE){if(window.DSD_CAMP)return false;campLoad();toast('캠핑장을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');return true}toast('캠핑장은 아직 공사 중이에요. 곧 문을 열어요');return true};window.DSD_SHUT=campShut;if(CAMP_PRE)window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:11.6,z:66.6};
 const GATE={x:16.6,z:-12.3,r:-2.39,ox:12.6,oz:-9.2};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
@@ -1186,7 +1186,7 @@ window.DSD=Object.assign(window.DSD||{},{ACC,SETS:DSD_DRESS.SETS,AURAS:DSD_DRESS
  me:()=>me,setPhotos:l=>{wallPics=l;if(F_.made)F_.setPhotos(l)},saveAcc:st=>{LS.set('acc',{own:window.DSD_ALL?accOwn():DSD_DRESS.own(st.own).filter(id=>!/^a-(dart|hoop)/.test(id)),wear:normWear(st.wear)});if(myLamb)myLamb.accSig=null;pres(true)},
  visit:(sc,k)=>{if(needEnter())return;if(me.sc===sc){goUse(k);return}switchTo(sc,()=>goUse(k))},
  go:sc=>{if(needEnter())return;if(me.sc!==sc)switchTo(sc)},redress:()=>{if(myLamb)myLamb.accSig=null;pres(true)},
- fx,bubble:q=>fx.bubble('me',q),
+ fx,bubble:q=>fx.bubble('me',q),pres:()=>pres(true),
  goto:(x,z)=>{if(me.sc!=='p'){toast('광장에서 갈 수 있어요');return}walkTo(x,z)}});
 /* ---------- 네컷사진용 도심당 배경 찍기 (실제 3D 장면) ---------- */
 {const VIEW={fountain:{p:[4.6,3,9.5],l:[-.8,3.1,-6]},chapel:{p:[0,2.3,-3.6],l:[0,4.6,-15]},glass:{c:1,p:[0,3.4,-1.2],l:[0,5.6,-16]},train:{p:[-1.6,2.7,31],l:[-8.6,1.9,24.5]},
@@ -1276,7 +1276,7 @@ function frame(now){
   const gy=me.ride&&me.sc==='p'?.62:me.seat>=0&&!me.path.length?(S.seats[me.seat].y||.08):groundY(me.sc,me.x,me.z);me.y+=(gy-me.y)*Math.min(1,dt*10);
   let dr=me.r-myLamb.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));myLamb.r+=dr*Math.min(1,dt*10);
   myLamb.x=me.x;myLamb.z=me.z;myLamb.y=me.y;
-  poseLamb(myLamb,{act:me.act,nick:'나',seated:(me.seat>=0&&!me.path.length)||!!me.ride},t);
+  poseLamb(myLamb,{act:me.act,nick:window.DSD_NICK&&DSD_NICK.me||'나',seated:(me.seat>=0&&!me.path.length)||!!me.ride},t);
   if(me.act==='pray'&&rnd()<dt*5)fx.sparkle(me.x,me.y+1.3,me.z,1);
   if(DSD_FISH.on&&me.sc==='y'){DSD_FISH.cam(S.cam,dt);placeCam()}else if(S.cam.follow){if(S.cam.azT!=null){const d=S.cam.azT-S.cam.az;S.cam.az+=d*Math.min(1,dt*3.5);if(Math.abs(d)<.01)S.cam.azT=null}if(me.sc==='y')S.cam.target.y+=(1-S.cam.target.y)*Math.min(1,dt*3);const c=S.cam,room=isRoom(me.sc);if(me.sc==='k')c.target.y+=(me.y+1.1-c.target.y)*Math.min(1,dt*3);const tx=me.sc==='k'?me.x-3*Math.sin(c.az):me.sc==='c'?me.x*.6:S.wide?clamp(me.x,-22.5,22.5):S.hw?clamp(me.x,-S.hw,S.hw):room?me.x*(me.sc==='h'?.8:.4):me.x,tz=me.sc==='k'?me.z-3*Math.cos(c.az):me.sc==='c'?clamp(me.z-3.8,-7.5,7):S.wide?clamp(me.z-3,-9,5.8):room?(Math.abs(S.cam.az)>.8&&S.look?S.lookZ:clamp(me.z-3,-5,2.5)):me.z-3;c.target.x+=(tx-c.target.x)*Math.min(1,dt*1);c.target.z+=(tz-c.target.z)*Math.min(1,dt*1);placeCam()}
  }

@@ -8,7 +8,15 @@ const get=(k,d)=>{try{const v=localStorage.getItem('chapel.'+k);return v==null?d
 const put=(k,v)=>{try{localStorage.setItem('chapel.'+k,JSON.stringify(v));return true}catch(e){return false}};
 const S=window.DSD_SAVE={on:false};
 let prov={kakao:false,google:false},ses=null,ready=false,busy=false,queue=false,last='',lastPush=0,failed=false;
-const toast=s=>window.DSD&&DSD.toast(s),can=()=>prov.kakao||(prov.google&&!window.DSD_INAPP);
+const toast=s=>window.DSD&&DSD.toast(s),/* 개인정보처리방침에 미리 알린 날부터 열려요. 그 전에는 관리자만 시험해 볼 수 있어요 */
+ OPEN='2026-12-30',live=()=>!!window.DSD_ALL||new Date(Date.now()+9*3600e3).toISOString().slice(0,10)>=OPEN,can=()=>live()&&(prov.kakao||(prov.google&&!window.DSD_INAPP));
+/* ---------- 닉네임: 한글만 1~4글자 또는 영어만 1~8글자. 서버도 같은 규칙으로 한 번 더 확인해요 ---------- */
+const NRE=/^(?:[가-힣]{1,4}|[A-Za-z]{1,8})$/,PRE=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+const N=window.DSD_NICK={me:'',pub:'',ok:v=>NRE.test(String(v||''))},NM=new Map();let want=new Set(),nt=0;
+/* 다른 사람의 이름은 그 사람이 보낸 글자를 믿지 않고, 서버에 등록된 닉네임만 받아 와서 보여 줘요 */
+N.of=u=>{if(!PRE.test(u||''))return'';const c=NM.get(u);if(!c||Date.now()-c.t>3e5){NM.set(u,{n:c?c.n:'',t:Date.now()});want.add(u);clearTimeout(nt);nt=setTimeout(async()=>{const l=[...want].slice(0,60);want=new Set();if(NM.size>600)NM.clear();try{const {data}=await DSD_DB.rpc('nick_of',{p_pub:l});(Array.isArray(data)?data:[]).forEach(q=>{if(PRE.test(q.pub)&&N.ok(q.nick))NM.set(q.pub,{n:q.nick,t:Date.now()})})}catch(e){}},400)}return c?c.n:''};
+N.load=async()=>{try{const {data}=await DSD_DB.rpc('nick_mine'),q=Array.isArray(data)?data[0]:null;N.me=q&&N.ok(q.nick)?q.nick:'';N.pub=q&&PRE.test(q.pub)?q.pub:'';if(window.DSD&&DSD.pres)DSD.pres()}catch(e){}};
+N.set=async v=>{if(!N.ok(v))return'BAD';try{const {data,error}=await DSD_DB.rpc('nick_set',{p_nick:v});if(error)return'ERR';if(data==='OK'){await N.load();if(window.DSD_RANK&&DSD_RANK.link)DSD_RANK.link()}return data}catch(e){return'ERR'}};
 
 /* ---------- 기록 모으기 · 합치기 ---------- */
 const snap=()=>{const o={v:1};KEYS.forEach(k=>{const v=get(k,null);if(v&&typeof v==='object')o[k]=v});return o};
@@ -45,8 +53,8 @@ setInterval(()=>tick(false),4000);document.addEventListener('visibilitychange',(
 /* ---------- 로그인 ---------- */
 async function login(p){put('back',{sc:window.DSD&&DSD.me().sc,t:Date.now()});const {error}=await DSD_DB.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+location.pathname}});if(error)toast('연결하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
 function setSes(s){const was=!!ses,old=ses&&ses.user.id;ses=s||null;S.on=!!ses;if(ses&&(!was||old!==ses.user.id)){ready=false;const b=get('back',null);
-  run().then(()=>{if(b&&Date.now()-b.t<6e5){try{localStorage.removeItem('chapel.back')}catch(e){}back(b.sc);toast(failed?'계정은 연결됐어요. 기록은 잠시 뒤 다시 저장할게요':'저장했어요. 이제 자동으로 저장돼요')}})}
- if(!ses)ready=false;S.btn()}
+  N.load().then(()=>{if(window.DSD_RANK&&DSD_RANK.link)DSD_RANK.link()});run().then(()=>{if(b&&Date.now()-b.t<6e5){try{localStorage.removeItem('chapel.back')}catch(e){}back(b.sc);toast(failed?'계정은 연결됐어요. 기록은 잠시 뒤 다시 저장할게요':'계정을 연동했어요. 이제 자동으로 저장돼요');if(!N.me)setTimeout(()=>{if(ses&&!N.me&&pop.hidden)S.nick(true)},1800)}})}
+ if(!ses){ready=false;if(N.pub){N.me=N.pub='';if(window.DSD&&DSD.pres)DSD.pres()}}S.btn()}
 /* 로그인하고 돌아오면 있던 곳으로 */
 function back(sc){const e=$('enter');if(!$('gate').hidden&&e)e.click();{if(sc&&sc!=='p'){const b=document.querySelector(`[data-go="${sc}"]`);if(b)setTimeout(()=>b.click(),500)}}}
 async function boot(){const db=window.DSD_DB;if(!db)return;
@@ -59,26 +67,32 @@ async function boot(){const db=window.DSD_DB;if(!db)return;
 const css=document.createElement('style');css.textContent=`
 #svPop{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(6,9,16,.6);padding:14px;overflow:auto}#svPop[hidden]{display:none}
 #svPop>div{width:min(350px,100%);box-sizing:border-box;background:#141b2c;border:1px solid var(--gold);border-radius:20px;padding:18px 16px 14px;display:grid;gap:9px;text-align:center}#svPop h3{margin:0;font:700 21px/1.3 "Gowun Batang",serif;color:var(--gold2)}#svPop p{margin:0 0 4px;font-size:14.5px;line-height:1.55;color:var(--ink);word-break:keep-all}#svPop small{font-size:12.5px;line-height:1.5;color:var(--mute);word-break:keep-all}#svPop small a{color:var(--gold2)}
-#svPop button{min-height:50px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Gowun Dodum",sans-serif}#svPop .kk{background:#fee500;color:#191600;border:0}#svPop .gg{background:#fff;color:#1f1f1f;border:0}#svPop .no{border:0;background:none;color:var(--mute);font-weight:400;min-height:44px}
+#svPop button{min-height:50px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Gowun Dodum",sans-serif}#svPop .kk{background:#fee500;color:#191600;border:0}#svPop .gg{background:#fff;color:#1f1f1f;border:0}#svPop input{min-height:52px;border-radius:13px;border:1px solid var(--gold);background:#0f1626;color:#fff;font:700 20px "Gowun Dodum",sans-serif;text-align:center;padding:0 12px;width:100%;box-sizing:border-box}#svPop .err{color:#ffb4a8;min-height:20px;margin:0;font-size:13.5px}#svPop .ok{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;border:0}#svPop .no{border:0;background:none;color:var(--mute);font-weight:400;min-height:44px}
 .svon #rail button{min-width:56px}.svrow{border:0;background:none;color:#f2d28a;text-decoration:underline;font:15px "Gowun Dodum",sans-serif;min-height:44px;align-self:flex-start;padding:0}
 `;document.head.appendChild(css);
 const pop=document.createElement('div');pop.id='svPop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','저장하기');$('view').append(pop);
 const close=()=>{pop.hidden=true;S.btn()};pop.onclick=e=>{if(e.target===pop)close()};
 const add=(box,t,c,f)=>{const b=document.createElement('button');b.type='button';b.className=c;b.textContent=t;b.onclick=f;box.append(b);return b};
 S.open=()=>{const w=document.createElement('div');pop.innerHTML='';pop.append(w);
- if(ses){const u=ses.user,p=(u.app_metadata||{}).provider;w.innerHTML=`<h3>저장 관리</h3><p>${p==='kakao'?'카카오 계정에':p==='google'?'구글 계정에':'로그인한 계정에'} 자동으로 저장되고 있어요. 다른 휴대폰에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`;
-  add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
+ if(ses){const u=ses.user,p=(u.app_metadata||{}).provider;w.innerHTML=`<h3>${N.me?N.me+' 님':'내 계정'}</h3><p>${p==='kakao'?'카카오 계정에':p==='google'?'구글 계정에':'로그인한 계정에'} 자동으로 저장되고 있어요. 다른 휴대폰에서도 같은 계정으로 로그인하면 이어서 할 수 있어요.</p>`;
+  add(w,N.me?'닉네임 바꾸기':'닉네임 정하기','ok',()=>S.nick());add(w,'닫기','',close);add(w,'로그아웃','no',async()=>{await tick(true);await DSD_DB.auth.signOut({scope:'local'});close();toast('로그아웃했어요. 이 기기의 기록은 그대로 남아 있어요')});
   let sure=false;const d=add(w,'저장 기록과 계정 삭제','no',async()=>{if(!sure){sure=true;d.textContent='정말 삭제할까요? 되돌릴 수 없어요';return}const {error}=await DSD_DB.rpc('save_leave');if(error){toast('삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요');return}try{localStorage.removeItem('chapel.'+LK)}catch(e){}ses=null;S.on=false;await DSD_DB.auth.signOut({scope:'local'});close();toast('계정에 저장된 기록을 삭제했어요')})}
- else{w.innerHTML='<h3>모은 것을 저장할까요?</h3><p>지금은 이 브라우저에만 있어요. 계정에 저장하면 휴대폰을 바꿔도 꾸미기 셋트, 텃밭, 이삭, 낚시 도감이 그대로 이어져요.</p>';
-  if(prov.kakao)add(w,'카카오로 저장하기','kk',()=>login('kakao'));if(prov.google&&!window.DSD_INAPP)add(w,'구글로 저장하기','gg',()=>login('google'));add(w,'나중에 할게요','no',close);
-  const s=document.createElement('small');s.innerHTML=(prov.google&&window.DSD_INAPP?'구글 저장은 인터넷 브라우저로 열었을 때 할 수 있어요.<br>':'')+'만 14세 이상만 저장할 수 있어요. 저장하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.';w.append(s)}
+ else{w.innerHTML='<h3>계정을 연동할까요?</h3><p>지금까지 모은 것은 이 브라우저에만 있어요. 연동하면 휴대폰을 바꿔도 꾸미기 셋트, 텃밭, 이삭, 낚시 도감이 그대로 이어지고, 내 양에 닉네임을 달 수 있어요.</p>';
+  if(prov.kakao)add(w,'카카오로 연동하기','kk',()=>login('kakao'));if(prov.google&&!window.DSD_INAPP)add(w,'구글로 연동하기','gg',()=>login('google'));add(w,'나중에 할게요','no',close);
+  const s=document.createElement('small');s.innerHTML=(prov.google&&window.DSD_INAPP?'구글 연동은 인터넷 브라우저로 열었을 때 할 수 있어요.<br>':'')+'만 14세 이상만 연동할 수 있어요. 연동하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.';w.append(s)}
  pop.hidden=false};
-/* 처음 무언가를 얻었을 때 한 번씩만 물어봐요 (뽑기 · 심기 · 수확 · 낚시) */
+/* 닉네임 정하기 */
+S.nick=first=>{if(!ses){S.open();return}const w=document.createElement('div');pop.innerHTML='';pop.append(w);w.innerHTML=`<h3>${first?'닉네임을 정해 볼까요?':'닉네임'}</h3><p>한글은 4글자, 영어는 8글자까지 쓸 수 있어요. 띄어쓰기, 숫자, 기호는 쓸 수 없어요.</p>`;
+ const i=document.createElement('input'),e=document.createElement('p');i.type='text';i.maxLength=12;i.autocomplete='off';i.spellcheck=false;i.value=N.me;i.setAttribute('aria-label','닉네임');i.placeholder='예) 양치기 또는 Sheep';e.className='err';e.setAttribute('role','status');w.append(i,e);
+ const why=v=>!v?'닉네임을 적어 주세요':/^[가-힣]+$/.test(v)&&v.length>4?'한글은 4글자까지예요':/^[A-Za-z]+$/.test(v)&&v.length>8?'영어는 8글자까지예요':!N.ok(v)?'한글만, 또는 영어만 쓸 수 있어요':'';i.oninput=()=>{const v=i.value.trim();e.textContent=v&&!/[ㄱ-ㅎㅏ-ㅣ]$/.test(v)?why(v):''};
+ const go=add(w,'이 이름으로 할게요','ok',async()=>{const v=i.value.trim(),x=why(v);if(x){e.textContent=x;return}go.disabled=true;const r=await N.set(v);go.disabled=false;if(r==='OK'){close();toast(`반가워요, ${v} 님`);return}e.textContent=r==='TAKEN'?'이미 있는 닉네임이에요. 다른 이름을 적어 주세요':r==='WAIT'?'오늘은 더 바꿀 수 없어요. 내일 다시 해 주세요':r==='BAD'?'쓸 수 없는 닉네임이에요. 다른 이름을 적어 주세요':'지금은 저장하지 못했어요. 잠시 뒤 다시 해 주세요'});
+ i.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing)go.click()};['pointerdown','keydown'].forEach(k=>i.addEventListener(k,q=>q.stopPropagation()));add(w,'나중에 할게요','no',close);pop.hidden=false;if(!first)i.focus()};
+/* 처음 무언가를 했을 때 한 번씩만 물어봐요 (뽑기 · 게임 · 구매 · 심기 · 수확 · 낚시) */
 S.got=k=>{if(ses||!can())return;const a=obj(get('ask',{}));if(a[k])return;a[k]=1;put('ask',a);queue=true};
 const free=()=>pop.hidden&&!(window.DSD_FISH&&DSD_FISH.on)&&(!$('gdPop')||$('gdPop').hidden)&&(!$('fsCard')||$('fsCard').hidden)&&!document.querySelector('.ov:not([hidden]) .res');
 setInterval(()=>{if(!queue||!free())return;queue=false;if(!ses&&can())S.open()},700);
 /* [저장하기]: 안내를 넘긴 사람에게만 보이고, 저장한 사람에게는 사라져요 */
 S.btn=()=>{const b=document.querySelector('#rail [data-a="save"]');if(!b)return;const show=!ses&&can()&&Object.keys(obj(get('ask',{}))).length>0&&DSD.me().sc==='p';b.hidden=!show;document.body.classList.toggle('svon',show)};
-S.row=box=>{if(ses||can())add(box,ses?'저장 관리':'계정에 저장하기','svrow',S.open)};
+S.row=box=>{if(ses||can())add(box,ses?'내 계정 · 닉네임':'계정 연동하기','svrow',S.open)};
 boot();
 })();
