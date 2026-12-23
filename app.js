@@ -459,7 +459,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   const draw=im=>{const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#14161b';x.fillRect(0,0,W,H);if(im){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}tx.needsUpdate=true};
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
-const CAMP_PRE=location.hostname!=='citydang.github.io'&&!window.DSD_CLOSED,campLoad=()=>{if(window.DSD_CAMP||campLoad.on)return;campLoad.on=true;const s=document.createElement('script');s.src='camp.js?v=1224f';s.onerror=()=>campLoad.on=false;document.body.append(s)},campShut=()=>{if(CAMP_PRE){if(window.DSD_CAMP)return false;campLoad();toast('캠핑장을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');return true}toast('캠핑장은 아직 공사 중이에요. 곧 문을 열어요');return true};window.DSD_SHUT=campShut;if(CAMP_PRE)window.DSD_CAMPLOAD=campLoad;
+const CAMP_PRE=location.hostname!=='citydang.github.io'&&!window.DSD_CLOSED,campLoad=()=>{if(window.DSD_CAMP||campLoad.on)return;campLoad.on=true;const s=document.createElement('script');s.src='camp.js?v=1224g';s.onerror=()=>campLoad.on=false;document.body.append(s)},campShut=()=>{if(CAMP_PRE){if(window.DSD_CAMP)return false;campLoad();toast('캠핑장을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');return true}toast('캠핑장은 아직 공사 중이에요. 곧 문을 열어요');return true};window.DSD_SHUT=campShut;if(CAMP_PRE)window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:11.6,z:66.6};
 const GATE={x:16.6,z:-12.3,r:-2.39,ox:12.6,oz:-9.2};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;

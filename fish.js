@@ -39,13 +39,17 @@ FI.build=ctx=>{X=ctx;const {T,S,canvasTex,R,pack,put,vm,Y}=ctx;
  const w=new T.Mesh(new T.CircleGeometry(6.98,48).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#7fd0ea',transparent:true,opacity:.24,roughness:.06,metalness:.05,depthWrite:false}));w.position.set(C.x,-.12,C.z);w.renderOrder=2;S.add(w);
  const ca=canvasTex(256,256,(x,W,H)=>{x.clearRect(0,0,W,H);x.lineCap='round';const P=[];for(let i=0;i<34;i++)P.push([R()*W,R()*H,14+R()*22,R()*6]);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)P.forEach(([px,py,r,o],i)=>{x.strokeStyle=`rgba(255,255,255,${.35+i%3*.2})`;x.lineWidth=1.5+i%3;x.beginPath();for(let k=0;k<=10;k++){const t=k/10*6.283,q=r*(1+.28*Math.sin(t*3+o)),X1=px+a*W+Math.cos(t)*q,Y1=py+b*H+Math.sin(t)*q;k?x.lineTo(X1,Y1):x.moveTo(X1,Y1)}x.stroke()})});
  ca.wrapS=ca.wrapT=T.RepeatWrapping;const lay=[];[[2.2,.085,-.1],[1.5,.07,-.95]].forEach(([rp,op,y])=>{const t=ca.clone();t.needsUpdate=true;t.repeat.set(rp,rp);const m=new T.Mesh(new T.CircleGeometry(y>-.5?6.95:5.4,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:t,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));m.position.set(C.x,y,C.z);m.renderOrder=3;S.add(m);lay.push(t)});
- for(let i=0;i<16;i++)fish.push(spawn(pick(),true));
+ /* 연못에는 50종이 한 마리씩, 모두 다르게 살아요 */
+ for(let i=0;i<LIST.length;i++)fish.push(spawn(i,true));
+ /* 끌어올릴 때는 누구인지 모르게 까만 그림자와 물음표만 보여요 */
+ const sh=new T.Group(),sp=parts(3),dk=new T.MeshBasicMaterial({color:'#14283c'}),sb=new T.Mesh(sp.b,dk),sl=new T.Mesh(sp.t,dk);sl.position.z=sp.z;sh.add(sb,sl);sh.tail=sl;sh.scale.setScalar(1.9);sh.visible=false;S.add(sh);
+ const qm=new T.Sprite(new T.SpriteMaterial({map:canvasTex(128,128,x=>{x.clearRect(0,0,128,128);x.font='700 104px "Gowun Dodum",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=16;x.lineJoin='round';x.strokeStyle='#14283c';x.strokeText('?',64,68);x.fillStyle='#ffd76a';x.fillText('?',64,68)}),transparent:true,depthTest:false}));qm.scale.set(1.25,1.25,1);qm.renderOrder=9;qm.visible=false;S.add(qm);
  /* 낚싯대 · 줄 · 찌 */
  const rod=new T.Group();const st=new T.Mesh(new T.CylinderGeometry(.022,.055,4.4,8).translate(0,2.2,0).rotateX(-1.05),new T.MeshStandardMaterial({color:'#8a5a34',roughness:.6}));st.castShadow=true;rod.add(st);rod.position.set(STAND[0]-.42,.75,STAND[1]-.5);rod.rotation.y=.42;rod.visible=false;S.add(rod);
  const bob=new T.Group(),mk=(g,c,y)=>{const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.4}));m.position.y=y;m.castShadow=true;bob.add(m)};mk(new T.SphereGeometry(.17,12,10),'#ff4a3a',.1);mk(new T.SphereGeometry(.16,12,10),'#ffffff',-.02);mk(new T.CylinderGeometry(.02,.02,.4,6),'#ffd23f',.34);bob.visible=false;S.add(bob);
  const lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(new Float32Array(9*3),3));const line=new T.Line(lg,new T.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.85}));line.frustumCulled=false;line.visible=false;S.add(line);
  const rg=new T.Mesh(new T.RingGeometry(.86,1,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));rg.renderOrder=4;S.add(rg);
- Object.assign(X,{rod,bob,line,rg,lay,tip:new T.Vector3()})};
+ Object.assign(X,{rod,bob,line,rg,lay,sh,qm,tip:new T.Vector3()})};
 /* 물고기 모양 */
 const gc={};
 function parts(i){if(gc[i])return gc[i];const [,sh,top,bel,pt,pc]=LIST[i],p=X.pack(),t=X.pack(),D={d:[.13,.27,.36],m:[.14,.18,.4],s:[.105,.135,.42],l:[.075,.08,.46],c:[.15,.12,.38],g:[.15,.12,.36]}[sh],[w,h,l]=D;
@@ -62,12 +66,12 @@ function parts(i){if(gc[i])return gc[i];const [,sh,top,bel,pt,pc]=LIST[i],p=X.pa
  if(pt==='s')for(let k=0;k<16;k++){const z=l*(.7-(k%8)*.19),e=Math.sqrt(Math.max(.05,1-(z/l)**2)),q=k<8?-1:1,a=.5+(k*37%10)/14;p.add('l',pc,q*Math.sin(a)*w*e*.96,h*.12+Math.cos(a)*h*e*.84,z,.024,.018,.026)}
  if(sh==='l')t.add('s',top,0,0,-.05,.05,.075,.14);else t.add('s',top,0,0,.02,w*.42,h*.4,.09).add('k',fin,0,h*.38,-.09,.014,.2,h*.32,-.95).add('k',fin,0,-h*.38,-.09,.014,.2,h*.32,-2.2);
  return gc[i]={b:p.geom(),t:t.geom(),z:-l*.94}}
-function model(i){const {T,vm}=X,g=new T.Group(),q=parts(i),b=new T.Mesh(q.b,vm),t=new T.Mesh(q.t,vm);t.position.z=q.z;b.castShadow=t.castShadow=true;g.add(b,t);g.tail=t;return g}
-const size=i=>Math.min(2.7,1.25+LIST[i][7]*.0145);
-function spawn(i,any){const g=model(i),a=Math.random()*6.283,r=any?Math.random()*5:5.4;g.scale.setScalar(size(i));X.S.add(g);const f={i,g,x:C.x+Math.cos(a)*r,z:C.z+Math.sin(a)*r,y:-.42-Math.random()*.5,h:Math.random()*6.283,v:.5+Math.random()*.6,p:Math.random()*6,w:0,k:any?1:0};return f}
+function model(i){const {T,vm}=X,g=new T.Group(),q=parts(i),b=new T.Mesh(q.b,vm),t=new T.Mesh(q.t,vm);t.position.z=q.z;g.add(b,t);g.tail=t;return g}
+const size=i=>Math.min(1.95,.92+LIST[i][7]*.0108);
+function spawn(i,any){const g=model(i),a=Math.random()*6.283,r=any?Math.sqrt(Math.random())*5.4:5.4;g.scale.setScalar(size(i));X.S.add(g);const f={i,g,x:C.x+Math.cos(a)*r,z:C.z+Math.sin(a)*r,y:-.36-Math.random()*.85,h:Math.random()*6.283,v:.5+Math.random()*.6,p:Math.random()*6,w:0,k:any?1:0};return f}
 /* 헤엄치기 */
 function swim(f,t,dt){let sp=f.v,want=f.want;const dx=f.x-C.x,dz=f.z-C.z,d=Math.hypot(dx,dz);
- if(f.go){want=Math.atan2(f.go.x-f.x,f.go.z-f.z);const q=Math.hypot(f.go.x-f.x,f.go.z-f.z);sp=q>.9?1.9:q>.35?.7:.05}
+ if(f.go){const a=f.go.a+t*f.go.s,gx=B.x+Math.cos(a)*f.go.r,gz=B.z+Math.sin(a)*f.go.r;want=Math.atan2(gx-f.x,gz-f.z);const q=Math.hypot(gx-f.x,gz-f.z);sp=q>1.2?2:q>.4?1:.45}
  else if(f.run>0){f.run-=dt;sp=3.2}
  else{if((f.w-=dt)<0){f.w=1.5+Math.random()*3;f.want=f.h+(Math.random()-.5)*2.4;f.v=.35+Math.random()*.9;want=f.want}if(d>4.9)want=f.want=Math.atan2(-dx,-dz)+Math.sin(f.p)*.6}
  if(want!=null){let q=want-f.h;q=Math.atan2(Math.sin(q),Math.cos(q));f.h+=q*Math.min(1,dt*(f.go?4:f.run>0?5:1.8))}
@@ -75,7 +79,7 @@ function swim(f,t,dt){let sp=f.v,want=f.want;const dx=f.x-C.x,dz=f.z-C.z,d=Math.
  f.k=Math.min(1,f.k+dt);const lim=-1.35+Math.max(0,e-3)*.26;f.p+=dt*(3+sp*5);f.g.position.set(f.x,Math.max(lim,f.y+Math.sin(t*.8+f.w)*.03),f.z);f.g.rotation.y=f.h+Math.sin(f.p)*.09;f.g.tail.rotation.y=Math.sin(f.p-.9)*.55;f.g.scale.setScalar(size(f.i)*f.k)}
 
 /* ---------- 낚시 진행 ---------- */
-let st='idle',tm=0,sel=null,B={x:0,z:0,y:0},ring=0,card=null,ripple=0;
+let st='idle',tm=0,crowd=0,B={x:0,z:0,y:0},ring=0,card=null,ripple=0;
 const say=(s,c)=>{const e=$('fsMsg');if(e.textContent!==s)e.textContent=s;e.className=c||''};
 const btn=(s,c)=>{const e=$('fsGo');if(e.textContent!==s)e.textContent=s;e.className=c||''};
 let play=true,gap=.8,got=0;
@@ -83,15 +87,18 @@ function state(s){st=s;tm=0;btn(play?'잠시 멈춤':'다시 시작',play?'':'go
  if(s==='idle'){if(!play)say('낚시를 멈췄어요');else if(gap<1)say('낚싯대를 준비하고 있어요')}
  if(s==='cast')say('휙! 낚싯대를 던졌어요');
  if(s==='wait')say('물고기를 기다리고 있어요');
- if(s==='bite')say('물었어요!','hot');
+ if(s==='bite')say('물었어요! 누구일까요?','hot');
  if(s==='reel')say('끌어올리는 중이에요')}
-function cast(){const a=Math.PI*(1+Math.random()),r=1+Math.random()*3;B.x=C.x+Math.cos(a)*r*.9+1;B.z=C.z-Math.sin(a)*r*.5;if(sel){sel.go=null}sel=fish[Math.floor(Math.random()*fish.length)];X.bt=2.6+Math.random()*3.6;ripple=0;state('cast')}
+function cast(){const a=Math.PI*(1+Math.random()),r=1+Math.random()*3;B.x=C.x+Math.cos(a)*r*.9+1;B.z=C.z-Math.sin(a)*r*.5;fish.forEach(f=>f.go=null);crowd=0;X.bt=2.6+Math.random()*3.6;ripple=0;state('cast')}
 /* 멈춤 · 다시 시작 */
 function toggle(){play=!play;if(!play&&(st==='wait'||st==='cast')){scare();X.bob.visible=false;state('idle')}else state(st);if(play&&st==='idle'){gap=.5;tm=0}}
-function scare(){if(sel){sel.go=null;sel.run=1.6;sel.want=Math.random()*6.283}sel=null}
+function scare(){fish.forEach(f=>{if(f.go){f.go=null;f.run=.9+Math.random()*.9;f.want=Math.atan2(f.x-B.x,f.z-B.z)+(Math.random()-.5)*1.2}});crowd=0;if(X){X.sh.visible=X.qm.visible=false}}
+/* 가까이 있던 예닐곱 마리가 미끼를 살피러 와요. 이 중 누가 물었는지, 아니면 다른 물고기인지는 아무도 몰라요 */
+function gather(){crowd=1;const n=6+Math.floor(Math.random()*3);fish.map(f=>[Math.hypot(f.x-B.x,f.z-B.z)+Math.random()*2.5,f]).sort((a,b)=>a[0]-b[0]).slice(0,n).forEach(([,f],k)=>f.go={a:k/n*6.283+Math.random()*.5,r:.45+Math.random()*.65,s:(Math.random()<.5?-1:1)*(.5+Math.random()*.6)})}
 FI.tap=()=>{};
-function done(){const FA=window.DSD_FARM,i=sel.i,[n,,,,,,a,b]=LIST[i],cm=Math.round((a+Math.random()*(b-a))*10)/10,d=load(),o=d.s[i],nw=!o,best=o&&cm>o.cm,keep=FA.fishRoom()>0;d.s[i]={n:(o?o.n:0)+1,cm:Math.max(cm,o?o.cm:0),k:(o?o.k:0)+(keep?1:0)};store(d);if(keep)FA.fishIn();got++;
- X.S.remove(sel.g);fish[fish.indexOf(sel)]=spawn(pick());sel=null;X.bob.visible=false;gap=nw?2.4:1.5;state('idle');const [t,m]=FA.today();
+/* 무엇이 낚였는지는 다 끌어올린 순간에 50종 가운데 똑같은 확률로 정해져요 */
+function done(){const FA=window.DSD_FARM,i=pick(),[n,,,,,,a,b]=LIST[i],cm=Math.round((a+Math.random()*(b-a))*10)/10,d=load(),o=d.s[i],nw=!o,best=o&&cm>o.cm,keep=FA.fishRoom()>0;d.s[i]={n:(o?o.n:0)+1,cm:Math.max(cm,o?o.cm:0),k:(o?o.k:0)+(keep?1:0)};store(d);if(keep)FA.fishIn();got++;
+ {const q=fish.findIndex(f=>f.i===i);X.S.remove(fish[q].g);fish[q]=spawn(i)}X.bob.visible=X.sh.visible=X.qm.visible=false;gap=nw?2.4:1.5;state('idle');const [t,m]=FA.today();
  say(keep?`오늘 ${t} / ${m}마리 담았어요`:'오늘 어망이 가득 찼어요. 지금부터는 도감에만 남겨요');
  const e=$('fsCard');e.className=nw?'nw':'';e.innerHTML=`<img alt="" src="${icon(i)}"><span><small>${nw?'새로 만난 물고기':best?'가장 큰 기록':'낚았어요'}</small><b>${n} <em>${cm}cm</em></b><small class="p">${keep?`어망에 담음 · 이삭 ${FA.fishPrice(i)}`:'놓아줌'} · 도감 ${Object.keys(d.s).length}/${LIST.length}</small></span>`;e.hidden=false;clearTimeout(X.ct);X.ct=setTimeout(()=>{e.hidden=true},nw?3600:2600);if(X.fx)X.fx(STAND[0],1.6,STAND[1]-1,12);if(window.DSD_SAVE)DSD_SAVE.got('fish')}
 /* 도감 그림 */
@@ -99,14 +106,14 @@ const ic={};function icon(i){if(ic[i])return ic[i];const g=model(i);g.rotation.y
 FI.icon=icon;
 FI.book=()=>{const d=load().s,k=Object.keys(d).length,U=window.DSD_GARDEN.ui;U.open({k:'fish'},U.head('민물고기 도감')+`<p>${k} / ${LIST.length}종을 만났어요. 50종 모두 만날 확률이 같아요.</p><div class="gdg g3 fsb">${LIST.map((f,i)=>d[i]?`<div><img alt="" src="${icon(i)}">${f[0]}<small>최고 ${d[i].cm}cm · ${d[i].n}번</small></div>`:`<div class="no"><i>?</i>${i+1}번<small>아직 못 만났어요</small></div>`).join('')}</div>`)};
 
-FI.anim=(t,dt)=>{if(!X)return;X.lay[0].offset.set(t*.013,Math.sin(t*.2)*.05);X.lay[1].offset.set(-t*.009,t*.007);fish.forEach(f=>{if(!(f===sel&&st==='reel'))swim(f,t,dt)});
+FI.anim=(t,dt)=>{if(!X)return;X.lay[0].offset.set(t*.013,Math.sin(t*.2)*.05);X.lay[1].offset.set(-t*.009,t*.007);fish.forEach(f=>swim(f,t,dt));
  if(ring>0){ring=Math.max(0,ring-dt*.9);X.rg.position.set(B.x,-.09,B.z);X.rg.scale.setScalar(.3+(1-ring)*1.7);X.rg.material.opacity=ring*.75}else X.rg.material.opacity=0;
  if(!FI.on)return;tm+=dt;if(st==='idle'&&play&&tm>gap)cast();const bb=X.bob,T=X.T;
  X.rod.updateMatrixWorld();X.tip.set(0,4.4*Math.cos(1.05),-4.4*Math.sin(1.05)).applyMatrix4(X.rod.matrixWorld);const lift=st==='reel'?Math.min(.5,tm):st==='cast'?-Math.sin(Math.min(1,tm/.7)*Math.PI)*.45:st==='bite'?-.12+Math.sin(t*30)*.03:0;X.rod.rotation.x+=(lift-X.rod.rotation.x)*Math.min(1,dt*14);
  if(st==='cast'){const k=Math.min(1,tm/.75);bb.visible=true;bb.position.set(X.tip.x+(B.x-X.tip.x)*k,X.tip.y+(-.1-X.tip.y)*k+Math.sin(k*Math.PI)*1.5,X.tip.z+(B.z-X.tip.z)*k);if(k>=1){ring=1;state('wait')}}
- else if(st==='wait'){const left=X.bt-tm;bb.position.set(B.x,-.1+Math.sin(t*2.4)*.03,B.z);if(left<2.4&&sel&&!sel.go)sel.go={x:B.x,z:B.z};if(left<1.1&&(ripple-=dt)<0){ripple=.42;ring=.6;bb.position.y-=.09}if(left<0){const near=sel&&Math.hypot(sel.x-B.x,sel.z-B.z)<.75;if(near||left<-4){ring=1;state('bite')}}}
- else if(st==='bite'){bb.position.set(B.x+Math.sin(t*23)*.05,-.42+Math.sin(t*17)*.06,B.z);if((ripple-=dt)<0){ripple=.3;ring=1}if(tm>.8)state('reel')}
- else if(st==='reel'){const k=Math.min(1,tm/1.1),e=k*k*(3-2*k);bb.position.set(B.x+(STAND[0]-.4-B.x)*e,-.2+e*1.7+Math.sin(k*Math.PI)*1.1,B.z+(STAND[1]-1.3-B.z)*e);const g=sel.g;g.position.set(bb.position.x,bb.position.y-.55,bb.position.z);g.rotation.set(-1.1*e+Math.sin(t*22)*.12,sel.h,Math.sin(t*26)*.3);g.tail.rotation.y=Math.sin(t*34)*.8;if(k>=1)done()}
+ else if(st==='wait'){const left=X.bt-tm;bb.position.set(B.x,-.1+Math.sin(t*2.4)*.03,B.z);if(left<2.6&&!crowd)gather();if(left<1.1&&(ripple-=dt)<0){ripple=.42;ring=.6;bb.position.y-=.09}if(left<0){ring=1;state('bite')}}
+ else if(st==='bite'){bb.position.set(B.x+Math.sin(t*23)*.05,-.42+Math.sin(t*17)*.06,B.z);if((ripple-=dt)<0){ripple=.3;ring=1}if(tm>.8){scare();ring=1;state('reel')}}
+ else if(st==='reel'){const k=Math.min(1,tm/1.1),e=k*k*(3-2*k);bb.position.set(B.x+(STAND[0]-.4-B.x)*e,-.2+e*1.7+Math.sin(k*Math.PI)*1.1,B.z+(STAND[1]-1.3-B.z)*e);const g=X.sh;g.visible=X.qm.visible=true;X.qm.position.set(bb.position.x,bb.position.y+.55,bb.position.z);g.position.set(bb.position.x,bb.position.y-.55,bb.position.z);g.rotation.set(-1.1*e+Math.sin(t*22)*.12,.6,Math.sin(t*26)*.3);g.tail.rotation.y=Math.sin(t*34)*.8;if(k>=1)done()}
  const L=bb.visible;X.line.visible=L;if(L){const a=X.line.geometry.attributes.position,s=st==='bite'||st==='reel'?0:.5;for(let i=0;i<9;i++){const k=i/8;a.setXYZ(i,X.tip.x+(bb.position.x-X.tip.x)*k,X.tip.y+(bb.position.y+.4-X.tip.y)*k-Math.sin(k*Math.PI)*s,X.tip.z+(bb.position.z-X.tip.z)*k)}a.needsUpdate=true}};
 
 /* ---------- 화면 ---------- */
@@ -125,7 +132,7 @@ card=document.createElement('div');card.id='fsCard';card.hidden=true;$('goPop').
 $('fsGo').onclick=toggle;$('fsEnd').onclick=()=>FI.stop();$('fsBook').onclick=()=>FI.book();
 let keep=null;
 FI.start=()=>{if(FI.on||!X)return;const c=X.Y.cam;keep={az:c.az,el:c.el,rad:c.rad};c.az=0;c.rad=c.radBase*1.08;FI.on=true;document.body.classList.add('fishing');window.DSD_GARDEN.close();ui.hidden=false;X.rod.visible=true;play=true;gap=2.2;got=0;state('idle');const [t,m]=window.DSD_FARM.today();say(t<m?`낚시를 시작할게요. 오늘 ${t} / ${m}마리`:'오늘 어망은 가득 찼어요. 도감에만 남겨요')};
-FI.stop=()=>{if(!FI.on)return;FI.on=false;if(sel&&st==='reel'){sel.g.rotation.set(0,0,0)}scare();document.body.classList.remove('fishing');ui.hidden=card.hidden=true;X.rod.visible=X.bob.visible=X.line.visible=false;st='idle';if(keep){const c=X.Y.cam;c.az=keep.az;c.el=keep.el;c.rad=keep.rad}};
+FI.stop=()=>{if(!FI.on)return;FI.on=false;scare();document.body.classList.remove('fishing');ui.hidden=card.hidden=true;X.rod.visible=X.bob.visible=X.line.visible=false;st='idle';if(keep){const c=X.Y.cam;c.az=keep.az;c.el=keep.el;c.rad=keep.rad}};
 /* 위에서 내려다보는 각도로 맞추기 (처음에만, 이후에는 끌어서 돌려 볼 수 있어요) */
 FI.cam=(c,dt)=>{const k=Math.min(1,dt*3);const X1=C.x+Math.sin(c.az)*2.7,Z1=C.z+Math.cos(c.az)*2.7,j=keep&&keep.set?1:k;c.target.x+=(X1-c.target.x)*j;c.target.z+=(Z1-c.target.z)*j;c.target.y+=(0-c.target.y)*k;if(keep&&!keep.set){c.el+=(1.22-c.el)*k;if(Math.abs(c.el-1.22)<.02)keep.set=1}};
 FI.drag=()=>{if(keep)keep.set=1};
