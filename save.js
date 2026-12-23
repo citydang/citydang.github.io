@@ -8,8 +8,8 @@ const get=(k,d)=>{try{const v=localStorage.getItem('chapel.'+k);return v==null?d
 const put=(k,v)=>{try{localStorage.setItem('chapel.'+k,JSON.stringify(v));return true}catch(e){return false}};
 const S=window.DSD_SAVE={on:false};
 let prov={kakao:false,google:false},ses=null,ready=false,busy=false,queue=false,last='',lastPush=0,failed=false;
-const toast=s=>window.DSD&&DSD.toast(s),/* 개인정보처리방침에 미리 알린 날부터 열려요. 그 전에는 관리자만 시험해 볼 수 있어요 */
- OPEN='2026-12-30',live=()=>!!window.DSD_ALL||new Date(Date.now()+9*3600e3).toISOString().slice(0,10)>=OPEN,can=()=>live()&&(prov.kakao||(prov.google&&!window.DSD_INAPP));
+const toast=s=>window.DSD&&DSD.toast(s),/* 개인정보처리방침에 미리 알린 날부터 열려요. 그 전에는 관리자와 시험용 주소(?linktest)로 연 기기만 볼 수 있어요 */
+ OPEN='2026-12-30',TST=(()=>{try{if(/[?&]linktest\b/.test(location.search))localStorage.setItem('dsd.linktest','1');return localStorage.getItem('dsd.linktest')==='1'}catch(e){return false}})(),live=()=>!!window.DSD_ALL||TST||new Date(Date.now()+9*3600e3).toISOString().slice(0,10)>=OPEN,can=()=>live()&&(prov.kakao||(prov.google&&!window.DSD_INAPP));
 /* ---------- 닉네임: 한글만 1~4글자 또는 영어만 1~8글자. 서버도 같은 규칙으로 한 번 더 확인해요 ---------- */
 const NRE=/^(?:[가-힣]{1,4}|[A-Za-z]{1,8})$/,PRE=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const N=window.DSD_NICK={me:'',pub:'',ok:v=>NRE.test(String(v||''))},NM=new Map();let want=new Set(),nt=0;
