@@ -268,7 +268,7 @@ const r2=v=>Math.round(v*100)/100;
 const ACTS=new Set(['idle','walk','sit','pray']);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* --- Supabase Realtime --- */
-let sbCh=null,sbSig='',sbLast=0,sbTimer=null;
+let sbCli=null,sbCh=null,sbSig='',sbLast=0,sbTimer=null,sbUp=false,sbDown=0,sbTry=0,sbRe=null,sbGen=0;
 const myId=(()=>{try{let v=sessionStorage.getItem('chapel.id');if(!v){v=Math.random().toString(36).slice(2,12);sessionStorage.setItem('chapel.id',v)}return v}catch(e){return Math.random().toString(36).slice(2,12)}})();
 const sbPeers=new Map(); /* id -> {meta, sim} */
 /* 잘못된 값이나 가짜 접속이 쏟아져도 느려지지 않게: 300명까지만 따라가고, 화면에는 가까운 40명까지만 그려요 */
@@ -279,33 +279,66 @@ function sbState(){
  return{sc:me.sc,n:'',w:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),a,c:stats.candles|0,h:hymnOn?1:0,p,k:window.DSD_ACCSIG?window.DSD_ACCSIG():'',u:window.DSD_NICK?DSD_NICK.pub:''};
 }
 function sigOf(s){return JSON.stringify(s.a==='walk'?{...s,x:0,z:0,r:0}:s)}
-function sbSend(force){
- if(!sbCh||!entered)return;
- const sig=sigOf(sbState());
- if(!force&&sig===sbSig)return;
- const go=()=>{const s=sbState();sbSig=sigOf(s);sbLast=Date.now();sbCh.track(s).catch(()=>{})};
- clearTimeout(sbTimer);
- if(force||Date.now()-sbLast>350)go();else sbTimer=setTimeout(go,360);
+/* 서버는 한 사람이 30초에 5번 넘게 '접속 상태(presence)'를 보내면 연결을 끊어요.
+   그래서 접속 상태는 들어올 때·장소나 옷을 바꿀 때만 아껴 보내고, 걷고 앉는 움직임은 방송(broadcast)으로 보내요 */
+const PR={at:[],sig:'',tm:0};
+function sbPack(){return{...sbState(),q:Date.now()}}
+function sbTrack(force){
+ if(!sbUp||!entered)return;const s=sbPack(),sig=[s.sc,s.w,s.k,s.u].join('|');if(!force&&sig===PR.sig)return;
+ const now=Date.now();PR.at=PR.at.filter(t=>now-t<32000);clearTimeout(PR.tm);
+ if(PR.at.length>=3){PR.tm=setTimeout(()=>sbTrack(true),32100-(now-PR.at[0]));return}
+ PR.at.push(now);PR.sig=sig;sbCh.track({s}).catch(()=>{});
 }
-function sbFx(k,i){if(sbCh)sbCh.send({type:'broadcast',event:'fx',payload:{id:myId,k,i}}).catch(()=>{})}
+function sbMove(){if(!sbUp||!entered)return;const s=sbPack();sbSig=sigOf(s);sbLast=Date.now();sbCh.send({type:'broadcast',event:'mv',payload:{id:myId,s}}).catch(()=>{})}
+function sbSend(force){
+ if(!entered)return;sbTrack();
+ if(!force&&sigOf(sbState())===sbSig)return;
+ const gap=me.ride?700:350,w=gap-(Date.now()-sbLast);clearTimeout(sbTimer);
+ if(w<=0)sbMove();else sbTimer=setTimeout(sbMove,w+10);
+}
+function sbFx(k,i){if(sbUp)sbCh.send({type:'broadcast',event:'fx',payload:{id:myId,k,i}}).catch(()=>{})}
+/* 받은 상태 반영: 늦게 도착한 옛 소식은 버려요 */
+function sbTake(id,m,add){
+ if(!m||typeof m!=='object'||!okXZ(m.x,m.z))return false;let P=sbPeers.get(id);
+ if(!P){if(!add||sbPeers.size>=PEER_MAX)return false;P={sim:{x:m.x,z:m.z,r:okN(m.r)?m.r:0,path:[],act:'idle'},sayN:0,sayI:-1,emo:0,meta:null,t:Date.now(),q:0,gone:0};sbPeers.set(id,P)}
+ const q=okN(m.q)?m.q:0;if(P.meta&&(q?q<=P.q:P.raw===m))return true;P.q=q;P.raw=m;P.meta=m;P.t=Date.now();
+ if(m.a==='walk'&&Array.isArray(m.p)&&m.p.length){P.sim.path=m.p.slice(0,8).filter(v=>Array.isArray(v)&&v.length===2&&okXZ(+v[0],+v[1])).map(v=>({x:+v[0],z:+v[1]}));P.sim.act='walk'}
+ else{P.sim.path=[{x:m.x,z:m.z}];P.sim.act='settle';P.sim.r=okN(m.r)?m.r:P.sim.r}
+ return true}
+/* 잠깐 끊긴 사람은 바로 지우지 않고 12초 기다려요. 나간다고 알린 사람은 바로 지워요 */
+setInterval(()=>{const now=Date.now();let c=false;
+ if(sbDown&&now-sbDown>25000&&sbPeers.size){sbPeers.clear();NET='sb-wait';c=true}
+ if(!sbDown)for(const [id,P] of sbPeers)if(P.gone&&now-P.gone>12000){sbPeers.delete(id);c=true}
+ if(c)updCount()},2000);
+/* 연결이 끊기면 조금씩 간격을 늘려 가며 새로 연결해요 */
+function sbLost(wait){if(!sbDown)sbDown=Date.now();sbUp=false;clearTimeout(sbRe);const d=wait!=null?wait:Math.min(30000,900*2**Math.min(5,sbTry))+Math.random()*900;sbRe=setTimeout(()=>{if(!sbUp){sbTry++;sbOpen()}},d)}
+function sbOpen(){
+ const gen=++sbGen,old=sbCh;clearTimeout(sbRe);sbUp=false;if(old)try{Promise.resolve(sbCli.removeChannel(old)).catch(()=>{})}catch(e){}
+ let first=true;const ch=sbCh=sbCli.channel('forest-chapel',{config:{presence:{key:myId},broadcast:{self:false}}});
+ ch.on('presence',{event:'sync'},()=>{if(gen!==sbGen)return;
+  const st=ch.presenceState(),seen=new Set();let fresh=false;
+  for(const id in st){if(seen.size>=PEER_MAX)break;if(id===myId||id.length>40)continue;const l=st[id]||[];let m=null;for(const o of l){const v=o&&(o.s||o);if(v&&(!m||(+v.q||0)>=(+m.q||0)))m=v}const had=sbPeers.has(id);if(!sbTake(id,m,true))continue;seen.add(id);sbPeers.get(id).gone=0;if(!had)fresh=true}
+  const now=Date.now();for(const [id,P] of sbPeers)if(!seen.has(id)&&!P.gone)P.gone=now;
+  /* 새로 온 사람에게 지금 내 자리를 알려 줘요 (사람이 많으면 겹치지 않게 나눠서) */
+  if(fresh&&!first&&sbPeers.size<=25)setTimeout(sbMove,150+Math.random()*(300+sbPeers.size*80));first=false;
+  updCount()});
+ ch.on('broadcast',{event:'mv'},({payload})=>{if(payload&&typeof payload.id==='string'&&payload.id!==myId&&sbTake(payload.id,payload.s,false)){sbPeers.get(payload.id).gone=0;updCount()}});
+ ch.on('broadcast',{event:'bye'},({payload})=>{if(payload&&sbPeers.delete(String(payload.id)))updCount()});
+ ch.on('broadcast',{event:'fx'},({payload})=>{const P=payload&&sbPeers.get(String(payload.id));if(!P)return;if(payload.k==='say'&&Number.isInteger(payload.i)){P.sayI=payload.i;P.sayN++}if(payload.k==='emo')P.emo++});
+ ch.subscribe(s=>{if(gen!==sbGen)return;
+  if(s==='SUBSCRIBED'){clearTimeout(sbRe);sbUp=true;sbDown=0;sbTry=0;NET='sb';PR.sig='';sbTrack(true);setTimeout(sbMove,500)}
+  else if(s==='CLOSED')sbLost();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')sbLost(sbTry?null:6000);
+  updCount()});
+}
 function sbStart(cfg){
  try{
-  const cli=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{realtime:{params:{eventsPerSecond:8}},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dsd-rt'}});
-  sbCh=cli.channel('forest-chapel',{config:{presence:{key:myId},broadcast:{self:false}}});
-  sbCh.on('presence',{event:'sync'},()=>{
-   const st=sbCh.presenceState(),seen=new Set();
-   for(const id in st){if(seen.size>=PEER_MAX)break;if(id===myId||id.length>40)continue;const m=st[id]&&st[id][st[id].length-1];if(!m||!okXZ(m.x,m.z))continue;seen.add(id);
-    let P=sbPeers.get(id);if(!P){P={sim:{x:m.x,z:m.z,r:okN(m.r)?m.r:0,path:[],act:'idle'},sayN:0,sayI:-1,emo:0,meta:null,t:Date.now()};sbPeers.set(id,P)}
-    if(P.meta!==m){P.meta=m;P.t=Date.now();
-     if(m.a==='walk'&&Array.isArray(m.p)&&m.p.length){P.sim.path=m.p.slice(0,8).filter(q=>Array.isArray(q)&&q.length===2&&okXZ(+q[0],+q[1])).map(q=>({x:+q[0],z:+q[1]}));P.sim.act='walk'}
-     else{P.sim.path=[{x:m.x,z:m.z}];P.sim.act='settle';P.sim.r=okN(m.r)?m.r:P.sim.r}}}
-   for(const id of [...sbPeers.keys()])if(!seen.has(id))sbPeers.delete(id);
-   updCount();
-  });
-  sbCh.on('broadcast',{event:'fx'},({payload})=>{const P=payload&&sbPeers.get(String(payload.id));if(!P)return;if(payload.k==='say'&&Number.isInteger(payload.i)){P.sayI=payload.i;P.sayN++}if(payload.k==='emo')P.emo++});
-  sbCh.subscribe(s=>{if(s==='SUBSCRIBED'){NET='sb';sbSend(true)}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){NET='sb-wait'}updCount()});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(NET==='sb')sbSend(true);else{try{sbCh.subscribe()}catch(e){}}}});
-  addEventListener('pagehide',()=>{try{sbCh.untrack()}catch(e){}});
+  const rt={params:{eventsPerSecond:8}};if(window.Worker&&location.protocol==='https:'){rt.worker=true;rt.workerUrl='hb.js'}
+  sbCli=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{realtime:rt,auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dsd-rt'}});
+  sbOpen();
+  /* 다른 앱을 보다 돌아왔거나 인터넷이 다시 이어지면 곧바로 확인해요 */
+  const wake=()=>{if(document.hidden)return;if(!sbUp||sbCh.state&&sbCh.state!=='joined'){sbTry=0;sbLost(200)}else sbSend(true)};
+  document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});
+  addEventListener('pagehide',()=>{if(!sbUp)return;PR.sig='';try{sbCh.send({type:'broadcast',event:'bye',payload:{id:myId}}).catch(()=>{});sbCh.untrack().catch(()=>{})}catch(e){}});
  }catch(e){NET='solo'}
 }
 let lastSim=performance.now();
@@ -426,7 +459,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   const draw=im=>{const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#14161b';x.fillRect(0,0,W,H);if(im){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}tx.needsUpdate=true};
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
-const CAMP_PRE=location.hostname!=='citydang.github.io'&&!window.DSD_CLOSED,campLoad=()=>{if(window.DSD_CAMP||campLoad.on)return;campLoad.on=true;const s=document.createElement('script');s.src='camp.js?v=1224b';s.onerror=()=>campLoad.on=false;document.body.append(s)},campShut=()=>{if(CAMP_PRE){if(window.DSD_CAMP)return false;campLoad();toast('캠핑장을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');return true}toast('캠핑장은 아직 공사 중이에요. 곧 문을 열어요');return true};window.DSD_SHUT=campShut;if(CAMP_PRE)window.DSD_CAMPLOAD=campLoad;
+const CAMP_PRE=location.hostname!=='citydang.github.io'&&!window.DSD_CLOSED,campLoad=()=>{if(window.DSD_CAMP||campLoad.on)return;campLoad.on=true;const s=document.createElement('script');s.src='camp.js?v=1224c';s.onerror=()=>campLoad.on=false;document.body.append(s)},campShut=()=>{if(CAMP_PRE){if(window.DSD_CAMP)return false;campLoad();toast('캠핑장을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');return true}toast('캠핑장은 아직 공사 중이에요. 곧 문을 열어요');return true};window.DSD_SHUT=campShut;if(CAMP_PRE)window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:11.6,z:66.6};
 const GATE={x:16.6,z:-12.3,r:-2.39,ox:12.6,oz:-9.2};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
