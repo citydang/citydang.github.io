@@ -208,7 +208,7 @@ function openAdNotice(it){const top=Array.isArray(it.top)?it.top:[],bot=Array.is
   html:(top[1]?'<p class="hl">'+esc(top[1])+'</p>':'')+(it.desc?'<p>'+esc(it.desc).replace(/\n/g,'<br>')+'</p>':'')+(bot[0]?'<p>'+esc(bot[0])+'</p>':'')+(top[0]?'<p class="meta">'+esc(top[0])+'</p>':'')})}
 function openApplyNotice(){const f=String(CONTENT.apply.form||''),ok=/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\/[^\s"'<>]+$/.test(f);
  openNotice({k:'apply',title:'후원 공고 신청',link:ok?f:'',btn:'후원 공고 신청하기',
-  html:'<p class="hl">도움이 필요한 아이와 이웃이 있나요?</p><p>도심당의 전광판과 1~6호실 매장에 여러분의 후원 공고를 올려, 이곳을 찾는 분들께 함께 알려 드려요.</p>'+
+  html:'<p class="hl">도움이 필요한 아이와 이웃이 있나요?</p><p>도심당의 전광판과 1~6호실 부스에 여러분의 후원 공고를 올려, 이곳을 찾는 분들께 함께 알려 드려요.</p>'+
    '<ul><li><b>전광판</b> — 광장 예배당 정면, 가장 눈에 띄는 자리</li><li><b>1~3호실</b> — 1호실은 아이들의 식사를 돕는 식당</li><li><b>4~6호실</b> — 4호실은 배움과 체험을 돕는 공부방</li></ul>'+
    '<ol><li>구글폼에서 공고 위치를 고르고</li><li>사업계획서(목적·내용·기간·예산 등)를 작성하면</li><li>검토 후 게시 여부를 연락드려요</li></ol>'+
    '<p class="meta">공고 이미지는 '+esc(CONTENT.apply.email||'')+' 으로 보내 주세요</p>'});if(!ok)$('nGo').hidden=true;
@@ -705,7 +705,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
 const C=lazy(()=>DSD_CHAPEL({T,M,canvasTex,textTex,glassTex,glowSprite,rnd,renderer,makeLamb:(...a)=>makeLamb(...a)}),c=>fitCam(c,11));
 
 /* ================================================================
-   SCENE C/D — 1~3호실 · 4~6호실 (후원 나눔 매장 3곳씩, rooms.js)
+   SCENE C/D — 1~3호실 · 4~6호실 (출입구 하나, 부스 3곳씩, rooms.js)
    ================================================================ */
 const room0=()=>({scene:new T.Scene(),hits:[],seats:[]}),R_=lazy(()=>{const r=room0();B=r;DSD_ROOMS.room(r,{T,box,cyl,mesh,M,canvasTex,glowSprite},-1);return r}),S_=lazy(()=>{const r=room0();B=r;DSD_ROOMS.room(r,{T,box,cyl,mesh,M,canvasTex,glowSprite},1);return r});
 if(P.adInit)P.adInit();
@@ -1032,7 +1032,7 @@ function tap(e){
   if(k==='garden'){walkTo(-15.6,8.2,'enterY');return}
   if(k==='gexit'){walkTo(30,8.2,'exit');return}
   if(k.k==='plot'){const o=Y_.plots[k.i];DSD_GARDEN.close();Y_.mark(k.i);walkTo(o.sx,o.sz,'plot:'+k.i);return}
-  if(k.k==='bld'){walkTo((k.n<4?-1:1)*17.5,DSD_ROOMS.BZ[k.n],'bld:'+k.n);return}
+  if(k.k==='bld'){walkTo((k.n<4?-1:1)*17.5,DSD_ROOMS.IN[k.n<4?'r':'s'],'bld:'+k.n);return}
   if(k.k==='shop'){goShop(k.n);return}
   if(k==='menu'){openMenu();return}
   if(k==='apply'||k.k==='apply'){openApplyNotice();return}
@@ -1060,7 +1060,7 @@ function goShop(n){const x=DSD_ROOMS.BX[(n-1)%3],z=-3.7;shopAt=n;if(Math.hypot(m
 fx.shop=i=>goShop((me.sc==='s'?3:0)+i);
 function openShop(n){const q=DSD_ROOMS.info(n),f=String(CONTENT.apply.form||''),ok=/^https:\/\/(docs\.google\.com\/forms|forms\.gle)\/[^\s"'<>]+$/.test(f),p=t=>'<p>'+esc(t).replace(/\n/g,'<br>')+'</p>',nm=n+'호실'+(q.name?' '+q.name:'');shopAt=n;DSD_STAT('donate_open');
  if(q.live)openNotice({title:nm,img:q.img,fb:q.fallback,link:q.link,btn:q.btn||'함께하기',html:'<p class="hl">'+esc(q.title)+'</p>'+(q.desc?p(q.desc):'')+(q.period?'<p class="meta">'+esc(q.period)+'</p>':'')+(q.account?'<p>후원 계좌<br><b id="shAcc" style="user-select:all">'+esc(q.account)+'</b></p><button class="bb" type="button" id="shCopy">계좌번호 복사</button>':'')+(q.contact?'<p>문의 '+esc(q.contact)+'</p>':'')+(q.photos.length?'<div class="shp">'+q.photos.slice(0,8).map(o=>`<img loading="lazy" src="${esc(o.src)}" alt="${esc(o.cap||'')}">`).join('')+'</div>':'')+'<p class="meta">도심당은 후원처를 소개할 뿐 후원금을 받지 않아요. 후원금 관리 책임은 각 기관에 있어요.</p>'});
- else openNotice({title:nm,link:ok?f:'',btn:'후원 공고 신청하기',html:'<p class="hl">이 매장에서 함께할 후원 공고를 모집하고 있어요</p>'+(q.sub?p(q.name+' · '+q.sub):'')+'<p>도움이 필요한 아이와 이웃의 이야기를 매장 안내판에 걸고, 찾아온 분들께 알려 드려요.</p><ol><li>신청서에 희망하는 위치('+n+'호실)를 적고</li><li>사업계획서를 작성해 주시면</li><li>검토 후 게시 여부를 연락드려요</li></ol>'});
+ else openNotice({title:nm,link:ok?f:'',btn:'후원 공고 신청하기',html:'<p class="hl">이 부스에서 함께할 후원 공고를 모집하고 있어요</p>'+(q.sub?p(q.name+' · '+q.sub):'')+'<p>도움이 필요한 아이와 이웃의 이야기를 부스 안내판에 걸고, 찾아온 분들께 알려 드려요.</p><ol><li>신청서에 희망하는 위치('+n+'호실)를 적고</li><li>사업계획서를 작성해 주시면</li><li>검토 후 게시 여부를 연락드려요</li></ol>'});
  const b=$('shCopy');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(q.account);toast('계좌번호를 복사했어요');DSD_STAT('acct_copy')}catch(e){toast('복사하지 못했어요. 길게 눌러 복사해 주세요')}}}
 fx.seatRandom=()=>{const free=C.seats.map((s,i)=>i).filter(i=>!seatTaken(i));if(!free.length){toast('빈자리가 없어요. 이 자리에서 기도해요');beginPray();return}goSeat(free[Math.floor(Math.random()*free.length)],'pray');toast('빈자리로 가고 있어요')};
 function useThing(k){if(!window.DSD)return;if(me.sc==='g')DSD.openClaw(k);else if(k==='mirror')DSD.openDress();else if(k==='wall')DSD.openWall();else DSD.openBooth({b1:'fountain',b2:'night',b3:'tree'}[k])}
@@ -1085,11 +1085,11 @@ function switchTo(sc,then){
   me.sc=sc;me.seat=-1;me.target=-1;me.act='idle';me.goal='';const sp=SC[sc].spawn;me.x=sp.x;me.z=sp.z;me.r=sp.r;me.y=0;DSD_FISH.stop();DSD_GARDEN.close();
   const jr=k=>r2((Math.random()-.5)*k);
   if(sc==='c')me.path=[{x:jr(1.6),z:r2(9.7+Math.random()*.8)}];
-  else if(sc==='r'||sc==='s'){if((shopAt>3)!==(sc==='s'))shopAt=sc==='s'?4:1;const x=DSD_ROOMS.BX[(shopAt-1)%3];me.path=[{x:r2(x*.45),z:5.2},{x:r2(x+Math.random()*.6-.3),z:3.4},{x:r2(x+Math.random()-.5),z:r2(-.4+Math.random()*.6)}]}
+  else if(sc==='r'||sc==='s'){me.path=[{x:r2(Math.random()*1.6-.8),z:r2(3.1+Math.random()*.7)}]}
   else if(isRoom(sc))me.path=[{x:jr(3),z:r2(4.8+Math.random()*1.2)}];
   else if(sc==='y')me.path=[{x:r2(20+Math.random()),z:8.2},{x:r2(6+Math.random()*2),z:r2(7.6+Math.random())}];
   else if(from==='y'){me.x=-15.6;me.z=8.2;me.r=Math.PI/2;me.path=[{x:r2(-9.6+Math.random()),z:r2(8.4+Math.random())}]}
-  else if(from==='r'||from==='s'){const q=from==='r'?-1:1,z=DSD_ROOMS.BZ[shopAt]||0;me.x=q*17.3;me.z=z;me.r=-q*Math.PI/2;me.path=[{x:q*r2(12.4+Math.random()*.8),z:r2(z+Math.random()-.5)}]}
+  else if(from==='r'||from==='s'){const q=from==='r'?-1:1,z=DSD_ROOMS.IN[from];me.x=q*17.3;me.z=z;me.r=-q*Math.PI/2;me.path=[{x:q*r2(12.4+Math.random()*.8),z:r2(z+Math.random()-.5)}]}
   else if(from==='g'||from==='f'){const q=from==='g'?1:-1;me.x=q*14.8;me.z=44;me.r=-q*Math.PI/2;me.path=[{x:q*12.6,z:r2(48.4+Math.random())}]}
   else{me.r=0;me.path=[{x:jr(4),z:r2(-9.8+Math.random()*1.5)}]}
   const c=SC[sc].cam;c.az=0;if(sc==='c')c.target.set(0,1.6,5.8);else if(isRoom(sc))c.target.set(0,1.2,2.5);else c.target.set(me.x,1,me.z-3);
@@ -1097,7 +1097,7 @@ function switchTo(sc,then){
   for(const [k,L] of peerLambs){disposeLamb(L);peerLambs.delete(k)}
   setRail();updCount();placeCam();pres(true);if(sc==='c'){if(!hymnOn)hymnAuto();DSD_STAT('chapel')}
   $('fade').classList.remove('on');busy=false;
-  toast(sc==='y'?DSD_GARDEN.hello():sc==='c'?'예배당에 들어왔어요. 의자를 누르면 앉아요':sc==='r'||sc==='s'?DSD_ROOMS.names[sc]+'이에요. 매장을 누르면 후원 안내를 볼 수 있어요':sc==='g'?'뽑기방이에요. 마음에 드는 기계를 누르세요':sc==='f'?'사진관이에요. 부스를 누르면 촬영해요':'만남의 광장이에요. 벤치에 앉거나 인사해 보세요');
+  toast(sc==='y'?DSD_GARDEN.hello():sc==='c'?'예배당에 들어왔어요. 의자를 누르면 앉아요':sc==='r'||sc==='s'?DSD_ROOMS.names[sc]+'이에요. 부스를 누르면 후원 안내를 볼 수 있어요':sc==='g'?'뽑기방이에요. 마음에 드는 기계를 누르세요':sc==='f'?'사진관이에요. 부스를 누르면 촬영해요':'만남의 광장이에요. 벤치에 앉거나 인사해 보세요');
   if(then)setTimeout(then,500);
  },480);
 }

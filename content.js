@@ -42,8 +42,8 @@ window.CENTER_CONTENT = {
     title: '다벤크&보뭉',
     link: 'https://www.lotteon.com/p/display/seller/sellerShop/LO10171167'
   },
-  /* 1~6호실 매장 — 호실마다 후원 모집을 하나씩 넣어요. title이 비어 있으면 '후원 공고 모집 중'으로 보여요
-     쓸 수 있는 칸: name 매장 이름 · title 모집 제목 · desc 설명(줄바꿈은 \n) · period 기간 · img 안내판 사진(photos/… 또는 https) ·
+  /* 1~6호실 부스 — 호실마다 후원 모집을 하나씩 넣어요. title이 비어 있으면 '후원 공고 모집 중'으로 보여요
+     쓸 수 있는 칸: name 부스 이름 · title 모집 제목 · desc 설명(줄바꿈은 \n) · period 기간 · img 안내판 사진(photos/… 또는 https) ·
                     link 참여 페이지 · btn 버튼 글자 · account 기관 후원 계좌 · contact 문의 · photos: [{src, cap}] · color '#rrggbb'
      예) 2: { title: '겨울 이불 나눔', desc: '…', period: '1/1 ~ 1/31', img: 'photos/room-02.jpg', link: 'https://…', btn: '함께하기' } */
   rooms: {
