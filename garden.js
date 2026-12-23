@@ -250,7 +250,7 @@ G.drawMap=(x,X,Z,sc,full,label)=>{const rc=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRec
  rc('#c9583f',-13,-30,8,5.6);rc('#c9583f',10,-29,4,4);rc('#a8503d',20.5,-24,7,8);rc('#c9583f',23,72.8,3.6,2.4);rc('#5f86b8',11.7,73.2,3,2);rc('#2a2e35',22.3,-1.2,7.4,1.2);dot('#c9583f',-17,81,4.6);dot('#3f7f35',0,90,3.6);dot('#c2a87c',-7.2,78,4.4);
  const d=load(),now=Date.now();G.Y.plots.forEach((o,i)=>{const q=d.p[i];if(o.b)rc(q&&!dry(q,now)?'#6b4327':'#b08a5e',o.x-2.1,o.z-2.1,4.2,4.2);else if(o.tree)dot('#4f8f3f',o.x,o.z,2.1);if(q)dot(CROPS[q.c].c,o.x,o.z,ripe(q,now)?1.5:o.pet?1:.8)});
  rc('#8f897d',32,-32,20,128);
- if(full){label('텃밭',0,-23.4);label('연못 낚시',-17,28);label('과수원',16,28);label('꽃밭',-17,49.4);label('하우스',18,60);label('동물농장',19,79);label('정자',-19,82);label('캠핑 자리',-7.2,74.6);label('벽화',26,-3.4);label('오두막',-9,-27.2);label('풍차',12,-27);label('광장 ▶',37,8.2)}};
+ if(full){label('텃밭',0,-23.4);label('연못 낚시',-17,28);label('과수원',16,28);label('꽃밭',-17,49.4);label('하우스',18,60);label('동물농장',19,79);label('정자',-19,82);label('벽화',26,-3.4);label('오두막',-9,-27.2);label('풍차',12,-27);label('광장 ▶',37,8.2)}};
 
 /* ---------- 화면(UI) ---------- */
 const css=document.createElement('style');css.textContent=`

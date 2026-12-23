@@ -7,7 +7,7 @@ const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|
 const roll=()=>({a:Math.random()*30|0,b:Math.random()*30|0,c:1+Math.random()*99|0}),int=(v,m,x)=>Number.isInteger(v)&&v>=m&&v<=x;
 const id=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}if(!d||!/^[0-9a-f-]{36}$/.test(d.id||'')||!int(d.a,0,29)||!int(d.b,0,29)||!int(d.c,1,99)){d={id:uuid(),...roll()};save(d)}return d},save=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
 R.nick=q=>q.nick&&window.DSD_NICK&&DSD_NICK.ok(q.nick)?q.nick:`${A[q.a]||A[0]} ${B[q.b]||B[0]} ${q.c}`;R.me=()=>window.DSD_NICK&&DSD_NICK.me||R.nick(id());/* 계정을 연동했거나 닉네임을 바꾸면 순위표에도 이어 줘요 */
-R.link=async()=>{if(!window.DSD_NICK||!DSD_NICK.me)return;const d=id();await rpc('rank_name',{p_pid:d.id,p_a:d.a,p_b:d.b,p_c:d.c});R.fish=null;R.rows={}};
+R.id=id;R.link=async()=>{if(!window.DSD_NICK||!DSD_NICK.me)return;const d=id();await rpc('rank_name',{p_pid:d.id,p_a:d.a,p_b:d.b,p_c:d.c});R.fish=null;R.rows={}};
 const GN=R.GN={dart:'다트',hoop:'농구'};
 /* 서버에 표가 아직 없으면 조용히 쉬었다가 10분 뒤 다시 봐요 */
 let rest=0;const rpc=async(f,p)=>{const db=window.DSD_DB;if(!db||Date.now()<rest)return null;try{const {data,error}=await db.rpc(f,p);if(error){if(/PGRST202|42883|404/.test(error.code||'')||/could not find/i.test(error.message||'')){R.ok=false;rest=Date.now()+6e5}return null}R.ok=true;return data==null?true:data}catch(e){return null}};

@@ -27,12 +27,12 @@ function merge(a,b){a=obj(a);b=obj(b);const o={v:1},A=obj(a.acc),B=obj(b.acc),wa
   o.garden={p:Array.from({length:Math.max(px.length,py.length)},(_,i)=>{const m=px[i],n=py[i];return m&&n?((+n.w||0)>(+m.w||0)?n:m):m||n||null}),h}}
  if(a.fish||b.fish){const x=obj(obj(a.fish).s),y=obj(obj(b.fish).s),s={};Object.keys({...x,...y}).forEach(k=>{const m=obj(x[k]),n=obj(y[k]);s[k]={n:Math.max(m.n|0,n.n|0),cm:Math.max(+m.cm||0,+n.cm||0),k:Math.max(m.k==null?m.n|0:m.k|0,n.k==null?n.n|0:n.k|0)}});o.fish={s}}
  if(a.mgr||b.mgr){const x=obj(a.mgr),y=obj(b.mgr);o.mgr=x.o||!y.o?{...y,...x}:{...x,...y}}
- if(a.rk||b.rk)o.rk=a.rk||b.rk;if(a.boat||b.boat)o.boat=a.boat||b.boat;if(a.camp||b.camp)o.camp={...obj(b.camp),...obj(a.camp),n:Math.max(obj(a.camp).n|0,obj(b.camp).n|0),own:[...new Set([...arr(obj(a.camp).own),...arr(obj(b.camp).own)])],set:{...obj(obj(b.camp).set),...obj(obj(a.camp).set)}};
+ if(a.rk||b.rk)o.rk=a.rk||b.rk;if(a.boat||b.boat)o.boat=a.boat||b.boat;if(a.camp||b.camp){const x=obj(a.camp),y=obj(b.camp),u=obj(x.site),w=obj(y.site),st=x.site&&y.site?((+w.t||0)>(+u.t||0)?w:u):x.site||y.site;o.camp={...y,...x,own:[...new Set([...arr(x.own),...arr(y.own)])],...(x.rf||y.rf?{rf:1}:{}),...(st?{site:st}:{})}}
  if((a.farm||b.farm)&&window.DSD_FARM)o.farm=DSD_FARM.merge(a.farm,b.farm);
  return o}
 S._t={merge,snap};
 function apply(d,wipe){d=obj(d);KEYS.forEach(k=>{if(d[k]&&typeof d[k]==='object')put(k,d[k]);else if(wipe)try{localStorage.removeItem('chapel.'+k)}catch(e){}});
- try{if(window.DSD&&DSD.saveAcc)DSD.saveAcc(DSD.accState());if(window.DSD_GARDEN&&DSD_GARDEN.Y)DSD_GARDEN.Y.sync()}catch(e){}}
+ try{if(window.DSD&&DSD.saveAcc)DSD.saveAcc(DSD.accState());if(window.DSD_GARDEN&&DSD_GARDEN.Y)DSD_GARDEN.Y.sync();if(window.DSD_SITE)DSD_SITE.reload()}catch(e){}}
 
 /* ---------- 서버와 맞추기 ---------- */
 async function push(ver){const u=ses.user.id,d=snap(),j=JSON.stringify(d),{data:v,error}=await DSD_DB.rpc('save_put',{p_data:d,p_ver:ver||0});lastPush=Date.now();if(error)throw error;if(v>0){put(LK,{u,ver:v,j});return true}return false}
