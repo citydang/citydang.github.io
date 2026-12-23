@@ -68,7 +68,7 @@ const css=document.createElement('style');css.textContent=`
 #svPop{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(6,9,16,.6);padding:14px;overflow:auto}#svPop[hidden]{display:none}
 #svPop>div{width:min(350px,100%);box-sizing:border-box;background:#141b2c;border:1px solid var(--gold);border-radius:20px;padding:18px 16px 14px;display:grid;gap:9px;text-align:center}#svPop h3{margin:0;font:700 21px/1.3 "Gowun Batang",serif;color:var(--gold2)}#svPop p{margin:0 0 4px;font-size:14.5px;line-height:1.55;color:var(--ink);word-break:keep-all}#svPop small{font-size:12.5px;line-height:1.5;color:var(--mute);word-break:keep-all}#svPop small a{color:var(--gold2)}
 #svPop button{min-height:50px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Gowun Dodum",sans-serif}#svPop .kk{background:#fee500;color:#191600;border:0}#svPop .gg{background:#fff;color:#1f1f1f;border:0}#svPop input{min-height:52px;border-radius:13px;border:1px solid var(--gold);background:#0f1626;color:#fff;font:700 20px "Gowun Dodum",sans-serif;text-align:center;padding:0 12px;width:100%;box-sizing:border-box}#svPop .err{color:#ffb4a8;min-height:20px;margin:0;font-size:13.5px}#svPop .ok{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;border:0}#svPop .no{border:0;background:none;color:var(--mute);font-weight:400;min-height:44px}
-.svon #rail button{min-width:56px}.svrow{border:0;background:none;color:#f2d28a;text-decoration:underline;font:15px "Gowun Dodum",sans-serif;min-height:44px;align-self:flex-start;padding:0}
+.svon #rail button{min-width:56px}.svrow{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;flex:none;box-sizing:border-box;border:0;border-radius:13px;background:#fee500;color:#191600;font:700 16px "Gowun Dodum",sans-serif;padding:0 10px}.svrow.me{background:none;border:1px solid var(--gold);color:var(--gold2)}.svrow svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 `;document.head.appendChild(css);
 const pop=document.createElement('div');pop.id='svPop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','저장하기');$('view').append(pop);
 const close=()=>{pop.hidden=true;S.btn()};pop.onclick=e=>{if(e.target===pop)close()};
@@ -93,6 +93,6 @@ const free=()=>pop.hidden&&!(window.DSD_FISH&&DSD_FISH.on)&&(!$('gdPop')||$('gdP
 setInterval(()=>{if(!queue||!free())return;queue=false;if(!ses&&can())S.open()},700);
 /* [저장하기]: 안내를 넘긴 사람에게만 보이고, 저장한 사람에게는 사라져요 */
 S.btn=()=>{const b=document.querySelector('#rail [data-a="save"]');if(!b)return;const show=!ses&&can()&&Object.keys(obj(get('ask',{}))).length>0&&DSD.me().sc==='p';b.hidden=!show;document.body.classList.toggle('svon',show)};
-S.row=box=>{if(ses||can())add(box,ses?'내 계정 · 닉네임':'계정 연동하기','svrow',S.open)};
+S.row=box=>{if(!ses&&!can())return;const b=add(box,'','svrow'+(ses?' me':''),S.open),t=document.createElement('span');t.textContent=ses?(N.me?N.me+' 님 · 내 계정':'내 계정 · 닉네임'):'저장하기 (계정 연동)';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500"/><path d="M12 20v-7M9.200 15.500L12 12.700l2.800 2.800"/></svg>';b.append(t)};
 boot();
 })();
