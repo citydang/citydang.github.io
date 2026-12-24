@@ -21,16 +21,23 @@ const FR=.62;
 SK.glide=(me,dt,hit)=>{const v=Math.hypot(me.vx||0,me.vz||0);if(v<.14||me.seat>=0){if(me.gl){me.gl=null;me.vx=me.vz=0;SK.sp=0;return true}SK.sp=0;SK.turn*=.9;return false}
  if(!me.gl){let q=1/FR;for(let i=0;i<8&&!Z.onIce(me.x+me.vx*q,me.z+me.vz*q);i++)q*=.8;me.gl={x:me.x+me.vx*q,z:me.z+me.vz*q}}
  const f=Math.exp(-FR*dt);me.vx*=f;me.vz*=f;if(rim(me.x+me.vx*.5,me.z+me.vz*.5)>RR-.2){const g=Math.exp(-3.2*dt);me.vx*=g;me.vz*=g}step(me,dt,hit);SK.turn*=1-Math.min(1,dt*2);return true};
+/* 점프 기술: k(0~1)에 따라 도는 각도 sa · 높이 sh · 자세. 트리플악셀은 앞으로 뛰어올라 세 바퀴 반을 돌고 뒤로 내려와요 */
+SK.MOVE={spin:1700,axel:2600};
+SK.trick=(n,k)=>{if(n==='spin'){const e=k<.5?2*k*k:1-2*(1-k)*(1-k);return{sa:e*PI*8,sh:Math.sin(Math.min(1,k*1.25)*PI)*.75}}
+ const A=.24,B=.66;if(k<A){const q=k/A;return{sa:0,sh:-.12*Math.sin(q*PI),pr:q}}
+ if(k<B){const q=(k-A)/(B-A),e=q<.12?q*q/.24:q>.9?1-(1-q)*(1-q)*.5:.06+(q-.12)/.78*.935;return{sa:Math.min(1,e)*PI*7,sh:Math.sin(q*PI)*2.1,air:1}}
+ const q=(k-B)/(1-B),s=cl((q-.55)/.45,0,1);return{sa:PI*7+s*s*(3-2*s)*PI,sh:-.1*Math.sin(Math.min(1,q*3)*PI),ld:Math.sin(Math.min(1,q*1.15)*PI)}};
 /* 얼음 긁는 소리 */
 let nb=null,lastS=0;SK.swish=(A,v)=>{if(!A||!A.AC||A.AC.state!=='running')return;const c=A.AC,t=c.currentTime;if(!nb){nb=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;f.type='bandpass';f.frequency.setValueAtTime(5200,t);f.frequency.linearRampToValueAtTime(3000,t+.34);f.Q.value=.8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*v,t+.09);g.gain.exponentialRampToValueAtTime(.0001,t+.4);s.connect(f);f.connect(g);g.connect(A.master);s.start(t);s.stop(t+.45)};
 
 /* ---------- 양이 스케이트 타는 모습 ---------- */
 let bootM,bladeM,bootG,bladeG;
-Z.pose=(T,L,sk,t)=>{if(!sk){if(L.sk){L.sk.forEach(m=>m.visible=false);L.skOn=false;L.g.rotation.z=0;L.body.rotation.x=0;L.legs.forEach(l=>l.rotation.z=0)}return}
+Z.pose=(T,L,sk,t)=>{if(!sk){if(L.sk){L.sk.forEach(m=>m.visible=false);L.skOn=false;L.sh.position.y=.06;L.sh.scale.setScalar(1);L.g.rotation.z=0;L.body.rotation.x=0;L.legs.forEach(l=>l.rotation.z=0)}return}
  if(!L.sk){bootM=bootM||new T.MeshLambertMaterial({color:'#e8455a'});bladeM=bladeM||new T.MeshLambertMaterial({color:'#e9f1f8',emissive:'#8fa6b8',emissiveIntensity:.4});bootG=bootG||new T.BoxGeometry(.15,.16,.22);bladeG=bladeG||new T.BoxGeometry(.035,.07,.32);L.sk=[];L.legs.forEach(l=>{const a=new T.Mesh(bootG,bootM),b=new T.Mesh(bladeG,bladeM);a.position.set(0,-.15,.02);b.position.set(0,-.26,.02);l.add(a,b);L.sk.push(a,b)})}
  if(!L.skOn){L.sk.forEach(m=>m.visible=true);L.skOn=true}
- const v=cl(sk.v/6,0,1),q=Math.sin(t*4.6+L.ph),H=.08+(sk.hop||0);L.g.position.y+=H;L.g.rotation.z=-(sk.turn||0)*.3*v+q*.09*v;L.g.rotation.y+=q*.16*v+(sk.spin||0);L.body.rotation.x=.17*v;L.body.position.y=.62;L.head.position.y=.96;
- L.legs.forEach((l,i)=>{const s=i%2?-1:1,p=Math.max(0,q*s)*v;l.rotation.z=s*p*.62;l.rotation.x=p*.5-.1*v})};
+ const v=cl(sk.v/6,0,1),q=Math.sin(t*4.6+L.ph),H=.08+(sk.hop||0);L.g.position.y+=H;L.sh.position.y=.06-Math.max(0,sk.hop||0)/1.2;L.sh.scale.setScalar(1-Math.min(.35,Math.max(0,sk.hop||0)*.16));L.g.rotation.z=-(sk.turn||0)*.3*v+q*.09*v;L.g.rotation.y+=q*.16*v+(sk.spin||0);L.body.rotation.x=.17*v;L.body.position.y=.62;L.head.position.y=.96;
+ L.legs.forEach((l,i)=>{const s=i%2?-1:1,p=Math.max(0,q*s)*v;l.rotation.z=s*p*.62;l.rotation.x=p*.5-.1*v});
+ const k=sk.tr;if(k){if(k.air){L.legs.forEach((l,i)=>{l.rotation.z=(i%2?1:-1)*.12;l.rotation.x=0});L.body.rotation.x=0;L.g.rotation.z=.07;L.body.position.y=.66;L.head.position.y=1.03}else if(k.pr){L.body.rotation.x=.17+k.pr*.2;L.legs.forEach((l,i)=>l.rotation.x=i%2?-.9*k.pr:.35*k.pr)}else if(k.ld){L.body.rotation.x=.3*k.ld;L.legs.forEach((l,i)=>{if(i===(L.legs.length>2?2:1))l.rotation.x=1.35*k.ld})}}};
 
 /* ---------- 움직이지 않는 조각을 한 덩어리로 합쳐 가볍게 그려요 (누르는 곳은 그대로 남아요) ---------- */
 Z.bake=(T,S,roots,skip)=>{const B=[[],[]],v=new T.Vector3(),nm=new T.Matrix3(),c=new T.Color(),e=new T.Color(),gone=[];S.updateMatrixWorld(true);

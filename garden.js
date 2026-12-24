@@ -2,7 +2,7 @@
    텃밭 놀이는 모두 무료이고, 유료 상품은 텃밭매니저(manager.js) 하나예요. 텃밭 정보는 이 기기(브라우저)에만 저장돼요. */
 (()=>{
 const H=36e5,FA=window.DSD_FARM;
-const wetT=()=>8*H,durT=c=>CROPS[c].t;
+const durT=c=>CROPS[c].t;
 const CROPS={
  sprout:{n:'새싹채소',t:H/18,tt:'3분 20초',c:'#7ccf5a',need:1},
  lettuce:{n:'상추',t:4*H,tt:'4시간',c:'#8fd05f',need:3},
@@ -39,19 +39,19 @@ const G=window.DSD_GARDEN={CROPS,KEYS,ZONES,zoneOf};
 const $=i=>document.getElementById(i);
 
 /* ---------- 저장과 성장 계산 ----------
-   물을 준 뒤 8시간 동안 자라고, 흙이 마르면 멈춰 있어요. 시들거나 죽지 않아요. */
+   물과 먹이는 저절로 공급돼서, 심은 때(w)부터 쉬지 않고 자라요. 시들거나 죽지 않아요. */
 const LSK='chapel.garden';
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LSK))}catch(e){}
  d=d&&typeof d==='object'?d:{};const p=Array.isArray(d.p)?d.p:[],h=d.h&&typeof d.h==='object'?d.h:{};
- return{p:Array.from({length:N},(_,i)=>{const q=p[i],f=fixOf(i);if(f)return q&&q.c===f?{c:f,g:Math.max(0,+q.g||0),w:+q.w||0}:{c:f,g:CROPS[f].t*.45,w:0};return q&&CROPS[q.c]&&!CROPS[q.c].k?{c:q.c,g:Math.max(0,+q.g||0),w:+q.w||0}:null}),h:Object.fromEntries(KEYS.map(k=>[k,Math.max(0,h[k]|0)])),note:d.note?1:0}}
+ const now=Date.now();let fresh=false;const at=w=>{w=+w||0;if(w>0&&w<=now+6e4)return w;fresh=true;return now};const P={p:Array.from({length:N},(_,i)=>{const q=p[i],f=fixOf(i);if(f)return q&&q.c===f?{c:f,g:Math.max(0,+q.g||0),w:at(q.w)}:{c:f,g:CROPS[f].t*.45,w:at(0)};return q&&CROPS[q.c]&&!CROPS[q.c].k?{c:q.c,g:Math.max(0,+q.g||0),w:at(q.w)}:null}),h:Object.fromEntries(KEYS.map(k=>[k,Math.max(0,h[k]|0)])),note:d.note?1:0};if(fresh)store(P);return P}
 function store(d){try{localStorage.setItem(LSK,JSON.stringify(d));return true}catch(e){return false}}
-const grown=(q,now)=>Math.min(durT(q.c),q.g+(q.w?Math.max(0,Math.min(now-q.w,wetT(q.c))):0));
+const grown=(q,now)=>Math.min(durT(q.c),q.g+Math.max(0,now-q.w));
 const ripe=(q,now)=>grown(q,now)>=durT(q.c);
-const dry=(q,now)=>!ripe(q,now)&&now-q.w>=wetT(q.c);
-const thirsty=(q,now)=>!ripe(q,now)&&now-q.w>=wetT(q.c)/2; /* 절반쯤 마르면 미리 줄 수 있어요 */
-const stage=(q,now)=>{const k=grown(q,now)/durT(q.c);return k>=1?3:k>=.45?2:k>=.08?1:0};
+/* 눈에 보이는 자람: 심고 20초면 싹이 트고, 처음에 쑥쑥 크다가 차츰 여물어요 */
+const SPROUT=2e4,look=(q,now)=>{const T=durT(q.c),g=grown(q,now),s=Math.min(SPROUT,T*.08);return g>=T?1:g<s?0:Math.max(.001,Math.pow((g-s)/(T-s),.62))};
+const stage=(q,now)=>{const k=look(q,now);return k>=1?3:k>=.42?2:k>0?1:0};
 function dur(ms){const m=Math.max(1,Math.ceil(ms/6e4));if(m<60)return m+'분';const h=Math.floor(m/60);if(h<24)return h+'시간'+(m%60&&h<6?' '+(m%60)+'분':'');const d=Math.floor(h/24);return d+'일'+(h%24?' '+(h%24)+'시간':'')}
-G._t={load,store,grown,ripe,dry,stage,durT,wetT,dur,grant:d=>grant(d)};G.fixOf=fixOf;
+G._t={load,store,grown,ripe,stage,look,durT,dur,grant:d=>grant(d)};G.fixOf=fixOf;
 
 /* ---------- 3D ---------- */
 G.build=ctx=>{
@@ -172,13 +172,11 @@ G.build=ctx=>{
  /* ---------- 밭 ---------- */
  const CX=[-17,-11,-5,5,11,17],CZ=[1.2,-5,-11.2,-17.4],BEDS=[];CZ.forEach(z=>CX.forEach(x=>BEDS.push([x,z,x,z+2.75])));[43.6,49.4,55.2].forEach(z=>[-26,-20.2,-14.4,-8.6].forEach(x=>BEDS.push([x,z,x,z+2.75])));[57.3,62.7].forEach(z=>[9.3,15.1,20.9,26.7].forEach(x=>BEDS.push([x,z,x,60])));Y.BEDS=BEDS;
  const soil=c=>canvasTex(128,128,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);for(let i=0;i<6;i++){x.fillStyle='rgba(0,0,0,.16)';x.fillRect(0,i*21.3+13,w,8);x.fillStyle='rgba(255,230,190,.13)';x.fillRect(0,i*21.3+2,w,6)}for(let i=0;i<160;i++){x.fillStyle=`rgba(${R()<.5?'40,22,10':'220,180,130'},.25)`;x.fillRect(R()*w,R()*h,2,2)}});
- const soilWet=new T.MeshLambertMaterial({map:soil('#6b4327')}),soilDry=new T.MeshLambertMaterial({map:soil('#b08a5e')}),bedG=new T.BoxGeometry(4,.3,4),hot=new T.Mesh(new T.RingGeometry(2.7,2.95,4,1,Math.PI/4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.95,side:T.DoubleSide}));hot.visible=false;S.add(hot);
+ const soilWet=new T.MeshLambertMaterial({map:soil('#6b4327')}),soilDry=new T.MeshLambertMaterial({map:soil('#8a6038')}),bedG=new T.BoxGeometry(4,.3,4),hot=new T.Mesh(new T.RingGeometry(2.7,2.95,4,1,Math.PI/4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.95,side:T.DoubleSide}));hot.visible=false;S.add(hot);
  {const p=pack();BEDS.forEach(([x,z],i)=>[[0,2.1,4.4,.18],[0,-2.1,4.4,.18],[2.1,0,.18,4.4],[-2.1,0,.18,4.4]].forEach(([a,b,w,d])=>p.add('b',i<24?'#b98a5a':i<36?'#f4ecdc':'#9aa7ad',x+a,.2,z+b,w,.42,d)));put(p)}
  const spr=(draw,s)=>{const m=new T.Sprite(new T.SpriteMaterial({map:canvasTex(128,128,draw),transparent:true,depthWrite:false,depthTest:false}));m.scale.setScalar(s);m.renderOrder=5;return m};
- const dropT=(x)=>{x.fillStyle='rgba(20,30,50,.72)';x.beginPath();x.arc(64,64,56,0,7);x.fill();x.fillStyle='#7fd0ff';x.beginPath();x.moveTo(64,24);x.bezierCurveTo(92,60,98,72,94,82);x.arc(64,80,30,.1,Math.PI-.1);x.bezierCurveTo(30,72,36,60,64,24);x.fill();x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.ellipse(52,82,6,11,.4,0,7);x.fill()};
  const okT=(x)=>{x.fillStyle='#f2c46d';x.beginPath();x.arc(64,64,56,0,7);x.fill();x.strokeStyle='#3a2608';x.lineWidth=13;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(38,66);x.lineTo(57,85);x.lineTo(92,45);x.stroke()};
- const feedT=(x)=>{x.fillStyle='rgba(20,30,50,.72)';x.beginPath();x.arc(64,64,56,0,7);x.fill();x.fillStyle='#e9c46a';x.beginPath();x.ellipse(64,62,31,17,0,Math.PI,0);x.fill();x.fillStyle='#ff8f6b';x.beginPath();x.moveTo(26,64);x.lineTo(102,64);x.lineTo(90,92);x.lineTo(38,92);x.closePath();x.fill()};
- const pl=Y.plots=[];const slot=(x,z,sx,sz,ly,o)=>{const d=spr(o.pet?feedT:dropT,1),k=spr(okT,1);S.add(d,k);d.visible=k.visible=false;pl.push(Object.assign({x,z,sx,sz,ly,d,o:k,key:'',m:null,b:null,my:0},o));d.position.set(x,ly,z);k.position.set(x,ly,z)};
+ const pl=Y.plots=[];const slot=(x,z,sx,sz,ly,o)=>{const k=spr(okT,1);S.add(k);k.visible=false;pl.push(Object.assign({x,z,sx,sz,ly,o:k,key:'',m:null,b:null,my:0},o));k.position.set(x,ly,z)};
  BEDS.forEach(([x,z,sx,sz],i)=>{const b=new T.Mesh(bedG,soilDry);b.position.set(x,.2,z);b.receiveShadow=true;b.userData.hit={k:'plot',i};S.add(b);Y.hits.push(b);slot(x,z,sx,sz,2.5,{b,my:.35})});
  for(let i=0;i<3;i++)for(let j=0;j<4;j++){const x=9+i*7,z=17+j*7.4,n=pl.length;hit(3,5.2,3,x,2.6,z,{k:'plot',i:n});slot(x,z,x,z+1.9,5.7,{tree:1})}
  [[24.8,76.3,24.8,78.4,74,3.8,3.4],[14,87.3,14,88.4,87.3,1.6,1.4],[24.8,82.6,24.8,84.4,82.6,3,1.6],[13.2,76.2,13.2,78,74.6,3.2,3]].forEach(([x,z,sx,sz,hz,w,d])=>{const n=pl.length;hit(w,2.6,d,x,1.3,hz,{k:'plot',i:n});slot(x,z,sx,sz,n===58||n===57?2.2:3.5,{pet:1,my:n===58?.86:.24})});
@@ -208,9 +206,16 @@ G.build=ctx=>{
   if(K.k==='tree'){if(st>0)for(let i=0;i<16;i++){const a=i*2.4,b=i%4,r=[1.62,1.75,1.5,1.05][b],X=Math.cos(a)*r,Y1=2.35+b*.62,Z1=Math.sin(a)*r;if(st===1)p.add('l','#ffffff',X,Y1,Z1,.1);else if(st===2)p.add('s','#a8cf6a',X,Y1,Z1,.13);else{p.add('s',jit(K.c,.05),X,Y1,Z1,.23,c==='citrus'?.2:.22,.23);p.add('l','#4f8f3a',X+.05,Y1+.23,Z1,.1,.03,.06)}}}
   else if(st===3){if(c==='milk')[-.8,0,.8].forEach(x=>p.add('c','#ffffff',x,.3,0,.17,.6,.17).add('c','#ffffff',x,.68,0,.09,.2,.09).add('c','#6fa8dc',x,.8,0,.11,.08,.11).add('c','#6fa8dc',x,.3,0,.175,.2,.175));else if(c==='clover')for(let i=0;i<5;i++){const a=i*1.256,x=Math.cos(a)*.35,z=Math.sin(a)*.25;p.add('c','#3f8f3a',x,.2,z,.02,.4,.02);for(let k=0;k<4;k++)p.add('l','#4fb85a',x+Math.cos(k*1.57)*.09,.42,z+Math.sin(k*1.57)*.09,.09,.03,.09)}else for(let i=0;i<5;i++){const a=i*1.256;p.add('s',c==='egg'?['#fff1dc','#f0c9a0'][i%2]:'#cfe8e0',Math.cos(a)*(i?.36:0),.16,Math.sin(a)*(i?.28:0),.15,.2,.15)}}
   return cropG[k]=p.items.length?p.geom():null}
- Y.sync=()=>{FA.sync();const d=load(),now=Date.now();pl.forEach((o,i)=>{const q=d.p[i],st=q?stage(q,now):-1,key=q?q.c+st:'';if(o.b)o.b.material=q&&!dry(q,now)?soilWet:soilDry;o.o.visible=st===3;o.d.visible=!!q&&dry(q,now);
-   if(key!==o.key){if(o.m)S.remove(o.m);o.m=null;o.key=key;const ge=q&&(CROPS[q.c].k?fixGeom(q.c,st):cropGeom(q.c,st));if(ge){const m=new T.Mesh(ge,vm);m.position.set(o.x,o.my,o.z);m.castShadow=m.receiveShadow=true;S.add(m);o.m=m;o.pop=1}}
-   if(q&&o.m){const g=grown(q,now)/durT(q.c),r=[0,.08,.45,1],k=st===3?1:Math.min(1,(g-r[st])/(r[st+1]-r[st]));o.sc=st===3||o.tree||o.pet?1:.82+.18*k}});Y.last=now;};
+ /* 밭 앞 자람 막대: 얼마나 컸는지 멀리서도 보여요 */
+ const GB=[['#3b2a1c',.1],['#8fe05a',.13]].map(([c,h])=>{const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:c}),BEDS.length);m.frustumCulled=false;S.add(m);return m}),gm4=new T.Matrix4(),gq=new T.Quaternion(),gcol=new T.Color(),bar=(i,k)=>{const o=pl[i],w=3.6;[[k<0?0:w,.16,0],[k<=0?0:w*k,.2,k<=0?0:-(w-w*k)/2]].forEach(([W,h,dx],n)=>{gm4.compose(v1.set(o.x+dx,.47,o.z+2.13),gq,v2.set(W||1e-4,W?h*.7:1e-4,W?(n?.22:.18):1e-4));GB[n].setMatrixAt(i,gm4)});GB[1].setColorAt(i,gcol.set(k>=1?'#ffd23f':'#8fe05a'))};
+ GB[1].material.color.set('#ffffff');
+ /* 저절로 뿌려지는 물: 가까운 밭 하나씩 돌아가며 촉촉하게 */
+ const MIST=26,mist=new T.InstancedMesh(new T.SphereGeometry(.05,5,4),new T.MeshBasicMaterial({color:'#9fdcff',transparent:true,opacity:.85}),MIST);mist.frustumCulled=false;mist.visible=false;S.add(mist);let mt0=0,mb=null,mw=2;const ms=Array.from({length:MIST},(_,i)=>[i*2.4,.35+(i*37%17)/17*1.6,(i*13%11)/11*.7]);
+ const rain=dt=>{if(!mb){if((mw-=dt)>0)return;mw=2.5;const c=Y.cam.target,l=pl.filter(o=>o.b&&o.key&&!o.o.visible&&Math.hypot(o.x-c.x,o.z-c.z)<17);if(!l.length)return;mb=l[Math.floor(Math.random()*l.length)];mt0=0;mist.visible=true}
+  mt0+=dt;const e=new T.Quaternion();ms.forEach(([a,r,d],i)=>{const k=(mt0-d)/.95,on=k>0&&k<1,s=on?1:1e-4;gm4.compose(v1.set(mb.x+Math.cos(a)*r*(on?k:0),.45+(on?Math.sin(k*Math.PI)*1.5+.5*(1-k):0),mb.z+Math.sin(a)*r*(on?k:0)),e,v2.set(s,s*1.5,s));mist.setMatrixAt(i,gm4)});mist.instanceMatrix.needsUpdate=true;if(mt0>1.75){mb=null;mist.visible=false}};
+ Y.sync=()=>{FA.sync();const d=load(),now=Date.now();pl.forEach((o,i)=>{const q=d.p[i],st=q?stage(q,now):-1,key=q?q.c+st:'';if(o.b){o.b.material=q?soilWet:soilDry;bar(i,q?look(q,now):-1)}o.o.visible=st===3;
+   if(key!==o.key){const grew=o.key&&key&&o.key.replace(/\d$/,'')===key.replace(/\d$/,'');if(o.m)S.remove(o.m);o.m=null;o.key=key;if(grew&&G.fx&&Math.hypot(o.x-Y.cam.target.x,o.z-Y.cam.target.z)<16)G.fx(o.x,1,o.z,5);const ge=q&&(CROPS[q.c].k?fixGeom(q.c,st):cropGeom(q.c,st));if(ge){const m=new T.Mesh(ge,vm);m.position.set(o.x,o.my,o.z);m.castShadow=m.receiveShadow=true;S.add(m);o.m=m;o.pop=1}}
+   if(q&&o.m){const k=look(q,now),f=st===3?1:st===2?(k-.42)/.58:st===1?k/.42:0;o.to=o.tree||o.pet?(st===3||o.pet?1:.75+.25*f):st===3?1:st===2?.62+.5*f:st===1?.4+.75*f:.8;if(!o.sc||o.pop===1)o.sc=o.to}});GB.forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});Y.last=now;};
  Y.mark=i=>{const o=pl[i];hot.visible=!!o;if(o){hot.position.set(o.x,o.b?.46:.12,o.z);hot.scale.setScalar(o.b?1:o.tree?.6:.45)}};
  const iconFruit=c=>{const p=pack(),K=CROPS[c];[[-.42,.4,.1],[.42,.4,.1],[0,.4,.5],[0,1,.2]].forEach(([x,y,z])=>{p.add('s',K.c,x,y,z,.42,c==='citrus'?.36:.41,.42).add('c','#6a4a2a',x,y+.44,z,.03,.16,.03).add('l','#4f9f3a',x+.14,y+.46,z,.17,.04,.1,0,0,.3)});return p.geom()};
  /* 아이콘: 실제 작물 모양을 찍어서 사용 */
@@ -235,7 +240,8 @@ G.build=ctx=>{
  Y.anim=(t,dt)=>{const c=Y.cam.target;sky.position.set(c.x,0,c.z);Y.clouds.position.set(c.x,0,c.z);Y.clouds.rotation.y=t*.004;sun.target.position.set(c.x,0,c.z-3);sun.position.set(c.x+16,34,c.z+11);
   window.DSD_FISH.anim(t,dt);FA.anim(dt,t);DSD_MGR.anim(t,dt);Y.blades.rotation.z=-t*.45;Y.water.material.color.setHSL(.555,.62,.65+Math.sin(t*1.3)*.015);
   if((tick-=dt)<0){tick=1;Y.sync();if(!$('gdPop').hidden)refresh()}
-  pl.forEach((o,i)=>{if(o.o.visible)o.o.position.y=o.ly+.2+Math.sin(t*3+i)*.14;if(o.d.visible)o.d.position.y=o.ly-(o.b?.4:0)+Math.sin(t*2+i)*.1;if(o.m){o.pop=Math.max(0,(o.pop||0)-dt*2.2);const k=(o.sc||1)*(1-o.pop*o.pop*.75);o.m.scale.set(o.sc||1,o.tree?1:k,o.sc||1);if(o.b)o.m.rotation.z=Math.sin(t*1.4+o.x*.5+o.z)*.012}});
+  pl.forEach((o,i)=>{if(o.o.visible)o.o.position.y=o.ly+.2+Math.sin(t*3+i)*.14;if(o.m){o.sc+=((o.to||1)-o.sc)*Math.min(1,dt*2);o.pop=Math.max(0,(o.pop||0)-dt*1.6);const k=o.sc*(1-o.pop*o.pop*.8)*(1+Math.sin(o.pop*9)*o.pop*.22),b=1+Math.sin(t*2.1+i*1.7)*(o.b&&!o.o.visible?.022:0);o.m.scale.set(o.b?.55+.45*o.sc:o.sc,o.tree?o.sc:k*b,o.b?.55+.45*o.sc:o.sc);if(o.b)o.m.rotation.z=Math.sin(t*1.4+o.x*.5+o.z)*.012}});
+  rain(dt);
   if(hot.visible)hot.material.opacity=.6+Math.sin(t*4)*.35;
   Y.pets.forEach((h,i)=>{h.w-=dt;if(h.w<0||h.tx==null){h.w=2+Math.random()*5;h.tx=h.a[0]+Math.random()*(h.a[1]-h.a[0]);h.tz=h.a[2]+Math.random()*(h.a[3]-h.a[2])}const dx=h.tx-h.x,dz=h.tz-h.z,d=Math.hypot(dx,dz);
    if(d>.1){h.x+=dx/d*dt*h.v;h.z+=dz/d*dt*h.v;const w=Math.atan2(dx,dz)-h.m.rotation.y;h.m.rotation.y+=Math.atan2(Math.sin(w),Math.cos(w))*Math.min(1,dt*4);h.m.position.set(h.x,(h.y||0)+(h.hop?Math.abs(Math.sin(t*7+i))*.28:h.y?Math.sin(t*2+i)*.03:Math.abs(Math.sin(t*(h.v>.7?9:4)+i))*.05),h.z);h.m.rotation.x=0}else{h.m.position.y=h.y||0;h.m.rotation.x=h.peck?Math.max(0,Math.sin(t*5+i))*.5:0}});
@@ -247,7 +253,7 @@ G.drawMap=(x,X,Z,sc,full,label)=>{const rc=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRec
  x.fillStyle='#5f8f4a';x.fillRect(0,0,x.canvas.width,x.canvas.height);rc('#8fc063',-32,-71,64,167);rc('#dcc08f',-32,6.5,64,3.4);rc('#dcc08f',-1.7,-37,3.4,129);rc('#dcc08f',-26,64.7,26,2.6);
  dot('#6fbce0',-17,28,7);rc('#a88be6',-28.8,61,23.6,2.6);rc('#d5eef8',6,53.8,24,12.4);rc('#e0c79a',8.5,71.5,21,18);dot('#6fbce0',14,84,2.5);rc('#dcc08f',0,45.1,28,2.6);rc('#dcc08f',0,67.4,29,2.4);
  rc('#c9583f',-14,-52,28,13);dot('#c9583f',-25.6,-27.4,3);rc('#a8503d',22.6,-31,8,13);dot('#6fa8c8',-26.4,1,2.6);rc('#c9583f',23,72.8,3.6,2.4);rc('#5f86b8',11.7,73.2,3,2);rc('#2a2e35',22.3,-1.2,7.4,1.2);dot('#c9583f',-17,81,4.6);dot('#3f7f35',0,90,3.6);dot('#c2a87c',-7.2,78,4.4);
- const d=load(),now=Date.now();G.Y.plots.forEach((o,i)=>{const q=d.p[i];if(o.b)rc(q&&!dry(q,now)?'#6b4327':'#b08a5e',o.x-2.1,o.z-2.1,4.2,4.2);else if(o.tree)dot('#4f8f3f',o.x,o.z,2.1);if(q)dot(CROPS[q.c].c,o.x,o.z,ripe(q,now)?1.5:o.pet?1:.8)});
+ const d=load(),now=Date.now();G.Y.plots.forEach((o,i)=>{const q=d.p[i];if(o.b)rc(q?'#6b4327':'#8a6038',o.x-2.1,o.z-2.1,4.2,4.2);else if(o.tree)dot('#4f8f3f',o.x,o.z,2.1);if(q)dot(CROPS[q.c].c,o.x,o.z,ripe(q,now)?1.5:o.pet?1:.8)});
  rc('#8f897d',32,-71,20,167);
  if(full){label('텃밭',0,-23.4);label('연못 낚시',-17,28);label('과수원',16,28);label('꽃밭',-17,49.4);label('하우스',18,60);label('동물농장',19,79);label('정자',-19,82);label('벽화',26,-3.4);label('집',0,-33);label('풍차',-25.6,-27.4);label('창고',26.6,-24.4);label('우물',-26.4,1);label('광장 ▶',37,8.2)}};
 
@@ -280,11 +286,11 @@ G.openPlot=i=>{const d=load(),q=d.p[i];G.Y.mark(i);if(!q){openSeeds(i);return}co
  open({k:'plot',i},head(K.k==='pet'?K.who:K.k==='tree'?K.n+'나무':K.n)+`<div class="gdn"><img alt="" src="${G.Y.icon(q.c)}"><div><div class="gdb"><i id="gdBar"></i></div><em id="gdMsg"></em></div></div><div class="gdr" id="gdAct"></div>`);
  view.sig='';refresh()};
 function refresh(){if(!view||view.k!=='plot')return;const d=load(),q=d.p[view.i],now=Date.now();if(!q){G.close();return}
- const T0=durT(q.c),WET=wetT(q.c),g=grown(q,now),r=ripe(q,now),dr=dry(q,now);$('gdBar').style.width=Math.max(3,g/T0*100)+'%';
- const K=CROPS[q.c],pt=K.k==='pet';$('gdMsg').textContent=pt?(r?`${K.n} 선물을 준비했어요`:dr?`배가 고파요. 먹이를 주면 ${dur(T0-g)} 뒤에 ${K.n} 선물을 줘요`:`${K.n} 선물까지 ${dur(T0-g)}`):r?(K.k?'열매가 다 익었어요. 수확해 주세요':'다 자랐어요. 수확해 주세요'):dr?'흙이 말라서 쉬고 있어요. 물을 주면 다시 자라요':(K.k?'열매가 익기까지 ':'다 자라기까지 ')+dur(T0-g)+(T0-g>WET-(now-q.w)?' · 물은 '+dur(WET-(now-q.w))+' 뒤에 필요해요':'');
- const th=thirsty(q,now),sig=[r,dr,th].join();if(sig===view.sig)return;view.sig=sig;const a=$('gdAct');a.innerHTML='';const i=view.i;
+ const T0=durT(q.c),g=grown(q,now),r=ripe(q,now),pc=Math.floor(g/T0*100);$('gdBar').style.width=Math.max(3,g/T0*100)+'%';
+ const K=CROPS[q.c],pt=K.k==='pet',sn=['씨앗이 흙 속에서 깨어나고 있어요','싹이 자라고 있어요','무럭무럭 커지고 있어요'][stage(q,now)]||'';$('gdMsg').textContent=pt?(r?`${K.n} 선물을 준비했어요`:`${K.n} 선물까지 ${dur(T0-g)} · ${pc}%`):r?(K.k?'열매가 다 익었어요. 수확해 주세요':'다 자랐어요. 수확해 주세요'):(K.k?`열매가 익기까지 ${dur(T0-g)} · ${pc}%`:`${sn} · ${pc}% · ${dur(T0-g)} 남음`);
+ const sig=String(r);if(sig===view.sig)return;view.sig=sig;const a=$('gdAct');a.innerHTML='';const i=view.i;
  const add=(t,c,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c;b.onclick=f;a.append(b)};
- if(r)add(pt?K.n+' 받기':'수확하기','pri',()=>harvest([i]));if(r){const m=count(d,ripe);if(m>1)add(`일괄 수확 (${m})`,'',()=>harvest());if(!K.k)add('일괄 수확하고 같은 작물 심기','',()=>harvest(null,true))}if(!r){if(th)add(pt?'먹이 주기':'물 주기','pri',()=>water([i]));else add(pt?'쓰다듬기':'흙이 촉촉해요','',()=>{if(pt){if(G.love)G.love(G.Y.plots[i]);toast(K.who+'가 좋아해요'.replace('가',K.who==='닭'?'이':'가'))}else toast('아직 촉촉해요. 나중에 와서 물을 주세요')});if(!K.k)add('뽑아내기','sm',()=>{if(view.sure){const e=load();e.p[i]=null;store(e);sync();G.close();toast('밭을 비웠어요')}else{view.sure=1;toast('한 번 더 누르면 뽑아내요. 되돌릴 수 없어요')}})}
+ if(r)add(pt?K.n+' 받기':'수확하기','pri',()=>harvest([i]));if(r){const m=count(d,ripe);if(m>1)add(`일괄 수확 (${m})`,'',()=>harvest());if(!K.k)add('일괄 수확하고 같은 작물 심기','',()=>harvest(null,true))}if(!r){if(pt)add('쓰다듬기','',()=>{if(G.love)G.love(G.Y.plots[i]);toast(K.who+'가 좋아해요'.replace('가',K.who==='닭'?'이':'가'))});if(!K.k)add('뽑아내기','sm',()=>{if(view.sure){const e=load();e.p[i]=null;store(e);sync();G.close();toast('밭을 비웠어요')}else{view.sure=1;toast('한 번 더 누르면 뽑아내요. 되돌릴 수 없어요')}})}
  if(window.DSD_ALL&&!r)add('관리자: 바로 키우기','sm',()=>{const e=load();e.p.forEach(p=>{if(p)p.g=CROPS[p.c].t});store(e);sync();G.close()})}
 /* 씨앗 고르기 */
 const tt=c=>CROPS[c].tt;
@@ -294,14 +300,11 @@ function openSeeds(i){const d=load(),zk=zoneOf(i),Z=ZONES[zk],em=d.p.filter((q,k
  pop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>plant(b.dataset.c,i))}
 function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!q&&(k===i||(all&&zoneOf(k)===zoneOf(i))))to.push(k)});if(!to.length){toast('이미 심은 밭이에요');G.close();return}
  to.forEach(k=>d.p[k]={c,g:0,w:now});if(!store(d)){toast('이 브라우저에서는 저장이 막혀 있어요. 다른 브라우저로 열어 주세요');return}
- sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심고 물을 줬어요. ${tt(c)} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
-function water(list){const d=load(),now=Date.now();let n=0,f=0,s=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&thirsty(q,now)){q.g=grown(q,now);q.w=now;CROPS[q.c].k==='pet'?f++:n++;if(s++<8)sparkle(k)}});
- if(!s){toast(count(d,ripe)?'다 자란 것이 있어요. 수확해 주세요':'지금은 모두 촉촉하고 배불러요');return}
- store(d);sync();if(view)G.close();toast([n?`${n}곳에 물`:'',f?`동물 ${f}곳에 먹이`:''].filter(Boolean).join(', ')+(f?'를 줬어요':'을 줬어요'))}
-function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+1;const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
+ sync();to.slice(0,8).forEach(sparkle);G.close();toast(`${CROPS[c].n}${to.length>1?' '+to.length+'칸':''} 심었어요. 물은 저절로 줘요. ${tt(c)} 뒤에 수확해요`);if(window.DSD_SAVE)DSD_SAVE.got('plant')}
+function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+1;const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:now}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
  const had=DSD.accState().own;Object.keys(got).forEach(c=>{d.h[c]+=got[c]});const news=YS().filter(k=>!had.includes(k)&&setOk(d,k));store(d);grant(d);sync();
- const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심고 물을 줬어요':Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
+ const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심었어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
 /* 수확 셋트: 정해진 작물을 모두 모으면 텃밭에서만 얻는 꾸미기 셋트를 받아요 */
 const setOk=(d,k)=>DSD.SETS[k].y.every(c=>d.h[c]>=CROPS[c].need),YS=()=>Object.keys(DSD.SETS).filter(k=>DSD.SETS[k].y);
 function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;YS().forEach(k=>{if(!s.own.includes(k)&&setOk(d,k)){s.own.push(k);ch=true}});if(ch)DSD.saveAcc(s)}
@@ -312,13 +315,13 @@ function openBasket(){const d=load();grant(d);const own=DSD.accState().own;open(
 G.basket=openBasket;
 /* 구역 이동 */
 let fic='';const fishIcon=()=>fic||(fic=G.Y.shoot((()=>{const T=window.THREE,m=new T.MeshStandardMaterial({color:'#5fa8d8'}),g=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.5,14,10),m),t=new T.Mesh(new T.ConeGeometry(.34,.5,4),m),e=new T.Mesh(new T.SphereGeometry(.07,8,6),new T.MeshBasicMaterial({color:'#14181c'}));b.scale.set(.5,.72,1.15);t.position.z=-.72;t.rotation.x=Math.PI/2;t.scale.x=.3;e.position.set(.2,.1,.38);g.add(b,t,e);g.rotation.y=.25;return g})(),[3.2,.8,.4],[0,0,-.1],128,128));
-function openZones(){const d=load();open({k:'zone'},head('어느 구역으로 갈까요?')+`<div class="gdl">${ZK.map(z=>{const r=count(d,ripe,z),w=count(d,dry,z),e=ZONES[z].fix?0:d.p.filter((q,i)=>!q&&zoneOf(i)===z).length,t=[r?`수확 ${r}`:'',w?`${z==='farm'?'먹이':'물'} 필요 ${w}`:'',e?`빈칸 ${e}`:''].filter(Boolean).join(' · ')||'잘 자라고 있어요';return`<button type="button" class="gdz${r?' ok':''}" data-z="${z}"><img alt="" src="${G.Y.icon(ZONES[z].c[z==='veg'?2:0])}"><span>${ZONES[z].n}<small>${t}</small></span></button>`}).join('')}<button type="button" class="gdz" id="gdFish"><img alt="" src="${fishIcon()}"><span>연못 낚시<small>민물고기 도감 ${window.DSD_FISH.known()} / 50</small></span></button></div>`);
+function openZones(){const d=load();open({k:'zone'},head('어느 구역으로 갈까요?')+`<div class="gdl">${ZK.map(z=>{const r=count(d,ripe,z),e=ZONES[z].fix?0:d.p.filter((q,i)=>!q&&zoneOf(i)===z).length,t=[r?`수확 ${r}`:'',e?`빈칸 ${e}`:''].filter(Boolean).join(' · ')||'잘 자라고 있어요';return`<button type="button" class="gdz${r?' ok':''}" data-z="${z}"><img alt="" src="${G.Y.icon(ZONES[z].c[z==='veg'?2:0])}"><span>${ZONES[z].n}<small>${t}</small></span></button>`}).join('')}<button type="button" class="gdz" id="gdFish"><img alt="" src="${fishIcon()}"><span>연못 낚시<small>민물고기 도감 ${window.DSD_FISH.known()} / 50</small></span></button></div>`);
  $('gdFish').onclick=()=>{const [x,z]=window.DSD_FISH.STAND;G.close();if(G.jump)G.jump(x,z,()=>window.DSD_FISH.start())};
  pop.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const [x,z]=ZONES[b.dataset.z].at;G.close();if(G.jump)G.jump(x,z)})}
 /* 아래 메뉴 */
 G.ui={open,head,close:()=>G.close()};
 G.act=k=>{if(view&&(view.k===k||(k==='basket'&&view.k==='gold'))){G.close();return}
  if(k==='seed'){const d=load(),me=DSD.me();let best=-1,bd=1e9;d.p.forEach((q,i)=>{if(q)return;const o=G.Y.plots[i],s=Math.hypot(o.x-me.x,o.z-me.z);if(s<bd){bd=s;best=i}});if(best<0){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}G.Y.mark(best);openSeeds(best)}
- else if(k==='water')water();else if(k==='harvest')harvest();else if(k==='zone')openZones();else if(k==='mgr')DSD_MGR.open();else FA.openEx()};
-G.hello=()=>{setTimeout(()=>{if(DSD.me().sc==='y'&&pop.hidden)FA.announce()},1700);const mg=DSD_MGR.hello(),d=load(),gi=FA.daily();FA.chip();if(gi&&mg)return`오늘의 선물 이삭 ${gi}개를 받았어요. ${mg}`;if(mg)return mg;if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe),w=d.p.filter((q,i)=>q&&!fixOf(i)&&dry(q,Date.now())).length;return r?`수확할 것이 ${r}곳 있어요`:w?`${w}칸의 흙이 말랐어요. 물을 주세요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
+ else if(k==='harvest')harvest();else if(k==='zone')openZones();else if(k==='mgr')DSD_MGR.open();else FA.openEx()};
+G.hello=()=>{setTimeout(()=>{if(DSD.me().sc==='y'&&pop.hidden)FA.announce()},1700);const mg=DSD_MGR.hello(),d=load(),gi=FA.daily();FA.chip();if(gi&&mg)return`오늘의 선물 이삭 ${gi}개를 받았어요. ${mg}`;if(mg)return mg;if(gi)return`오늘의 선물로 이삭 ${gi}개를 받았어요`;const r=count(d,ripe);return r?`수확할 것이 ${r}곳 있어요`:planted(d)?'내 텃밭이에요. 작물이 잘 자라고 있어요':'내 텃밭이에요. 빈 밭을 누르면 씨앗을 심을 수 있어요'};
 })();
