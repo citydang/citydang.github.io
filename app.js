@@ -461,7 +461,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
 /* 캠핑장·용품점·내 캠핑 자리는 들어갈 때(또는 둘러보는 동안 미리) 불러와요 */
-const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1224m','campsite.js?v=1224m','campshop.js?v=1224m','camp.js?v=1224m'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
+const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1224n','campsite.js?v=1224n','campshop.js?v=1224n','camp.js?v=1224n'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:-12.2,z:66.6};/* 골목 끝: 왼쪽 내 텃밭 · 가운데 캠핑용품 매장 · 오른쪽 캠핑장 */
 const GATE={x:12.2,z:66.6};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
@@ -1078,13 +1078,14 @@ fx.bubble=(who,text)=>{if(who==='me'&&myLamb)showBubble(myLamb,text)};
 const tmpV=new T.Vector3(),occRay=new T.Raycaster();let baseFov=55;
 function curCam(){return SC[me.sc].cam}
 function placeCam(){
- const c=curCam();let r=c.rad;
- for(let i=0;i<30;i++){tmpV.set(c.target.x+r*Math.sin(c.az)*Math.cos(c.el),c.target.y+r*Math.sin(c.el),c.target.z+r*Math.cos(c.az)*Math.cos(c.el));
-  const inSolid=c.solids&&c.solids.some(b=>tmpV.x>b[0]&&tmpV.x<b[1]&&tmpV.y<b[2]&&tmpV.z>b[3]&&tmpV.z<b[4]);
-  if((!c.box||(Math.abs(tmpV.x)<c.box.x&&tmpV.y<c.box.y&&tmpV.z<c.box.zmax&&tmpV.z>c.box.zmin))&&!inSolid)break;r*=.93}
- if(c.solids&&me.sc!=='y'){if(!c.occ)c.occ=SC[me.sc].hits.filter(m=>['door','mural'].includes(m.userData.hit)||m.userData.hit.k==='bld');
-  const dir=tmpV.clone().sub(c.target),len=dir.length();dir.normalize();occRay.set(c.target,dir);occRay.far=len;
-  const oh=occRay.intersectObjects(c.occ,false)[0];if(oh){r=Math.max(3,oh.distance-.6);tmpV.copy(c.target).addScaledVector(dir,r)}}
+ const c=curCam(),dx=Math.sin(c.az)*Math.cos(c.el),dy=Math.sin(c.el),dz=Math.cos(c.az)*Math.cos(c.el),at=q=>tmpV.set(c.target.x+q*dx,c.target.y+q*dy,c.target.z+q*dz);let r=c.rad;
+ /* 벽과 천장: 닿는 거리를 정확히 계산해서 끊기지 않고 이어지게 당겨요 */
+ if(c.box){const b=c.box,lim=(p,d,lo,hi)=>d>1e-6?(hi-p)/d:d<-1e-6?(lo-p)/d:1e9;r=Math.max(.6,Math.min(r,lim(c.target.x,dx,-b.x,b.x),lim(c.target.y,dy,-1e9,b.y),lim(c.target.z,dz,b.zmin,b.zmax))-(r>0?.01:0))}
+ /* 건물: 막힌 만큼 당기되, 갑자기 튀지 않게 짧게 나눠서 움직여요 */
+ if(c.solids){const bad=q=>{at(q);return c.solids.some(b=>tmpV.x>b[0]&&tmpV.x<b[1]&&tmpV.y<b[2]&&tmpV.z>b[3]&&tmpV.z<b[4])};let h=r,n=0;while(n<30&&bad(h)){h*=.93;n++}if(n){let a=h,b=h/.93;for(let i=0;i<8;i++){const m=(a+b)/2;bad(m)?b=m:a=m}h=a}
+  if(me.sc!=='y'){if(!c.occ)c.occ=SC[me.sc].hits.filter(m=>['door','mural'].includes(m.userData.hit)||m.userData.hit.k==='bld');at(h);const dir=tmpV.clone().sub(c.target),len=dir.length();dir.normalize();occRay.set(c.target,dir);occRay.far=len;const oh=occRay.intersectObjects(c.occ,false)[0];if(oh)h=Math.max(3,oh.distance-.6)}
+  const now=performance.now(),dt=(now-(c.kt||0))/1000,k=h/c.rad,far=c.kx==null||Math.hypot(c.target.x-c.kx,c.target.z-c.kz)>4;c.kx=c.target.x;c.kz=c.target.z;c.kt=now;c.k=far||dt>.6||c.k==null?k:c.k+(k-c.k)*(1-Math.exp(-Math.min(dt,.1)*(k<c.k?11:4)));r=c.rad*c.k}
+ at(r);
  if(me.sc==='k'){const q=K_.hAt(tmpV.x,tmpV.z)+1.1;if(tmpV.y<q)tmpV.y=q}else if(me.sc==='p'&&P.mH&&tmpV.z>78){const q=P.mH(tmpV.x,tmpV.z+1)+3.2;if(tmpV.y<q)tmpV.y=q}
  cam.position.copy(tmpV);if(me.sc==='p'||me.sc==='y'||me.sc==='k'||me.sc==='m'&&c.follow){const lift=clamp((.34-c.el)/.26,0,1)*r*.38;cam.lookAt(c.target.x,c.target.y+lift,c.target.z)}else cam.lookAt(c.target);
  const f=Math.min(92,baseFov*(1+(c.rad/r-1)*.45));if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}
