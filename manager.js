@@ -9,7 +9,7 @@ const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('chapel.'+k));retu
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),num=n=>Number(n||0).toLocaleString('ko-KR'),toast=s=>window.DSD&&DSD.toast(s),G=()=>window.DSD_GARDEN;
 const RE=/^DSM-\d{6}-[0-9A-F]{12}$/;
 /* mgr: o 주문번호 · off 쉬는 중 · ord 구역별 작물 · job 맡긴 일 (계정에도 저장)   mgrw: at 마지막으로 일한 때 · fd 물고기 수 · rep 한 일 (이 기기에만) */
-const DEF={veg:'carrot',flower:'lavender',house:'paprika'},JOBS={fish:['낚시','하루에 담을 수 있는 만큼 물고기를 낚아요',1],sell:['이삭 교환','수확한 것과 물고기를 이삭으로 바꿔요',1],up:['건물 업그레이드','이삭이 모이면 싼 건물부터 올려요',0]};
+const DEF={veg:'carrot',flower:'lavender',house:'paprika'},JOBS={fish:['낚시','하루에 담을 수 있는 만큼 물고기를 낚아요',1],sell:['이삭 교환','수확한 것과 물고기를 이삭으로 바꿔요',1],up:['건물 꾸미기','이삭이 모이면 싼 건물부터 올려요',0]};
 const st=()=>{const s=get('mgr',{}),Z=G().ZONES,ord={},job={};Object.keys(DEF).forEach(z=>ord[z]=Z[z].c.includes((s.ord||{})[z])?s.ord[z]:DEF[z]);Object.keys(JOBS).forEach(k=>job[k]=(s.job||{})[k]==null?JOBS[k][2]:s.job[k]?1:0);return{o:RE.test(s.o||'')?s.o:'',off:s.off?1:0,set:s.set?1:0,ord,job}};
 const save=s=>put('mgr',s),freshRep=t=>({t,h:{},f:0,nw:0,w:0,g:0,u:[]});
 const owned=M.owned=()=>!!(window.DSD_ALL||st().o);
@@ -36,7 +36,7 @@ function work(now,seen){
  if(ch){T.store(d);T.grant(d)}
  /* 낚시: 10분에 한 마리씩, 하루에 담을 수 있는 만큼 */
  let fa=+w.fa||last;const FI=window.DSD_FISH,cnt={};if(w.fd&&w.fd.d)cnt[w.fd.d]=w.fd.n|0;const td=dayOf(now);cnt[td]=F.today()[0];
- if(s.job.fish&&!FI.on){const max=F.val('barn');let n=0;fa=Math.max(fa,last-FISH_MS);while(fa+FISH_MS<=now){fa+=FISH_MS;const k=dayOf(fa);if((cnt[k]|0)<max){cnt[k]=(cnt[k]|0)+1;n++}}if(n){rep.f+=n;rep.nw+=FI.addMany(n);F.fishSet(cnt[td]);big+=n}}else fa=now;
+ if(s.job.fish&&!FI.on){const max=F.FISH;let n=0;fa=Math.max(fa,last-FISH_MS);while(fa+FISH_MS<=now){fa+=FISH_MS;const k=dayOf(fa);if((cnt[k]|0)<max){cnt[k]=(cnt[k]|0)+1;n++}}if(n){rep.f+=n;rep.nw+=FI.addMany(n);F.fishSet(cnt[td]);big+=n}}else fa=now;
  if(s.job.sell&&big)rep.g+=F.trade('all');
  if(s.job.up){const u=F.upAuto();if(u.length){rep.u=rep.u.concat(u).slice(-20);ch=true}}
  put('mgrw',{at:now,fa,fd:{d:td,n:cnt[td]|0},rep});

@@ -1,8 +1,8 @@
 /* 도심당 · 내 텃밭 — 광장과 이어진 개인 맵 (광장과 같은 64 × 128)
    텃밭 놀이는 모두 무료이고, 유료 상품은 텃밭매니저(manager.js) 하나예요. 텃밭 정보는 이 기기(브라우저)에만 저장돼요. */
 (()=>{
-const H=36e5,FA=window.DSD_FARM; /* 우물 단계: 물이 가는 시간 · 풍차 단계: 자라는 시간 */
-const wetT=c=>CROPS[c].k==='pet'?8*H:FA.wet(),durT=c=>CROPS[c].k==='pet'?CROPS[c].t:CROPS[c].t*FA.speed();
+const H=36e5,FA=window.DSD_FARM;
+const wetT=()=>8*H,durT=c=>CROPS[c].t;
 const CROPS={
  sprout:{n:'새싹채소',t:H/18,tt:'3분 20초',c:'#7ccf5a',need:1},
  lettuce:{n:'상추',t:4*H,tt:'4시간',c:'#8fd05f',need:3},
@@ -39,7 +39,7 @@ const G=window.DSD_GARDEN={CROPS,KEYS,ZONES,zoneOf};
 const $=i=>document.getElementById(i);
 
 /* ---------- 저장과 성장 계산 ----------
-   물을 준 뒤 8시간(우물 단계에 따라 최대 16시간) 동안 자라고, 흙이 마르면 멈춰 있어요. 시들거나 죽지 않아요. */
+   물을 준 뒤 8시간 동안 자라고, 흙이 마르면 멈춰 있어요. 시들거나 죽지 않아요. */
 const LSK='chapel.garden';
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LSK))}catch(e){}
  d=d&&typeof d==='object'?d:{};const p=Array.isArray(d.p)?d.p:[],h=d.h&&typeof d.h==='object'?d.h:{};
@@ -288,7 +288,7 @@ function refresh(){if(!view||view.k!=='plot')return;const d=load(),q=d.p[view.i]
  if(r)add(pt?K.n+' 받기':'수확하기','pri',()=>harvest([i]));if(r){const m=count(d,ripe);if(m>1)add(`일괄 수확 (${m})`,'',()=>harvest());if(!K.k)add('일괄 수확하고 같은 작물 심기','',()=>harvest(null,true))}if(!r){if(th)add(pt?'먹이 주기':'물 주기','pri',()=>water([i]));else add(pt?'쓰다듬기':'흙이 촉촉해요','',()=>{if(pt){if(G.love)G.love(G.Y.plots[i]);toast(K.who+'가 좋아해요'.replace('가',K.who==='닭'?'이':'가'))}else toast('아직 촉촉해요. 나중에 와서 물을 주세요')});if(!K.k)add('뽑아내기','sm',()=>{if(view.sure){const e=load();e.p[i]=null;store(e);sync();G.close();toast('밭을 비웠어요')}else{view.sure=1;toast('한 번 더 누르면 뽑아내요. 되돌릴 수 없어요')}})}
  if(window.DSD_ALL&&!r)add('관리자: 바로 키우기','sm',()=>{const e=load();e.p.forEach(p=>{if(p)p.g=CROPS[p.c].t});store(e);sync();G.close()})}
 /* 씨앗 고르기 */
-const tt=c=>FA.speed()<1?dur(durT(c)):CROPS[c].tt;
+const tt=c=>CROPS[c].tt;
 function openSeeds(i){const d=load(),zk=zoneOf(i),Z=ZONES[zk],em=d.p.filter((q,k)=>!q&&zoneOf(k)===zk).length;if(!em){toast('빈 밭이 없어요. 다 자란 작물을 수확해 주세요');return}
  open({k:'seed',i},head(Z.n+'에 무엇을 심을까요?')+(em>1?`<div class="gdt two"><button type="button" data-all="1">일괄 심기 · 빈칸 ${em}곳</button><button type="button" data-all="0">이 칸만 심기</button></div>`:'')+`<div class="gdg${Z.c.length===6?' g3':''}">${Z.c.map(k=>`<button type="button" data-c="${k}"><img alt="" src="${G.Y.icon(k)}">${CROPS[k].n}<small>${tt(k)}</small></button>`).join('')}</div>`+keepNote());
  const mk=()=>pop.querySelectorAll('[data-all]').forEach(b=>b.classList.toggle('on',(b.dataset.all==='1')===all));mk();pop.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{all=b.dataset.all==='1';mk()});
@@ -299,7 +299,7 @@ function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!
 function water(list){const d=load(),now=Date.now();let n=0,f=0,s=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&thirsty(q,now)){q.g=grown(q,now);q.w=now;CROPS[q.c].k==='pet'?f++:n++;if(s++<8)sparkle(k)}});
  if(!s){toast(count(d,ripe)?'다 자란 것이 있어요. 수확해 주세요':'지금은 모두 촉촉하고 배불러요');return}
  store(d);sync();if(view)G.close();toast([n?`${n}곳에 물`:'',f?`동물 ${f}곳에 먹이`:''].filter(Boolean).join(', ')+(f?'를 줬어요':'을 줬어요'))}
-function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+(CROPS[q.c].k==='pet'?FA.gift():1);const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
+function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+1;const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:0}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
  const had=DSD.accState().own;Object.keys(got).forEach(c=>{d.h[c]+=got[c]});const news=YS().filter(k=>!had.includes(k)&&setOk(d,k));store(d);grant(d);sync();
  const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심고 물을 줬어요':Object.keys(got).some(c=>CROPS[c].k)?'. 물이나 먹이를 주면 또 얻어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
