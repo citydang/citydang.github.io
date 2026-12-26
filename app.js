@@ -463,7 +463,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
 /* 캠핑장·용품점·내 캠핑 자리는 들어갈 때(또는 둘러보는 동안 미리) 불러와요 */
-const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226l','campsite.js?v=1226l','campshop.js?v=1226l','camp.js?v=1226l'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
+const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226m','campsite.js?v=1226m','campshop.js?v=1226m','camp.js?v=1226m'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:-12.2,z:66.6};/* 골목 끝: 왼쪽 내 텃밭 · 가운데 캠핑용품 매장 · 오른쪽 캠핑장 */
 const GATE={x:12.2,z:66.6};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
@@ -930,7 +930,7 @@ function buildAcc(id){const g=new T.Group(),Mx=c=>mc(c);const S=(r,c,x,y,z,sx,sy
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.acc=1}});return g}
 const PINS=[[.5,.12,.15],[-.5,.12,.15]];
 function applyAcc(L,w){w=normWear(w);if(L.accG)L.accG.forEach(o=>{if(o.parent)o.parent.remove(o);o.traverse(m=>{if(m.isMesh&&m.geometry!==sphereG&&!m.userData.keep)m.geometry.dispose()})});L.accG=[];L.aura=null;DSD_COUTURE.strip(L);
- if(w.set&&DSD_DRESS.SETS[w.set].g)L.accG.push(...DSD_COUTURE.wear(L,w.set));else if(w.set){DSD_DRESS.parts(w.set).forEach(p=>{const o=buildAcc(p.id),sl=ACC[p.id]?ACC[p.id].slot:'body';o.position.y+=p.y;const up=sl==='head'||sl==='face';if(!up)o.userData.by=o.position.y;(up?L.head:L.g).add(o);L.accG.push(o)});
+ if(w.set&&DSD_DRESS.SETS[w.set].g)L.accG.push(...DSD_COUTURE.wear(L,w.set));else if(w.set){DSD_DRESS.parts(w.set).forEach(p=>{const o=buildAcc(p.id),sl=ACC[p.id]?ACC[p.id].slot:'body';o.position.y+=p.y;const up=sl==='head'||sl==='face';if(!up){o.userData.by=o.position.y;if(p.id==='ducktube')o.userData.sz=.66}(up?L.head:L.g).add(o);L.accG.push(o)});
   const pin=DSD_DRESS.SETS[w.set].f;if(pin)PINS.forEach(([x,y,z])=>{const o=buildAcc(pin),n=new T.Vector3(x/.176,(y-.06)/.144,z/.25).normalize();o.position.set(x,y,z).addScaledVector(n,.02);o.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(n,new T.Vector3(),new T.Vector3(0,1,0)));o.scale.setScalar(1.5);L.body.add(o);L.accG.push(o)})}
  if(w.aura){L.aura=DSD_DRESS.aura({T,M,mc,canvasTex,sphereG},w.aura);L.g.add(L.aura.g);L.accG.push(L.aura.g)}
  L.accSig=accSig(w)}
@@ -1036,7 +1036,7 @@ function poseLamb(L,st,t){
  const walk=st.act==='walk',low=st.act==='sit'||st.act==='pray'||st.seated;
  L.g.position.set(L.x,L.y,L.z);L.g.rotation.y=L.r;
  const bob=walk?Math.abs(Math.sin(t*11+L.ph))*.06:Math.sin(t*2+L.ph)*.012;
- L.body.position.y=(low?.42:.62)+bob;L.body.scale.z=st.seated?.74:1;/* 목도리·가방처럼 몸에 두른 것도 앉으면 함께 내려와요 */if(L.accG)L.accG.forEach(o=>{const y=o.userData.by;if(y!=null){o.position.y=y-(low?.19:0)+bob;o.scale.z=st.seated?.86:1}});L.head.position.y=(low?.8:.98)+bob;
+ L.body.position.y=(low?.42:.62)+bob;L.body.scale.z=st.seated?.74:1;/* 목도리·가방처럼 몸에 두른 것도 앉으면 함께 내려와요 */if(L.accG)L.accG.forEach(o=>{const y=o.userData.by;if(y!=null){o.position.y=y-(low?.19:0)+bob;o.scale.z=st.seated?o.userData.sz||.86:1}});if(L.sitG)L.sitG.forEach(g=>{g.visible=!st.seated});L.head.position.y=(low?.8:.98)+bob;
  L.head.rotation.x=st.act==='pray'?.35:0;
  L.legs.forEach((l,i)=>{l.visible=!low;l.rotation.x=walk?Math.sin(t*11+L.ph+(i%2?Math.PI:0))*.5:0});
  L.eyes.forEach(e=>e.scale.y=st.act==='pray'?.008:.04);
