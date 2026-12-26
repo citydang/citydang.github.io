@@ -59,16 +59,17 @@ Z.ext=(c,side)=>{
 
 /* ================= 안: 한 공간에 부스 3개 — 한 칸이 예전 식당·공부방과 같은 18 × 16 ================= */
 Z.BX=[-18.25,0,18.25];
-Z.room=(R,c,side)=>{
+Z.room=(R,c,side)=>{roomIn(R,c,side);R.scene.traverse(m=>{const q=m.material;if(q&&q.isMeshStandardMaterial&&!q.flatShading&&q.roughness>.74)q.roughness=.72})};
+const roomIn=(R,c,side)=>{
  const {T,box,cyl,mesh,M,glowSprite}=c,S=R.scene,nos=side<0?[1,2,3]:[4,5,6],BW=18,GX=18.25,W=GX+BW/2+.15,D=11.5,DF=17,ZM=(DF-D)/2,ZL=D+DF,H=7.2,FR=4.5,L0=5.15;R.wide=true;R.nos=nos;R.obst=null;
  S.background=new T.Color('#17120e');S.add(new T.HemisphereLight('#fff6e6','#7a6a56',.72),new T.AmbientLight('#fff2de',.12));
  const sun=new T.DirectionalLight('#fff3dc',.33);sun.position.set(3,H+3,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-29,right:29,top:20,bottom:-18,near:.5,far:38});sun.shadow.bias=-.0008;S.add(sun);
- const gd=M('#d0a95c',{metalness:.5,roughness:.32}),wl=M('#f3ebdd',{roughness:.9}),dk=M('#2b2622',{roughness:.5}),wd=M('#a8744a',{roughness:.55}),wt=M('#fffaf2',{roughness:.6}),lit=new T.MeshBasicMaterial({color:'#fff2cf'}),leaf=[M('#5f9f55',{flatShading:true}),M('#4a8a4a',{flatShading:true})];
+ const gd=M('#d0a95c',{metalness:.5,roughness:.32}),wl=M('#f8efe0',{roughness:.9,map:DSD_HEAL.plaster()}),dk=M('#2b2622',{roughness:.5}),wd=M('#a8744a',{roughness:.55}),wt=M('#fffaf2',{roughness:.6}),lit=new T.MeshBasicMaterial({color:'#fff2cf'}),leaf=[M('#5f9f55',{flatShading:true}),M('#4a8a4a',{flatShading:true})];
  const nos0=(m)=>{m.castShadow=false;return m};
  const obs=R.obs=[],ob=(i,cx,cz,hw,hd)=>obs.push({i,cx,cz,hw,hd});
  /* 대리석 바닥 */
- const fl=c.canvasTex(512,512,(x,w,h)=>{x.fillStyle='#ece4d6';x.fillRect(0,0,w,h);for(let i=0;i<2;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#e2d7c4':'#f3ecdf';x.fillRect(i*256+3,j*256+3,250,250)}x.globalAlpha=.25;for(let k=0;k<26;k++){x.strokeStyle=k%2?'#fff':'#a99878';x.lineWidth=1+Math.random()*1.5;x.beginPath();let a=Math.random()*w,b=Math.random()*h;x.moveTo(a,b);for(let s=0;s<4;s++){a+=(Math.random()-.5)*160;b+=(Math.random()-.4)*110;x.lineTo(a,b)}x.stroke()}x.globalAlpha=1;x.fillStyle='#c9a45c';[[0,0],[256,256],[512,512],[0,512],[512,0],[256,0],[0,256],[512,256],[256,512]].forEach(([a,b])=>{x.save();x.translate(a,b);x.rotate(Math.PI/4);x.fillRect(-17,-17,34,34);x.restore()})});
- fl.wrapS=fl.wrapT=T.RepeatWrapping;fl.repeat.set(12,6.4);fl.anisotropy=4;mesh(new T.PlaneGeometry(W*2,ZL).rotateX(-Math.PI/2),M('#d8cdbb',{map:fl,roughness:.5}),0,0,ZM,null,'floor');
+ const fl=DSD_HEAL.floor(['#c4a684','#b89a78','#ceb292','#ae8f6c','#bfa17e'],[12,6.4]);
+ fl.wrapS=fl.wrapT=T.RepeatWrapping;fl.repeat.set(W/1.7,ZL/3.4);fl.anisotropy=8;mesh(new T.PlaneGeometry(W*2,ZL).rotateX(-Math.PI/2),M('#ffffff',{map:fl,roughness:.5}),0,0,ZM,null,'floor');
  nos0(box(W*2+.4,H,.3,wl,0,H/2,-D-.15));nos0(box(W*2+.4,H,.3,wl,0,H/2,DF+.15));[-1,1].forEach(s=>{nos0(box(.3,H,ZL,wl,s*(W+.15),H/2,ZM));box(.06,1,ZL,dk,s*(W-.03),.5,ZM);box(.08,.06,ZL,gd,s*(W-.04),1.02,ZM)});
  const ce=new T.Mesh(new T.PlaneGeometry(W*2,ZL),M('#fbf5ea'));ce.rotation.x=Math.PI/2;ce.position.set(0,H,ZM);S.add(ce);
  nos0(box(W*2-3,.1,.22,lit,0,H-.06,13.6));nos0(box(W*2-3,.1,.22,lit,0,H-.06,8.2));

@@ -176,7 +176,7 @@ E.POS={house:[0,-39,0],mill:[-25.6,-27.4,0],barn:[26.8,-24.2,-PI/2],well:[-26.4,
 E.AT={house:[0,-34.3],mill:[-25.6,-21.6],barn:[20.6,-24.2],well:[-21.4,1.4],farm:[5.6,82.6]};
 const mB={},mL={};let mR=null,rk=0,obs={},plaza=null,roadL=0;const RT={};
 E.init=ctx=>{X=ctx;T=ctx.T;GE=kinds();mat=shader();plaza=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshLambertMaterial({polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));plaza.position.set(0,.012,-29.3);plaza.visible=false;X.S.add(plaza)};
-const swap=(o,k,m,pos)=>{if(o[k]){X.S.remove(o[k]);o[k].traverse(m=>{if(m.geometry)m.geometry.dispose()})}o[k]=m;if(m){if(pos){m.position.set(pos[0],0,pos[1]);m.rotation.y=pos[2]}X.S.add(m)}};
+const swap=(o,k,m,pos)=>{if(window.DSD_HEAL)DSD_HEAL.dirty=1;if(o[k]){X.S.remove(o[k]);o[k].traverse(m=>{if(m.geometry)m.geometry.dispose()})}o[k]=m;if(m){if(pos){m.position.set(pos[0],0,pos[1]);m.rotation.y=pos[2]}X.S.add(m)}};
 E.model=(k,l)=>{const p=pack();MD[k](p,l);return p};
 const roads=l=>{if(roadL===l)return;roadL=l;const Y=X.Y;Y.paths.forEach(m=>{if(l<2){m.material.map=m.userData.d}else{const t=(RT[l]||(RT[l]=rtex(l))).clone();t.needsUpdate=true;t.repeat.set(m.userData.w/4,m.userData.h/4);m.material.map=t}m.material.color.set(l<2?'#ffffff':'#d8d8d8');m.material.needsUpdate=true});
  const w=[0,0,0,10,18,40,46,54][l];plaza.visible=!!w;if(w){plaza.scale.set(w,1,15.4);const t=RT[l].clone();t.needsUpdate=true;t.repeat.set(w/4,15.4/4);plaza.material.map=t;plaza.material.color.set('#d4d4d4');plaza.material.needsUpdate=true}};
