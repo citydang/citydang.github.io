@@ -418,12 +418,13 @@ const setQ=i=>{qi=i;renderer.setPixelRatio(Math.min(QL[i][0],window.devicePixelR
 /* 그림자는 쓰지 않아요. 양 발밑의 옅은 둥근 그림자만 따로 그려요 (footTex) */
 renderer.shadowMap.enabled=false;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-let qUp=0,qTop=touchDev?1:0,qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
+let qUp=0,qRe=0,qF=0,qTop=touchDev?1:0,qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
 function tuneQ(ms,now){
  if(document.hidden||ms>400||now<qWait||(window.DSD_REC&&DSD_REC.size)){qN=qT=0;return}
  qT+=ms;if(++qN<45&&qT<1500)return;const a=qT/qN;qN=qT=0;
- if(a<17.6&&qi>qTop){if(++qUp>=8){qUp=0;setQ(qi-1);LS.set('gq3',qi);qWait=now+1500}}else qUp=0;
- if(a>30){if(++qBad>=3&&qi<QL.length-1){qBad=0;qTop=qi+1;setQ(qi+1);LS.set('gq3',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
+ /* 잠깐 바빠서 낮아졌다면 조금 뒤 다시 선명하게 해 봐요 (다시 느려지면 더 오래 기다려요) */
+ if(a<17.6&&qi>(touchDev?1:0)&&(qi>qTop||now>qRe)){if(++qUp>=8){qUp=0;setQ(qi-1);LS.set('gq3',qi);qWait=now+1500}}else qUp=0;
+ if(a>30){if(++qBad>=3&&qi<QL.length-1){qBad=0;qTop=qi+1;qRe=now+20000*Math.pow(2,qF++);setQ(qi+1);LS.set('gq3',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
 const cam=new T.PerspectiveCamera(55,1.6,.3,1100);
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o||{}));
@@ -462,7 +463,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
 /* 캠핑장·용품점·내 캠핑 자리는 들어갈 때(또는 둘러보는 동안 미리) 불러와요 */
-const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226j','campsite.js?v=1226j','campshop.js?v=1226j','camp.js?v=1226j'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
+const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226k','campsite.js?v=1226k','campshop.js?v=1226k','camp.js?v=1226k'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:-12.2,z:66.6};/* 골목 끝: 왼쪽 내 텃밭 · 가운데 캠핑용품 매장 · 오른쪽 캠핑장 */
 const GATE={x:12.2,z:66.6};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
