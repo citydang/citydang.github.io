@@ -59,7 +59,7 @@ Z.build=c=>{const {T,S,P,box,cyl,mesh,M,canvasTex,glowSprite,glowTex,cam,getMe}=
    x.lineCap='round';for(let i=0;i<150;i++){x.strokeStyle=`rgba(255,255,255,${.22+R()*.4})`;x.lineWidth=.8+R()*1.6;x.beginPath();const a=R()*w,b=R()*h,r=50+R()*240,s=R()*6.3;x.arc(a,b,r,s,s+.3+R()*.9);x.stroke()}
    x.strokeStyle='rgba(80,150,200,.16)';for(let i=0;i<60;i++){x.lineWidth=1;x.beginPath();const a=R()*w,b=R()*h,r=60+R()*200,s=R()*6.3;x.arc(a,b,r,s,s+.3+R()*.6);x.stroke()}});ice.anisotropy=8;
   const ge=new T.ShapeGeometry(caps(RR),30),p=ge.attributes.position,u=ge.attributes.uv;for(let i=0;i<p.count;i++){u.setXY(i,(p.getX(i)-X0)/(X1-X0),1-((-p.getY(i))-Z0)/(Z1-Z0))}ge.rotateX(-PI/2);
-  const m=nos(mesh(ge,new T.MeshPhongMaterial({map:ice,color:'#a9bfce',shininess:30,specular:'#16222a',...po(-6)}),0,.05,0));m.userData.ice=1;
+  const m=nos(mesh(ge,new T.MeshPhongMaterial({map:ice,color:'#cfdcea',shininess:30,specular:'#16222a',...po(-6)}),0,.05,0));m.userData.ice=1;
   /* 눈 쌓인 가장자리 */
   const o=caps(RR+.36);const hp=new T.Path();hp.absarc(0,-ZN,RR,0,PI,false);hp.absarc(0,-ZS,RR,PI,PI*2,false);hp.closePath();o.holes.push(hp);nos(mesh(new T.ExtrudeGeometry(o,{depth:.1,bevelEnabled:false,curveSegments:30}).rotateX(-PI/2),M('#f4faff',{roughness:.95,emissive:'#a9cfe6',emissiveIntensity:.25}),0,.02,0));
   /* 지팡이 사탕 기둥과 알전구 */
