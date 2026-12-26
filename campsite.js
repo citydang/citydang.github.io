@@ -7,6 +7,8 @@ const raw=()=>{try{const v=JSON.parse(localStorage.getItem('chapel.camp'));retur
 const clean=l=>{const c={},o=[];(Array.isArray(l)?l:[]).slice(0,80).forEach(q=>{if(!Array.isArray(q))return;const [id,x,z,r]=q,g=L[id];if(!g||g.cat==='bg'||![x,z,r].every(v=>typeof v==='number'&&isFinite(v)))return;c[id]=(c[id]|0)+1;if(c[id]>G.max(id))return;const d=Math.hypot(x,z),k=d>RAD?RAD/d:1;o.push([id,r2(x*k),r2(z*k),r2(r)])});return o};Z.clean=clean;
 const FIRST=[['tri',-2.3,-2.4,.25],['camp',1,.7,0],['chair',2.9,1.3,-1.9],['lamp',-.5,1.6,0]];
 Z.own=()=>{const v=raw(),o=new Set(G.START);(Array.isArray(v.own)?v.own:[]).forEach(k=>{if(L[k])o.add(k)});if(window.DSD_ALL)G.IDS.forEach(k=>o.add(k));return o};
+/* 등받이에 몸이 파묻히지 않게 앞으로 당겨 앉아요 */
+Z.fwd=id=>.06+({low1:.12,low2:.12,low3:.12,chair:.03,fold2:.03,dir1:.15,bench:.1,sofa1:.06,rock:.13,egg:.08,bunny:.16,bean:.12,bean2:.12}[id]||0);
 Z.get=()=>{const v=raw(),s=v.site&&typeof v.site==='object'?v.site:{b:'night',i:FIRST};return{b:L[s.b]&&L[s.b].cat==='bg'?s.b:'night',i:clean(s.i)}};
 Z.save=s=>{const v=raw();v.site={b:s.b,i:clean(s.i),t:Date.now()};put(v)};
 Z.addOwn=id=>{const v=raw(),o=new Set(Array.isArray(v.own)?v.own:[]);o.add(id);v.own=[...o];put(v)};
@@ -90,7 +92,7 @@ let R0=null,SP=null;
 Z.build=(R,c)=>{const T=c.T;SP=new Z.Space(T);SP.gate=true;R0=R;R.scene=SP.scene;const s=Z.get();SP.set(s.b,s.i);
  const ring=R.ring=new T.Mesh(new T.RingGeometry(.92,1,48).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.9,depthTest:false,side:T.DoubleSide}));ring.renderOrder=20;ring.visible=false;SP.scene.add(ring);
  const gh=new T.Mesh(new T.BoxGeometry(3.6,3.4,1.2),HM(T));gh.position.set(0,1.7,12);gh.userData.hit='mexit';SP.scene.add(gh);
- R.refit=()=>{R.hits.length=0;R.seats.length=0;R.hits.push(SP.floor,gh);SP.items.forEach(o=>{const q=L[o.id];if(q.sit){const i=R.seats.length;R.seats.push({x:o.x+Math.sin(o.r)*.06,z:o.z+Math.cos(o.r)*.06,y:q.sit+o.y,r:o.r,ax:o.x+Math.sin(o.r)*1,az:o.z+Math.cos(o.r)*1,b:i});o.box.userData.hit={k:'bench',b:i}}else o.box.userData.hit='mitem';if(q.cat!=='deco'||!q.flat)R.hits.push(o.box)})};R.refit();
+ R.refit=()=>{R.hits.length=0;R.seats.length=0;R.hits.push(SP.floor,gh);SP.items.forEach(o=>{const q=L[o.id];if(q.sit){const i=R.seats.length,f=Z.fwd(o.id);R.seats.push({x:o.x+Math.sin(o.r)*f,z:o.z+Math.cos(o.r)*f,y:q.sit+o.y,r:o.r,ax:o.x+Math.sin(o.r)*1,az:o.z+Math.cos(o.r)*1,b:i});o.box.userData.hit={k:'bench',b:i}}else o.box.userData.hit='mitem';if(q.cat!=='deco'||!q.flat)R.hits.push(o.box)})};R.refit();
  R.anim=t=>{SP.anim(t);if(ring.visible){ring.material.opacity=.6+.35*Math.sin(t*5)}if(SP.gateG){const k=R.cam;SP.gateG.visible=k.target.z+k.rad*Math.cos(k.az)*Math.cos(k.el)<11.4}};
  R.walk=(x,z)=>{const d=Math.hypot(x,z);if(d>10.6){x*=10.6/d;z*=10.6/d}return[x,z]};R.spawn={x:0,z:10.4,r:PI};R.cam={target:new T.Vector3(0,1,4),az:0,el:.3,rad:13,radBase:13,follow:true}};
 Z.reload=()=>{if(!SP||ed)return;const s=Z.get();SP.set(s.b,s.i);R0.refit()};
