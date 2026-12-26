@@ -24,39 +24,39 @@ let season=null,cells=new Map(),sel=new Set(),hl=new Set(),img=null,grey=null,is
 
 /* ---------- 스타일 · 화면 ---------- */
 const css=document.createElement('style');css.textContent=`
-#mural{position:absolute;inset:0;z-index:20;background:rgba(9,13,24,.97);display:flex;flex-direction:column;color:var(--ink)}
+#mural{position:absolute;inset:0;z-index:20;background:rgba(255,249,236,.97);display:flex;flex-direction:column;color:var(--ink)}
 #mural[hidden]{display:none}.mopen #mini,.mopen #bagBtn,.mopen #rideOff{display:none!important}
 .mhd{display:flex;align-items:center;gap:10px;padding:6px 10px 6px;border-bottom:1px solid var(--line)}
 .mhd h3{margin:0;font:700 18px/1.2 "Gowun Batang",serif;color:var(--gold2)}
-.mhd .sub{font-size:13px;color:var(--mute)}.mhd .bar{height:6px;border-radius:9px;background:#26304a;overflow:hidden;margin-top:5px;width:min(260px,46vw)}.mhd .bar i{display:block;height:100%;background:linear-gradient(90deg,#d9ad55,#f2d28a)}
+.mhd .sub{font-size:13px;color:var(--mute)}.mhd .bar{height:6px;border-radius:9px;background:#fff6e4;overflow:hidden;margin-top:5px;width:min(260px,46vw)}.mhd .bar i{display:block;height:100%;background:linear-gradient(90deg,#d9ad55,#f2d28a)}
 .mhd .sp{flex:1}.mhd .cls{float:none;position:static;margin:0;flex:none}
-.mtabs{display:flex;gap:6px;flex-wrap:wrap}.mtabs button{background:#141c2e;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13.5px;min-height:36px}
+.mtabs{display:flex;gap:6px;flex-wrap:wrap}.mtabs button{background:#fbf2e0;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13.5px;min-height:36px}
 .mbody{flex:1;min-height:0;display:flex}
-.mwrap{position:relative;flex:1;min-width:0;touch-action:none;overflow:hidden;background:#0c1120}
+.mwrap{position:relative;flex:1;min-width:0;touch-action:none;overflow:hidden;background:#fff9ec}
 .mwrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .mzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-.mzoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(20,27,44,.9);color:var(--ink);font-size:20px}
-.mtip{position:absolute;left:10px;top:10px;max-width:70%;background:rgba(20,27,44,.95);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5}
-.mtip[hidden]{display:none}.mtip i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.2)}
+.mzoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(251,242,224,.90);color:var(--ink);font-size:20px}
+.mtip{position:absolute;left:10px;top:10px;max-width:70%;background:rgba(251,242,224,.95);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5}
+.mtip[hidden]{display:none}.mtip i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1px solid rgba(217,191,152,.20)}
 .mft{display:flex;align-items:center;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
 .mft .sum{flex:1;min-width:150px;font-size:15px}.mft .sum b{color:var(--gold2)}
-.mft button{min-height:40px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:#141c2e;color:var(--ink)}
+.mft button{min-height:40px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:#fbf2e0;color:var(--ink)}
 .mft .buy{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;border:0;font-weight:700}
 .mft button:disabled{opacity:.45}
 .mlegal{font-size:11.5px;color:var(--mute);padding:0 12px 8px;line-height:1.5}.mlegal a{color:var(--mute)}
-#mModal{position:absolute;inset:0;z-index:21;background:rgba(4,6,12,.6);display:grid;place-items:center;padding:12px}
+#mModal{position:absolute;inset:0;z-index:21;background:rgba(255,248,234,.93);display:grid;place-items:center;padding:12px}
 #mModal[hidden]{display:none}
-.mcard{width:min(460px,100%);max-height:100%;overflow:auto;background:#162036;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
+.mcard{width:min(460px,100%);max-height:100%;overflow:auto;background:#fbf2e0;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
 .mcard h4{margin:0 0 10px;font:700 19px/1.3 "Gowun Batang",serif;color:var(--gold2)}
 .mcard p{margin:0 0 10px;line-height:1.6;font-size:15px}.mcard .meta{font-size:13px;color:var(--mute)}
 .mcard table{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:15px}.mcard td{padding:7px 4px;border-bottom:1px solid var(--line)}.mcard td:last-child{text-align:right;font-weight:700}
-.mcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mcard .acts button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#141c2e;color:var(--ink);font-size:15px}
+.mcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mcard .acts button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fbf2e0;color:var(--ink);font-size:15px}
 .mcard .acts .pri{background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;border:0;font-weight:700}.mcard .acts button:disabled{opacity:.45}
-.mcard .agree{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:6px 0}.mcard .agree input{width:20px;height:20px;accent-color:#d9ad55}
-.mcard input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0f1628;color:var(--ink);text-transform:uppercase}
+.mcard .agree{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:6px 0}.mcard .agree input{width:20px;height:20px;accent-color:#c07a3a}
+.mcard input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fff9ec;color:var(--ink);text-transform:uppercase}
 .mcard ul{margin:0 0 10px;padding-left:20px;line-height:1.7;font-size:15px}
-.mcard .ono{font:700 20px/1.3 monospace;color:#f2d28a;letter-spacing:.5px;word-break:break-all}
-.msh{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.msh button{background:#0f1628;border:2px solid transparent;border-radius:12px;padding:8px 2px;color:var(--ink);font-size:13px;display:grid;justify-items:center;gap:4px}
+.mcard .ono{font:700 20px/1.3 monospace;color:#94561c;letter-spacing:.5px;word-break:break-all}
+.msh{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.msh button{background:#fff9ec;border:2px solid transparent;border-radius:12px;padding:8px 2px;color:var(--ink);font-size:13px;display:grid;justify-items:center;gap:4px}
 .msh button[aria-pressed=true]{border-color:var(--gold)}.msh i{display:block;width:32px;height:32px;border-radius:50%}
 .mset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.mset h5{margin:0 0 6px;font-size:16px;color:var(--gold2)}
 .mset .imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mset .imgs a img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
@@ -167,7 +167,7 @@ function stepConfirm(){
   const n=sel.size,p=season.price,tmode=PAY.mode==='test',live=(PAY.mode==='live'||tmode)&&!!PAY.tossClientKey&&!!DB;
   modal(`<h4>구매 전 확인</h4><table><tr><td>칸 수</td><td>${n}칸</td></tr><tr><td>칸당 가격</td><td>${won(p)}</td></tr><tr><td>칸에 남는 양</td><td>${esc(WL(pick).n)} (내 양)</td></tr><tr><td>이용 기간</td><td>구매일부터 1년</td></tr><tr><td>결제 금액</td><td>${won(n*p)}</td></tr></table>
   <label class="agree"><input type="checkbox" id="mAg"> 구매 후 환불이 어렵습니다. 색이 칠해진 칸은 환불되지 않는다는 내용을 확인했어요</label>
-  ${live&&tmode?'<p class="meta" style="color:#f2c46d">지금은 테스트 결제 기간이에요. 실제 돈이 나가지 않고, 칠해진 칸은 정식 오픈 전에 지워져요.</p>':''}<p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
+  ${live&&tmode?'<p class="meta" style="color:#94561c">지금은 테스트 결제 기간이에요. 실제 돈이 나가지 않고, 칠해진 칸은 정식 오픈 전에 지워져요.</p>':''}<p class="meta">결제 화면으로 넘어가면 고른 칸이 10분 동안 잠겨요. 10분 안에 결제하지 않으면 잠금이 풀려요.</p>${sellerLine()}
   <div class="acts"><button id="mB">취소</button><button class="pri" id="mPay" disabled>${live?(tmode?'테스트 결제하기':'결제하기'):'결제 준비 중이에요'}</button></div>
   ${isAdmin?'<div class="acts"><button id="mTest" disabled>테스트 결제 (관리자 전용)</button></div>':''}`);
   const ag=$$('mAg'),pay=$$('mPay'),tb=$$('mTest');ag.onchange=()=>{pay.disabled=!(ag.checked&&live);if(tb)tb.disabled=!ag.checked};

@@ -461,7 +461,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
 /* 캠핑장·용품점·내 캠핑 자리는 들어갈 때(또는 둘러보는 동안 미리) 불러와요 */
-const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226c','campsite.js?v=1226c','campshop.js?v=1226c','camp.js?v=1226c'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
+const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226d','campsite.js?v=1226d','campshop.js?v=1226d','camp.js?v=1226d'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:-12.2,z:66.6};/* 골목 끝: 왼쪽 내 텃밭 · 가운데 캠핑용품 매장 · 오른쪽 캠핑장 */
 const GATE={x:12.2,z:66.6};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
@@ -1263,23 +1263,23 @@ const MAPB=[
 function drawMap(cv,cx,cz,sc,full){const x=cv.getContext('2d'),W=cv.width,H=cv.height,E=P.EXT||0;const X=v=>(v-cx)*sc+W/2,Z=v=>(v-cz)*sc+H/2;
  const fs=Math.max(11,Math.min(26,sc*2.1));x.textAlign='center';x.textBaseline='middle';
  if(me.sc==='y')DSD_GARDEN.drawMap(x,X,Z,sc,full,(t,a,b)=>{x.font=`700 ${fs}px "Gowun Dodum",sans-serif`;x.lineWidth=fs*.28;x.strokeStyle='rgba(255,255,255,.85)';x.lineJoin='round';x.strokeText(t,X(a),Z(b));x.fillStyle='#22301a';x.fillText(t,X(a),Z(b))});else{
- x.clearRect(0,0,W,H);x.fillStyle='#3e4148';x.fillRect(0,0,W,H);
- x.fillStyle='#8f897d';x.fillRect(X(-32),Z(-32),64*sc,(64+E)*sc);
- x.fillStyle='#c9bfa9';x.fillRect(X(-11),Z(7),22*sc,(E+24)*sc);
- x.fillStyle='#3f6a48';x.beginPath();x.arc(X(0),Z(0),15.2*sc,0,7);x.fill();x.fillStyle='#ddd1b9';x.beginPath();x.arc(X(0),Z(0),13.3*sc,0,7);x.fill();
- x.fillStyle='#7fb2d8';x.beginPath();x.arc(X(0),Z(0),2.8*sc,0,7);x.fill();
- if(P.trailPath){x.strokeStyle='#5b4636';x.lineWidth=Math.max(2,1.4*sc);x.beginPath();for(let s=0;s<=P.trailLen;s+=1.5){const a=P.trailPath(s);s?x.lineTo(X(a.x),Z(a.z)):x.moveTo(X(a.x),Z(a.z))}x.closePath();x.stroke();
+ x.clearRect(0,0,W,H);x.fillStyle='#cdbb97';x.fillRect(0,0,W,H);
+ x.fillStyle='#e6d7b6';x.fillRect(X(-32),Z(-32),64*sc,(64+E)*sc);
+ x.fillStyle='#f0e2c2';x.fillRect(X(-11),Z(7),22*sc,(E+24)*sc);
+ x.fillStyle='#8fb872';x.beginPath();x.arc(X(0),Z(0),15.2*sc,0,7);x.fill();x.fillStyle='#f6ead0';x.beginPath();x.arc(X(0),Z(0),13.3*sc,0,7);x.fill();
+ x.fillStyle='#8cc4e2';x.beginPath();x.arc(X(0),Z(0),2.8*sc,0,7);x.fill();
+ if(P.trailPath){x.strokeStyle='#8a6440';x.lineWidth=Math.max(2,1.4*sc);x.beginPath();for(let s=0;s<=P.trailLen;s+=1.5){const a=P.trailPath(s);s?x.lineTo(X(a.x),Z(a.z)):x.moveTo(X(a.x),Z(a.z))}x.closePath();x.stroke();
   x.strokeStyle='#d8dde3';x.lineWidth=Math.max(1,.35*sc);x.setLineDash([sc*.8,sc*.8]);x.stroke();x.setLineDash([]);
   x.fillStyle='#2f6b8f';x.fillRect(X(-11),Z(22.5),1.8*sc,7*sc);x.fillStyle='#8f3a6b';x.fillRect(X(9.2),Z(40.5),1.8*sc,7*sc)}
  x.strokeStyle='#1d1f23';x.lineWidth=Math.max(3,.5*sc);x.beginPath();x.moveTo(X(-18.3),Z(-6.5));x.lineTo(X(-14.1),Z(-14.5));x.stroke();
  if(P.trailR){x.fillStyle='#bfe4f6';x.beginPath();x.arc(X(0),Z(21.5),6.85*sc,Math.PI,0);x.arc(X(0),Z(58),6.85*sc,0,Math.PI);x.closePath();x.fill();x.fillStyle='#2a8246';x.beginPath();x.arc(X(0),Z(39.75),3.6*sc,0,7);x.fill();x.fillStyle='#ffd76a';x.beginPath();x.arc(X(0),Z(39.75),1.2*sc,0,7);x.fill()}
  MAPB.forEach(b=>{x.fillStyle=b.c;x.fillRect(X(b.x),Z(b.z),b.w*sc,b.h*sc);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;x.strokeRect(X(b.x),Z(b.z),b.w*sc,b.h*sc);
   if(full||sc>2.4){x.fillStyle='#1d1f23';x.font=`700 ${fs}px "Gowun Dodum",sans-serif`;const lz=/~/.test(b.l)&&!full?clamp(cz,b.z+6,b.z+b.h-6):b.z+b.h*.5;x.fillText(b.l,X(b.x+b.w/2),Z(lz))}});
- if(full){x.fillStyle='#ffffff';x.font=`700 ${fs}px "Gowun Dodum",sans-serif`;x.fillText('만남의 광장',X(0),Z(7.5));x.fillText('벽화',X(-19.5),Z(-11));x.fillStyle='#ffe08a';x.fillStyle='#1f4a68';x.fillText('아이스',X(0),Z(27.6));x.fillText('링크',X(0),Z(31));x.fillText('트리',X(0),Z(45.6));x.fillStyle='#ffe08a';x.fillText('야외',X(24.3),Z(-23.4));x.fillText('카페',X(24.3),Z(-20))}
+ if(full){x.fillStyle='#5a3318';x.font=`700 ${fs}px "Gowun Dodum",sans-serif`;x.fillText('만남의 광장',X(0),Z(7.5));x.fillText('벽화',X(-19.5),Z(-11));x.fillStyle='#ffe08a';x.fillStyle='#1f4a68';x.fillText('아이스',X(0),Z(27.6));x.fillText('링크',X(0),Z(31));x.fillText('트리',X(0),Z(45.6));x.fillStyle='#5a3318';x.fillText('야외',X(24.3),Z(-23.4));x.fillText('카페',X(24.3),Z(-20))}
  if(!full&&Z(66)>H-8){const X1=Math.max(6,Math.min(W-92,X(12.2)-43)),Z1=H-40;x.fillStyle='#2f7a3f';x.beginPath();x.moveTo(X1,Z1);x.lineTo(X1+86,Z1);x.lineTo(X1+86,Z1+26);x.lineTo(X1+43,Z1+38);x.lineTo(X1,Z1+26);x.closePath();x.fill();x.strokeStyle='#c9f7a8';x.lineWidth=2.5;x.stroke();x.fillStyle='#ffffff';x.font='700 20px "Gowun Dodum",sans-serif';x.fillText('내 텃밭',X1+43,Z1+15)}
  try{others().forEach(o=>{if(o.sc!=='p')return;x.fillStyle='#ffffff';x.beginPath();x.arc(X(o.x),Z(o.z),Math.max(3,.6*sc),0,7);x.fill()})}catch(e){}
- }const px=X(me.x),pz=Z(me.z),rr=Math.max(6,1*sc);x.save();x.translate(px,pz);x.rotate(-me.r);x.fillStyle=me.sc==='y'?'#ff5a3c':'#f2c46d';x.strokeStyle='#1d1f23';x.lineWidth=2;x.beginPath();x.moveTo(0,rr*1.6);x.lineTo(rr,-rr*.8);x.lineTo(-rr,-rr*.8);x.closePath();x.fill();x.stroke();x.restore();
- x.fillStyle=me.sc==='y'?'#7a1f0c':'#f2c46d';x.font=`700 ${Math.max(11,fs*.9)}px "Gowun Dodum",sans-serif`;x.fillText('나',px,pz-rr*2.2)}
+ }const px=X(me.x),pz=Z(me.z),rr=Math.max(6,1*sc);x.save();x.translate(px,pz);x.rotate(-me.r);x.fillStyle=me.sc==='y'?'#ff5a3c':'#e0503a';x.strokeStyle='#ffffff';x.lineWidth=2;x.beginPath();x.moveTo(0,rr*1.6);x.lineTo(rr,-rr*.8);x.lineTo(-rr,-rr*.8);x.closePath();x.fill();x.stroke();x.restore();
+ x.fillStyle=me.sc==='y'?'#7a1f0c':'#a02c1c';x.font=`700 ${Math.max(11,fs*.9)}px "Gowun Dodum",sans-serif`;x.fillText('나',px,pz-rr*2.2)}
 window.updMini=()=>{const show=entered&&(me.sc==='p'||me.sc==='y');const op=LS.get('mini',1)!==0,T0=$('miniT');$('mini').hidden=!show||!op;T0.hidden=!show;T0.classList.toggle('op',op);T0.setAttribute('aria-label',op?'미니맵 접기':'미니맵 펼치기');T0.innerHTML=op?'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg>';$('hyBtn').hidden=!entered;if(!show)$('bigmap').hidden=true};
 /* 미니맵 접기·펼치기 (고른 상태를 기억해요) */
 $('miniT').onclick=()=>{LS.set('mini',LS.get('mini',1)!==0?0:1);updMini()};

@@ -6,20 +6,20 @@ const R=window.DSD_REC={size:null,solo:false,nolab:false},MAX=180;
 let S={r:'9:16',q:phone?720:1080,snd:1,solo:1,lab:1};try{S=Object.assign(S,JSON.parse(localStorage.getItem('dsd.rec')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('dsd.rec',JSON.stringify(S))}catch(e){}};
 const st=document.createElement('style');st.textContent=`
-#recBtn{position:absolute;right:10px;bottom:12px;z-index:6;display:flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.55);background:rgba(20,27,44,.9);color:#fff;font-size:14px}
+#recBtn{position:absolute;right:10px;bottom:12px;z-index:6;display:flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 12px;border-radius:22px;border:1px solid rgba(168,112,62,.55);background:rgba(251,242,224,.90);color:#4a3020;font-size:14px}
 #recBtn i,#recBar i{width:14px;height:14px;border-radius:50%;background:#ff4b45;display:block}
 .sopen #recBtn,.recm #recBtn,.gdopen #recBtn,body:has(#gate:not([hidden])) #recBtn,body:has(#goPop:not([hidden])) #recBtn{display:none}
-#recP{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(6,9,16,.72);padding:12px;overflow:auto}#recP[hidden]{display:none}
-.recb{width:min(420px,100%);background:#1b2438;border:1px solid var(--gold);border-radius:18px;padding:14px 16px;color:var(--ink)}
-.recb h3{margin:0 0 10px;font:700 20px/1.2 "Gowun Batang",serif;color:var(--gold2)}.recb p{margin:8px 0;font-size:13.5px;color:#c9cfdb;line-height:1.55}
-.recg{display:flex;gap:7px;margin:4px 0 12px}.recg button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.25;padding:4px}.recg button[aria-pressed=true]{border-color:var(--gold2);color:var(--gold2);background:#2a3450}
-.recl{font-size:13px;color:var(--mute)}.recc{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px}.recc input{width:21px;height:21px;accent-color:#d9ad55}
+#recP{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(74,47,28,.61);padding:12px;overflow:auto}#recP[hidden]{display:none}
+.recb{width:min(420px,100%);background:#fffaf0;border:1px solid var(--gold);border-radius:18px;padding:14px 16px;color:var(--ink)}
+.recb h3{margin:0 0 10px;font:700 20px/1.2 "Gowun Batang",serif;color:var(--gold2)}.recb p{margin:8px 0;font-size:13.5px;color:#765d47;line-height:1.55}
+.recg{display:flex;gap:7px;margin:4px 0 12px}.recg button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.25;padding:4px}.recg button[aria-pressed=true]{border-color:var(--gold2);color:var(--gold2);background:#fff6e4}
+.recl{font-size:13px;color:var(--mute)}.recc{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px}.recc input{width:21px;height:21px;accent-color:#c07a3a}
 .recb .go{margin-top:8px}.recs{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink)}
-.recb video{display:block;max-width:100%;max-height:46vh;margin:0 auto;border-radius:12px;background:#000}
-.recb textarea{width:100%;box-sizing:border-box;height:74px;border-radius:10px;border:1px solid var(--line);background:#121a2b;color:#e8e3d6;font-size:12.5px;padding:8px}
-#recBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:26px;background:rgba(12,16,28,.86);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:14px;white-space:nowrap}#recBar[hidden]{display:none}
-#recBar b{min-width:44px;font-variant-numeric:tabular-nums}#recBar button{height:42px;padding:0 15px;border-radius:21px;border:0;background:#2b3550;color:#fff;font-size:14px}#recBar .st{background:#ff4b45;font-weight:700}#recBar i{animation:recbl 1s steps(2) infinite}#recBar.wait i{animation:none;opacity:.35}@keyframes recbl{50%{opacity:.2}}
-.recm #app{grid-template-rows:minmax(0,1fr)!important}.recm #rail,.recm #app>footer,.recm #app>.biz,.recm .hud,.recm #mini,.recm #miniT,.recm #toast,.recm #bigmap{display:none!important}.recm #view{background:#05070d}.recm #scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.recb video{display:block;max-width:100%;max-height:46vh;margin:0 auto;border-radius:12px;background:#fff9ec}
+.recb textarea{width:100%;box-sizing:border-box;height:74px;border-radius:10px;border:1px solid var(--line);background:#fbf2e0;color:#4a3020;font-size:12.5px;padding:8px}
+#recBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:26px;background:rgba(255,249,236,.86);border:1px solid rgba(168,112,62,.25);color:#4a3020;font-size:14px;white-space:nowrap}#recBar[hidden]{display:none}
+#recBar b{min-width:44px;font-variant-numeric:tabular-nums}#recBar button{height:42px;padding:0 15px;border-radius:21px;border:0;background:#fff6e4;color:#4a3020;font-size:14px}#recBar .st{background:#ff4b45;font-weight:700}#recBar i{animation:recbl 1s steps(2) infinite}#recBar.wait i{animation:none;opacity:.35}@keyframes recbl{50%{opacity:.2}}
+.recm #app{grid-template-rows:minmax(0,1fr)!important}.recm #rail,.recm #app>footer,.recm #app>.biz,.recm .hud,.recm #mini,.recm #miniT,.recm #toast,.recm #bigmap{display:none!important}.recm #view{background:#fff9ec}.recm #scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .recm #goPop{bottom:78px}`;document.head.append(st);
 const btn=document.createElement('button');btn.id='recBtn';btn.type='button';btn.innerHTML='<i></i>영상 녹화';view.append(btn);
 const P=document.createElement('div');P.id='recP';P.hidden=true;P.setAttribute('role','dialog');P.setAttribute('aria-label','영상 녹화');app.append(P);
