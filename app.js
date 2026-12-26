@@ -411,18 +411,19 @@ const cv=$('scene');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
 /* 기기에 맞는 화질: 휴대폰은 1.5배로 시작하고, 계속 느리면 한 단계씩 낮춰요. 맞춘 단계는 기억해요 */
 const QL=[[2,1],[1.5,2],[1.25,3],[1,4],[.8,6]],touchDev=navigator.maxTouchPoints>0;
-/* 그림자를 없앤 뒤로는 새로 재요: 예전에 낮아진 기록(gq)은 버리고 모두 1.5배부터 (gq2) */
-try{localStorage.removeItem('chapel.gq')}catch(e){}
-let qi=clamp(LS.get('gq2',touchDev?1:0)|0,touchDev?1:0,QL.length-1);
+/* 그림자를 없앤 뒤로는 새로 재요: 예전에 낮아진 기록(gq)은 버리고 모두 1.5배부터 (gq3) */
+try{localStorage.removeItem('chapel.gq2')}catch(e){}
+let qi=clamp(LS.get('gq3',touchDev?1:0)|0,touchDev?1:0,QL.length-1);
 const setQ=i=>{qi=i;renderer.setPixelRatio(Math.min(QL[i][0],window.devicePixelRatio||1))};setQ(qi);
 /* 그림자는 쓰지 않아요. 양 발밑의 옅은 둥근 그림자만 따로 그려요 (footTex) */
 renderer.shadowMap.enabled=false;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-let qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
+let qUp=0,qTop=touchDev?1:0,qN=0,qT=0,qBad=0,qWait=0,fc=0,lastSc='',lastSlow=0;
 function tuneQ(ms,now){
  if(document.hidden||ms>400||now<qWait||(window.DSD_REC&&DSD_REC.size)){qN=qT=0;return}
  qT+=ms;if(++qN<45&&qT<1500)return;const a=qT/qN;qN=qT=0;
- if(a>30){if(++qBad>=2&&qi<QL.length-1){qBad=0;setQ(qi+1);LS.set('gq2',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
+ if(a<17.6&&qi>qTop){if(++qUp>=8){qUp=0;setQ(qi-1);LS.set('gq3',qi);qWait=now+1500}}else qUp=0;
+ if(a>30){if(++qBad>=3&&qi<QL.length-1){qBad=0;qTop=qi+1;setQ(qi+1);LS.set('gq3',qi);qWait=now+1500;renderer.shadowMap.needsUpdate=true}}else qBad=0}
 const cam=new T.PerspectiveCamera(55,1.6,.3,1100);
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o||{}));
@@ -461,7 +462,7 @@ function roofBoard(par,key,bw,bh,y0,roof,z){const CB=(window.CENTER_CONTENT||{})
   draw(null);const im=new Image();im.onload=()=>draw(im);im.src=src;
   BOARDS[id]=()=>openNotice({title:String(CB.title||''),img:src,link:String(CB.link||''),btn:String(CB.title||'')+' 이동하기',k:'shop',html:''})})}
 /* 캠핑장·용품점·내 캠핑 자리는 들어갈 때(또는 둘러보는 동안 미리) 불러와요 */
-const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226f','campsite.js?v=1226f','campshop.js?v=1226f','camp.js?v=1226f'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
+const isCamp=sc=>sc==='k'||sc==='t'||sc==='m';let campQ=null;const campLoad=()=>campQ||(campQ=new Promise((ok,no)=>{const l=['campgear.js?v=1226g','campsite.js?v=1226g','campshop.js?v=1226g','camp.js?v=1226g'];let n=l.length;l.forEach(u=>{const s=document.createElement('script');s.src=u;s.async=false;s.onload=()=>--n||ok();s.onerror=()=>{campQ=null;no()};document.body.append(s)})}));campLoad.ok=()=>!!(window.DSD_CAMP&&window.DSD_CSHOP&&DSD_CAMP.build);window.DSD_CAMPLOAD=campLoad;
 const KGATE={x:-12.2,z:66.6};/* 골목 끝: 왼쪽 내 텃밭 · 가운데 캠핑용품 매장 · 오른쪽 캠핑장 */
 const GATE={x:12.2,z:66.6};
 const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
@@ -658,7 +659,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
    const aw=canvasTex(256,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f6f2ea':neon;x.fillRect(i*32,0,32,h)}});const awn=new T.Mesh(new T.PlaneGeometry(11,1.3),M('#ffffff',{map:aw,side:T.DoubleSide}));awn.position.set(0,5.25,6.1);awn.rotation.x=-.6;g.add(awn);
    const nT=canvasTex(1024,260,(x,w,h)=>{x.fillStyle='#2e1c1e';x.fillRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';x.shadowColor=neon;x.shadowBlur=30;x.strokeStyle=neon;x.lineWidth=10;x.strokeRect(22,22,w-44,h-44);x.fillStyle='#ffffff';x.font='700 120px "Gowun Dodum",sans-serif';x.fillText(title,w/2,h/2-18);x.shadowBlur=18;x.fillStyle=neon;x.font='400 46px "Gowun Dodum",sans-serif';x.fillText(sub,w/2,h/2+76)});
    const nm=new T.Mesh(new T.PlaneGeometry(8.4,2.13),new T.MeshBasicMaterial({map:nT}));nm.position.set(0,7,5.58);nm.userData.hit=hit;P.hits.push(nm);g.add(nm);
-   glowSprite(neon,11,4,.35,g,0,7,6);const pl=new T.PointLight(neon,.6,11,1.8);pl.position.set(0,5.5,8);g.add(pl);
+   glowSprite(neon,11,4,.35,g,0,7,6);
    DSD_LOOK.shop(g,hit,neon,glowSprite);const x0=side*21.5;roomSolids.push([x0-6,x0+6,8.8,AZ-6.2,AZ+6.2])};
   shop(-1,'booth','네컷사진','도심당 포토 부스 · 무료','#ff6fae',(x,w,h)=>{x.fillStyle='#2a1f2e';x.fillRect(0,0,w,h);x.fillStyle='#ff9cc8';x.fillRect(40,30,200,h-30);for(let i=0;i<9;i++){x.fillStyle=i%2?'#ff7fb6':'#ffb3d4';x.fillRect(40+i*22,30,22,h-30)}
    x.fillStyle='#fff6e8';x.font='700 34px "Gowun Dodum",sans-serif';x.textAlign='center';x.fillText('PHOTO',140,90);
@@ -1308,7 +1309,7 @@ function frame(now){
  if(!entered&&now-lastSlow<60){requestAnimationFrame(frame);return}lastSlow=now;
  if(window.DSD_HOLD){last=now;requestAnimationFrame(frame);return}
  const t=now/1000,dt=Math.min(.05,(now-last)/1000),rawMs=now-last;last=now;
- const S=SC[me.sc];if(lastSc!==me.sc||!entered){lastSc=me.sc;qWait=now+2500;renderer.shadowMap.needsUpdate=true}
+ const S=SC[me.sc];if(lastSc!==me.sc||!entered){lastSc=me.sc;qBad=qUp=0;qWait=now+6000;renderer.shadowMap.needsUpdate=true}
  tuneQ(rawMs,now);
  bellSwing*=Math.pow(.3,dt);if(C.made)C.bellPivot.rotation.z=Math.sin(t*7)*bellSwing*.45;
  if(entered){

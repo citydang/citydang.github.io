@@ -53,7 +53,7 @@ Z.ext=(c,side)=>{
   box(11,2.06,.24,dk,u(zc),6.5,FZ+.62,g,hit);const sp=mesh(new T.PlaneGeometry(10.8,1.9),new T.MeshBasicMaterial({map:st}),u(zc),6.5,FZ+.75,g,hit);sp.castShadow=false;
   [-1,1].forEach(s=>{const X=u(zc)+s*(bw/2+.1);box(.5,5.2,.5,stone2,X,2.6,FZ+.18,g);box(.64,.2,.64,gd,X,5.05,FZ+.18,g);const bl=mesh(new T.SphereGeometry(.17,10,8),lit,X,3.6,FZ+.62,g);bl.castShadow=false;box(.9,.62,.9,M('#8a7a66'),u(zc)+s*(door?DW/2+1.6:2.6),.33,FZ+(door?1.1:1.5),g);const sh=mesh(new T.IcosahedronGeometry(.52,1),M('#4d8a4a',{flatShading:true}),u(zc)+s*(door?DW/2+1.6:2.6),1.02,FZ+(door?1.1:1.5),g);sh.scale.y=1.2})});
  roofBoard(g,W?'cafeBoard':'schoolBoard',W?7.85:6.4,W?5.85:6.4,11.9,9.7,1.6);
- const pl=new T.PointLight('#ffdca8',.4,15,1.6);pl.position.set(0,3.2,FZ+3);g.add(pl);
+ 
  DSD_LOOK.center(g,u,z0,z1,FZ,H,nos.map((n,i)=>[u(Z.BZ[n]),Math.min(12.4,bays[i][1]-bays[i][0]-.8)]));
  segs.forEach(([a,b])=>P.addObsQ.push([side*24,(a+b)/2,FZ,(b-a)/2]));
  return segs.map(([a,b])=>[side*24-FZ-.6,side*24+FZ+.6,H+.6,a-.3,b+.3])};
