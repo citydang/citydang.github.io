@@ -36,11 +36,11 @@ const boat=(c,g,k)=>{const {T,M,mesh,box,cyl}=c,mt=(q,o)=>M(q,Object.assign({rou
 Z.build=(R,c)=>{const {T,box,cyl,mesh,M,canvasTex,glowSprite,goldM}=c,S=R.scene,W=9,D=8,H=5.8,anims=[],nos=m=>{m.castShadow=false;return m};
  S.background=new T.Color('#0f2431');S.add(new T.HemisphereLight('#fff6ea','#7a8078',.68));const sun=new T.DirectionalLight('#fff4e0',.42);sun.position.set(3,H,6);S.add(sun);[[-4,1],[4,1],[0,-4]].forEach(([x,z])=>{const l=new T.PointLight('#fff0d0',.34,13,1.5);l.position.set(x,H-1.2,z);S.add(l)});
  const fl=DSD_HEAL.floor(['#a87e54','#9c7249','#b48a60','#8e6640','#a4784e'],[W/1.8,D/1.8]);mesh(new T.PlaneGeometry(W*2,D*2).rotateX(-Math.PI/2),M('#ffffff',{map:fl,roughness:.6}),0,0,0,null,'floor');
- const wm=M('#e6ebe6',{roughness:.9,map:DSD_HEAL.plaster()}),wd=M('#7a5233',{roughness:.6}),nv=M('#1f5f7a',{roughness:.6}),wh=M('#fffaf0',{roughness:.6}),dk=M('#24303a',{roughness:.5,metalness:.2});
+ const wm=M('#f3e6cf',{roughness:.9,map:DSD_HEAL.plaster()}),wd=M('#7a5233',{roughness:.6}),nv=M('#ffffff',{roughness:.7,map:DSD_LOOK.panel('#5f8a94','#2f5560',[8,1])}),wh=M('#fffaf0',{roughness:.6}),dk=M('#24303a',{roughness:.5,metalness:.2});
  [[W*2+.4,.3,0,-D-.15],[W*2+.4,.3,0,D+.15],[.3,D*2,-W-.15,0],[.3,D*2,W+.15,0]].forEach(([a,b,x,z])=>nos(box(a,H,b,wm,x,H/2,z)));
- const ce=nos(mesh(new T.PlaneGeometry(W*2,D*2),M('#f6efe0'),0,H,0));ce.rotation.x=Math.PI/2;[-6,-2,2,6].forEach(x=>nos(box(.28,.3,D*2,wd,x,H-.15,0)));
+ const ce=nos(mesh(new T.PlaneGeometry(W*2,D*2),M('#ffffff',{map:DSD_LOOK.panel('#8a6242','#4a2c16',[5,2])}),0,H,0));ce.rotation.x=Math.PI/2;
  [[W*2,.08,0,-D+.05],[.08,D*2,-W+.05,0],[.08,D*2,W-.05,0]].forEach(([a,b,x,z])=>nos(box(a,.9,b,nv,x,.45,z)));
- const plate=(tex,w,h,x,y,z,ry,hit)=>{const m=nos(mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}),x,y,z,null,hit));m.rotation.y=ry;return m};
+ DSD_LOOK.fishDeco(S,W,D,H,glowSprite);const plate=(tex,w,h,x,y,z,ry,hit)=>{const m=nos(mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}),x,y,z,null,hit));m.rotation.y=ry;return m};
  R.stand={book:{x:-4.6,z:3.9,r:-Math.PI/2},sea:{x:0,z:-3.4,r:Math.PI},boat:{x:4.2,z:3.9,r:Math.PI/2}};R.lookZ=-.2;R.look={book:Math.PI/2,boat:-Math.PI/2};
  /* 왼쪽 벽: 도감 */
  const bk=canvasTex(2048,1000,(x,w,h)=>book(x,w,h));bk.anisotropy=8;nos(box(.12,5.2,10.5,wd,-W+.08,2.95,-.2,null,'book'));plate(bk,10.2,4.98,-W+.16,2.95,-.2,Math.PI/2,'book');

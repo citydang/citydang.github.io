@@ -148,7 +148,7 @@ C.marks=C.seats.map(s=>{const m=new T.Sprite(new T.SpriteMaterial({map:pin,trans
 /* ---------- 나가는 문 ---------- */
 const door=E('#4a2814',{roughness:.4});bx(4,4.6,.25,door,0,2.3,15.4);add(door,new T.CylinderGeometry(2,2,.25,28,1,false,0,PI),0,4.6,15.4,{r:[PI/2,0,PI/2]});to(2.1,.12,gold,0,4.6,15.28,{},PI);[-2.1,2.1].forEach(x=>bx(.24,4.6,.3,gold,x,2.3,15.35));bx(.06,6.5,.28,gold,0,3.3,15.38);[-.35,.35].forEach(x=>sp(.1,gold,x,2.2,15.2));[-1,1].forEach(s=>[1.2,3.2].forEach(y=>bx(1.2,1.4,.05,amber,s*1,y,15.26)));hit(4.2,6.6,.5,0,3.3,15.3,'door');
 plane(2.2,.55,new T.MeshBasicMaterial({map:textTex('광장으로',256,64,'700 34px "Gowun Dodum",sans-serif','#f2d28a','#2a1a10')}),0,7.3,15.4,[0,PI,0]);
-flush();
+flush();DSD_LOOK.holy(S);
 
 /* ---------- 빛 속 먼지 ---------- */
 const mN=80,mP=new Float32Array(mN*3),mS=[];for(let i=0;i<mN;i++)mS.push({x:(rnd()-.5)*15,y:rnd()*9,z:-9+rnd()*20,s:.2+rnd()*.4,p:rnd()*6});const mG=new T.BufferGeometry();mG.setAttribute('position',new T.BufferAttribute(mP,3));{const p=new T.Points(mG,new T.PointsMaterial({color:'#fff0c4',size:.055,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));p.frustumCulled=false;S.add(p)}
