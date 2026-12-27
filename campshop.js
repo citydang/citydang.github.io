@@ -1,4 +1,4 @@
-/* 도심당 · 캠핑용품점 — 이삭으로 캠핑용품을 골라요. 값은 카테고리마다 모두 같아요
+/* 한끼양 · 캠핑용품점 — 이삭으로 캠핑용품을 골라요. 값은 카테고리마다 모두 같아요
    이삭은 텃밭에서 모으는 놀이용 점수예요. 돈으로 살 수도, 돈으로 바꿀 수도 없어요 */
 (()=>{
 const Z=window.DSD_CSHOP={},G=DSD_GEAR,L=G.LIST,CAT=G.CAT,ST=DSD_SITE,F='"Gowun Dodum",sans-serif',FB='"Gowun Batang",serif',PI=Math.PI,num=n=>Number(n||0).toLocaleString('ko-KR');

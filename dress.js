@@ -1,8 +1,8 @@
-/* 도심당 · 꾸미기 셋트와 바닥후광
+/* 한끼양 · 꾸미기 셋트와 바닥후광
    셋트: 뽑기 기계 5대 × 5종 + 텃밭 수확 셋트 6종. 바닥후광: 텃밭 직위 3종 + 다트·농구 순위 6종 */
 (()=>{
 const Z=window.DSD_DRESS={},F='"Gowun Dodum",sans-serif';
-Z.MACH={w:{n:'겨울',c:'#2f86b8',b:'#dff3fd',neon:'#4fd8ff',top:'santa'},b:{n:'꽃과 봄',c:'#e0629c',b:'#ffe3ef',neon:'#ff8fc0',top:'wreath'},a:{n:'동물 친구',c:'#3f9d78',b:'#def6e8',neon:'#7fe0a8',top:'bunny'},p:{n:'파티',c:'#c98a2a',b:'#fff3d2',neon:'#ffd23f',top:'crown'},d:{n:'도심당',c:'#7a5ac0',b:'#ece4ff',neon:'#c3a6ff',top:'beret'}};
+Z.MACH={w:{n:'겨울',c:'#2f86b8',b:'#dff3fd',neon:'#4fd8ff',top:'santa'},b:{n:'꽃과 봄',c:'#e0629c',b:'#ffe3ef',neon:'#ff8fc0',top:'wreath'},a:{n:'동물 친구',c:'#3f9d78',b:'#def6e8',neon:'#7fe0a8',top:'bunny'},p:{n:'파티',c:'#c98a2a',b:'#fff3d2',neon:'#ffd23f',top:'crown'},d:{n:'한끼양',c:'#7a5ac0',b:'#ece4ff',neon:'#c3a6ff',top:'beret'}};
 /* p: 소품 모양들(@ 뒤는 높이 조절) · f: 양옆 털에 붙는 핀 · m: 뽑기 기계 · y: 모아야 하는 작물 */
 Z.SETS={
  's-santa':{n:'산타',m:'w',p:'santa bell gift',f:'fribbon'},'s-snow':{n:'눈꽃',m:'w',p:'earmuff blush pomscarf cocoa',f:'fsnow'},'s-cozy':{n:'붕어빵 나들이',m:'w',p:'hat glasses muffler bungeo',f:'fbutton'},'s-night':{n:'별밤 산책',m:'w',p:'beret starneck flashlight',f:'fmoon'},'s-carol':{n:'캐럴',m:'w',p:'santa scarf lantern',f:'fnote'},

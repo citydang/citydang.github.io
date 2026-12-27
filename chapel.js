@@ -1,4 +1,4 @@
-/* 도심당 예배당 안 — 20명씩 3줄(4인 의자 5개씩), 스테이지와 악기, 양 합창단
+/* 한끼양 예배당 안 — 20명씩 3줄(4인 의자 5개씩), 스테이지와 악기, 양 합창단
    움직이지 않는 장식은 재질별로 한 덩어리로 합쳐서 그려요 (화려해도 휴대폰에서 가볍게) */
 window.DSD_CHAPEL=ctx=>{
 const {T,M,canvasTex,textTex,glassTex,glowSprite,rnd,renderer,makeLamb}=ctx,PI=Math.PI;

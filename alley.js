@@ -1,4 +1,4 @@
-/* 도심당 · 도심 골목 — 내 양 꾸미기 · 소품 뽑기 · 네컷사진
+/* 한끼양 · 도심 골목 — 내 양 꾸미기 · 소품 뽑기 · 네컷사진
    모두 무료. 결제·후원과 연결하지 않아요. 소품과 꾸미기 정보는 이 기기(브라우저)에만 저장돼요. */
 (function(){
 'use strict';
@@ -183,7 +183,7 @@ function bg(x,W,H,k){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;co
    x.fillStyle='#e9e2d4';x.fillRect(W*.47,H*.5,W*.06,H*.26);x.beginPath();x.ellipse(W*.5,H*.5,W*.14,H*.04,0,0,7);x.fill();x.fillStyle='rgba(200,235,255,.8)';for(let i=0;i<10;i++){x.beginPath();x.arc(W*(.42+r()*.16),H*(.4+r()*.1),3*W/600,0,7);x.fill()}snow(40);break;
   case'chapel':sky('#8cc0ee','#e8f2fb');blds('#b8c4d0',null,H*.66,.3);ground('#cfc4ae',H*.66);x.fillStyle='#efede8';x.fillRect(W*.15,H*.22,W*.7,H*.48);x.fillStyle='#3a3f55';x.fillRect(W*.12,H*.19,W*.76,H*.05);
    x.fillStyle='#f6e7c8';x.fillRect(W*.4,H*.3,W*.2,H*.4);x.fillStyle='#b9875a';for(let i=0;i<9;i++)x.fillRect(W*.4+i*W*.025,H*.3,W*.006,H*.2);x.fillStyle='#ffd98a';x.fillRect(W*.495,H*.42,W*.01,H*.12);x.fillRect(W*.47,H*.455,W*.06,H*.014);
-   x.fillStyle='#2a2e35';x.fillRect(W*.4,H*.5,W*.2,H*.04);x.fillStyle='#fff';x.font=`700 ${W*.026}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('도심당 예배당',W*.5,H*.52);snow(40);break;
+   x.fillStyle='#2a2e35';x.fillRect(W*.4,H*.5,W*.2,H*.04);x.fillStyle='#fff';x.font=`700 ${W*.026}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('한끼양 예배당',W*.5,H*.52);snow(40);break;
   case'glass':{x.fillStyle='#1d1530';x.fillRect(0,0,W,H);const cx=W/2,cy=H*.42,R=Math.min(W,H)*.36;const cols=['#c0453b','#2f6f9e','#e8c547','#3f8f6a','#8a5ab0','#e07a3a'];
    for(let i=0;i<12;i++){x.fillStyle=cols[i%6];x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,i*Math.PI/6,(i+1)*Math.PI/6);x.fill()}x.fillStyle=cols[2];x.beginPath();x.arc(cx,cy,R*.35,0,7);x.fill();
    x.strokeStyle='#120c1c';x.lineWidth=W*.008;for(let i=0;i<12;i++){x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(i*Math.PI/6),cy+R*Math.sin(i*Math.PI/6));x.stroke()}x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.beginPath();x.arc(cx,cy,R*.35,0,7);x.stroke();
@@ -209,12 +209,12 @@ function poseDeco(x,W,H,p){x.save();x.textAlign='center';x.textBaseline='middle'
  if(p==='wink'){x.fillStyle='#ffe08a';[[.7,.25,.03],[.78,.35,.02],[.28,.3,.022]].forEach(([px,py,r])=>{x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*W*.4:r*W;x.lineTo(W*px+Math.cos(a)*rr,H*py+Math.sin(a)*rr)}x.fill()})}
  if(p==='pray'){const g=x.createRadialGradient(W/2,H*.5,10,W/2,H*.5,W*.4);g.addColorStop(0,'rgba(255,230,160,.35)');g.addColorStop(1,'rgba(255,230,160,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
  x.restore()}
-/* ---------- 실제 도심당 3D 배경 ---------- */
-const PLACE={fountain:'만남의 광장',chapel:'예배당 앞',glass:'예배당 안',train:'꼬마 기차',night:'도심당의 밤',alley:'도심 골목',tree:'성탄 광장',sunrise:'새해 아침',garden:'내 텃밭'};
+/* ---------- 실제 한끼양 3D 배경 ---------- */
+const PLACE={fountain:'만남의 광장',chapel:'예배당 앞',glass:'예배당 안',train:'꼬마 기차',night:'한끼양의 밤',alley:'도심 골목',tree:'성탄 광장',sunrise:'새해 아침',garden:'내 텃밭'};
 let bgCache={};
 function bgCanvas(k){if(bgCache[k])return bgCache[k];let c=null;try{c=D.snap&&D.snap(k,720,540)}catch(e){console.warn('snap',e)}
  if(!c){c=document.createElement('canvas');c.width=720;c.height=540;bg(c.getContext('2d'),720,540,k)}
- const x=c.getContext('2d'),t='도심당',n=PLACE[k]||'';x.textBaseline='middle';x.textAlign='left';x.font=`700 30px ${FB}`;const w1=x.measureText(t).width;x.font=`400 18px ${F}`;const w2=x.measureText(n).width;
+ const x=c.getContext('2d'),t='한끼양',n=PLACE[k]||'';x.textBaseline='middle';x.textAlign='left';x.font=`700 30px ${FB}`;const w1=x.measureText(t).width;x.font=`400 18px ${F}`;const w2=x.measureText(n).width;
  x.fillStyle='rgba(20,27,44,.78)';x.beginPath();x.roundRect?x.roundRect(18,18,w1+w2+44,46,23):x.rect(18,18,w1+w2+44,46);x.fill();
  x.fillStyle='#f2d28a';x.font=`700 30px ${FB}`;x.fillText(t,34,42);x.fillStyle='#ffffff';x.font=`400 18px ${F}`;x.fillText(n,34+w1+12,43);
  return bgCache[k]=c}
@@ -261,7 +261,7 @@ D.openBooth=(bg0)=>{const el=overlay('boothOv');const CW=720,CH=540;bgCache={};p
   const ws=mk('div','row');[['가늘게',5],['보통',10],['굵게',22]].forEach(([n,q])=>ws.append(btn('chip',n,()=>{S.pen.w=q;render()},S.pen.w===q)));ws.append(btn('chip','지우개',()=>{S.pen.er=!S.pen.er;render()},S.pen.er));
   const us=mk('div','row');us.append(btn('chip','한 획 취소',()=>{S.ink[k].st.pop();redraw(k)}),btn('chip','모두 지우기',()=>{S.ink[k].st=[];redraw(k)}));w.append(cs,ws,us);return w};
  const render=()=>{if(!alive)return;const top=side.scrollTop,same=side.dataset.st===String(S.step);side.dataset.st=S.step;side.innerHTML='';cv.style.cursor=canDrag()?'grab':'';
-  side.append(mk('h3','','도심당 네컷사진'),mk('p','mt',['','1. 배경 고르기','2. 포즈와 위치 정하기','3. 그리고 꾸미기','4. 프레임 고르기'][S.step]));
+  side.append(mk('h3','','한끼양 네컷사진'),mk('p','mt',['','1. 배경 고르기','2. 포즈와 위치 정하기','3. 그리고 꾸미기','4. 프레임 고르기'][S.step]));
   if(S.step===1){const m=mk('div','row');[['같은 배경',true],['컷마다 다르게',false]].forEach(([t,v])=>m.append(btn('chip',t,()=>{S.same=v;if(v)S.bgs=S.bgs.map(()=>S.bgs[S.cut]);render()},S.same===v)));side.append(m);
    if(!S.same)side.append(cutTabs());side.append(bgThumbs(S.bgs[S.cut]),btn('big','다음 · 포즈 고르기',()=>{S.step=2;S.cut=0;render()}))}
   if(S.step===2){side.append(cutTabs());const r=mk('div','row');POSES.forEach(([k,n])=>r.append(btn('chip',n,()=>{S.poses[S.cut]=k;render()},S.poses[S.cut]===k)));
@@ -285,15 +285,15 @@ D.openBooth=(bg0)=>{const el=overlay('boothOv');const CW=720,CH=540;bgCache={};p
   if(S.frame==='ny'){x.fillStyle='rgba(232,84,58,.18)';x.beginPath();x.arc(W-90,90,70,0,7);x.fill()}
   S.shots.forEach((sh,i)=>{const cx=grid?m+(i%2)*(cw+gap):m,cy=grid?m+Math.floor(i/2)*(ch+gap):m+i*(ch+gap);x.fillStyle=fr.ac;x.fillRect(cx-4,cy-4,cw+8,ch+8);if(sh)x.drawImage(sh,cx,cy,cw,ch)});
   const d=new Date(),ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
-  x.fillStyle=fr.fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 40px ${FB}`;x.fillText('도심당',W/2,H-foot/2-14);x.font=`400 24px ${F}`;x.fillText(ds+'  ·  citydang.github.io',W/2,H-foot/2+26);return c};
+  x.fillStyle=fr.fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 40px ${FB}`;x.fillText('한끼양',W/2,H-foot/2-14);x.font=`400 24px ${F}`;x.fillText(ds+'  ·  citydang.github.io',W/2,H-foot/2+26);return c};
  /* 완성: 공유 · 저장 */
  const finish=()=>{const url=compose().toDataURL('image/jpeg',.93),bin=atob(url.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const file=new File([u8],'citydang-4cut-'+Date.now()+'.jpg',{type:'image/jpeg'}),inApp=/KAKAOTALK|Barcelona|Threads|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|everytimeApp/i.test(navigator.userAgent);
   let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const r=mk('div','res');r.innerHTML=`<div class="card"><h3>사진이 완성됐어요</h3><img id="fImg" alt="도심당 네컷사진">
+  const r=mk('div','res');r.innerHTML=`<div class="card"><h3>사진이 완성됐어요</h3><img id="fImg" alt="한끼양 네컷사진">
    <div class="shr"><button class="big" id="fShare">공유하기</button><button class="big ig" id="fIg">인스타그램</button><button class="big kk" id="fKk">카카오톡</button></div>
-   <div class="row" style="justify-content:center"><button class="chip" id="fWall">사진 벽에 걸기</button><button class="chip" id="fSave">사진 저장</button><button class="chip" id="fLink">도심당 링크 복사</button><button class="chip" id="fOk">닫기</button></div>
+   <div class="row" style="justify-content:center"><button class="chip" id="fWall">사진 벽에 걸기</button><button class="chip" id="fSave">사진 저장</button><button class="chip" id="fLink">한끼양 링크 복사</button><button class="chip" id="fOk">닫기</button></div>
    <p class="mt" id="fMsg">${inApp?'인스타·카톡 안에서 열면 저장과 공유가 막힐 수 있어요. 사진을 <b>길게 눌러 저장</b>하거나, 메뉴에서 다른 브라우저로 열어 주세요.':mobile?'버튼을 누르면 휴대폰의 공유 창이 열려요. 보낼 앱을 고르면 사진이 전달돼요.':'사진을 저장하거나 복사해서 보낼 수 있어요.'}</p>
    <p class="mt" style="color:#94561c">완성한 사진은 사진관 벽에도 걸 수 있어요.</p></div>`;
   el.appendChild(r);$('fImg').src=url;$('fOk').onclick=()=>r.remove();const msg=t=>{$('fMsg').textContent=t};
@@ -318,8 +318,8 @@ async function postWall(c,layout){const db=window.DSD_DB;if(!db)return '이 화�
  try{const {data,error}=await db.rpc('photo_submit',{p_img:u,p_layout:layout});if(error)return wallErr(error.message||'');const r=Array.isArray(data)?data[0]:data;D.LS.set('myphotos',[{id:r.id,token:r.token,img:u,layout}].concat(mine()).slice(0,5));D.loadWall();return ''}catch(e){return wallErr('')}}
 D.loadWall=async()=>{D.setPhotos(wallList());const db=window.DSD_DB;if(!db)return;try{const {data,error}=await db.from('booth_photos').select('id,img,layout').eq('status','approved').order('id',{ascending:false}).limit(24);if(!error&&data)wall=data.filter(w=>okImg(w.img))}catch(e){}D.setPhotos(wallList());if(D.wallDraw)D.wallDraw()};
 D.openWall=()=>{const el=overlay('wallOv');el.innerHTML=`${EXIT}<div class="bag" id="wIn"></div>`;el.hidden=false;el.querySelector('.exit').onclick=()=>{D.wallDraw=null;close(el)};const box=$('wIn');
- D.wallDraw=()=>{if(el.hidden)return;const y=box.scrollTop;box.innerHTML='';box.append(mk('h3','','모두의 사진 벽'),mk('p','mt','도심당에 다녀간 분들이 찍은 네컷사진이에요. 관리자가 확인한 사진만 걸려요.'),btn('big','사진 찍고 내 사진 걸기',()=>{D.wallDraw=null;close(el);D.openBooth()}));const L=wallList(),g=mk('div','wl');
+ D.wallDraw=()=>{if(el.hidden)return;const y=box.scrollTop;box.innerHTML='';box.append(mk('h3','','모두의 사진 벽'),mk('p','mt','한끼양에 다녀간 분들이 찍은 네컷사진이에요. 관리자가 확인한 사진만 걸려요.'),btn('big','사진 찍고 내 사진 걸기',()=>{D.wallDraw=null;close(el);D.openBooth()}));const L=wallList(),g=mk('div','wl');
   if(!L.length)box.append(mk('p','mt','아직 걸린 사진이 없어요. 첫 사진을 걸어 주세요.'));
-  L.forEach(w=>{const f=mk('figure','');const i=document.createElement('img');i.src=w.img;i.alt='도심당 네컷사진';i.loading='lazy';f.append(i);if(w.wait)f.append(mk('figcaption','','확인 기다리는 중'));const m=mine().find(q=>q.id===w.id);if(m)f.append(btn('chip','내 사진 내리기',async e=>{const b=e.currentTarget;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='정말 내리기';return}b.disabled=true;const db=window.DSD_DB;let bad=!db;if(db){const {error}=await db.rpc('photo_remove',{p_id:m.id,p_token:m.token});bad=!!error}if(bad){b.disabled=false;b.textContent='내리지 못했어요. 다시';return}D.LS.set('myphotos',mine().filter(q=>q.id!==m.id));wall=wall.filter(q=>q.id!==m.id);D.loadWall()}));g.append(f)});box.append(g);box.scrollTop=y};
+  L.forEach(w=>{const f=mk('figure','');const i=document.createElement('img');i.src=w.img;i.alt='한끼양 네컷사진';i.loading='lazy';f.append(i);if(w.wait)f.append(mk('figcaption','','확인 기다리는 중'));const m=mine().find(q=>q.id===w.id);if(m)f.append(btn('chip','내 사진 내리기',async e=>{const b=e.currentTarget;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='정말 내리기';return}b.disabled=true;const db=window.DSD_DB;let bad=!db;if(db){const {error}=await db.rpc('photo_remove',{p_id:m.id,p_token:m.token});bad=!!error}if(bad){b.disabled=false;b.textContent='내리지 못했어요. 다시';return}D.LS.set('myphotos',mine().filter(q=>q.id!==m.id));wall=wall.filter(q=>q.id!==m.id);D.loadWall()}));g.append(f)});box.append(g);box.scrollTop=y};
  D.wallDraw();D.loadWall()};
 })();

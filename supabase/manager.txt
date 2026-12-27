@@ -1,4 +1,4 @@
--- 도심당 · 텃밭매니저 평생 이용권 (3,000원)
+-- 한끼양 · 텃밭매니저 평생 이용권 (3,000원)
 -- Supabase → SQL Editor에 붙여 넣고 한 번 실행해요. 여러 번 실행해도 괜찮아요.
 create table if not exists public.manager_orders (
   order_no text primary key,

@@ -1,4 +1,4 @@
--- 도심당 · 캠핑용품점 사진 벽
+-- 한끼양 · 캠핑용품점 사진 벽
 -- Supabase → SQL Editor에 붙여 넣고 한 번 실행해요. 여러 번 실행해도 괜찮아요. ranks.sql을 먼저 실행해요.
 -- 사진 파일이 아니라 '어떤 용품을 어디에 놓았는지'만 저장하고, 보는 사람 화면에서 다시 그려요.
 create table if not exists public.camp_shots (

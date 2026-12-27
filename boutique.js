@@ -1,4 +1,4 @@
-/* 도심당 · 도심 양장점 — 이삭으로 사는 전신 의상 매장 (옷 모양은 couture.js)
+/* 한끼양 · 도심 양장점 — 이삭으로 사는 전신 의상 매장 (옷 모양은 couture.js)
    이삭은 텃밭에서 모으는 놀이용 점수예요. 돈으로 살 수도, 돈으로 바꿀 수도 없어요 */
 (()=>{
 const Z=window.DSD_BOUTIQUE={trial:''},CU=DSD_COUTURE,L=CU.LIST,F='"Gowun Dodum",sans-serif',FB='"Gowun Batang",serif',num=n=>Number(n||0).toLocaleString('ko-KR');

@@ -1,4 +1,4 @@
-/* 도심당 · 텃밭매니저 — 심기 · 수확 · 동물 선물 받기 · 남는 시간 낚시 · 이삭 교환을 대신해 주는 평생 이용권(3,000원)
+/* 한끼양 · 텃밭매니저 — 심기 · 수확 · 동물 선물 받기 · 남는 시간 낚시 · 이삭 교환을 대신해 주는 평생 이용권(3,000원)
    · 자리를 비운 동안의 일은 다시 들어왔을 때 지난 시간만큼 한 번에 계산해요
    · 이용권은 주문번호로 확인해요. 가격과 결제 승인은 서버(manager_order, mural-confirm)에서만 정해요
    · 판매는 content.js의 payments.manager 가 'on' 일 때만 열려요. 그 전에는 관리자에게만 보여요 */
@@ -114,7 +114,7 @@ function openBuy(){const on=sale(),test=PAY.mode==='test';
  ui().open({k:'mgr'},ui().head('텃밭매니저')+`<div class="mgt"><img alt="" src="${face()}"><div><b>텃밭 일을 모두 맡겨 보세요</b><span>들어오지 않는 동안에도 매니저가 돌봐 줘요</span></div></div>
   <ul class="mgl"><li><em>심기와 수확</em> · 심을 작물만 고르면 알아서 거두고 다시 심어요</li><li><em>낚시</em> · 밭일이 없는 시간에 낚시해요. 내 낚시 횟수는 줄지 않아요</li><li><em>이삭 교환과 업그레이드</em> · 원하면 함께 맡겨요</li></ul>
   <div class="mgp"><span>평생 이용권 · 한 번만 결제</span><b>${num(PRICE)}원</b></div>
-  <p class="mgn">'평생'은 도심당 텃밭을 운영하는 동안을 뜻해요. 구매 후 7일 안에는 환불받을 수 있어요. 매니저가 없어도 텃밭은 모두 무료로 이용할 수 있어요.</p>
+  <p class="mgn">'평생'은 한끼양 텃밭을 운영하는 동안을 뜻해요. 구매 후 7일 안에는 환불받을 수 있어요. 매니저가 없어도 텃밭은 모두 무료로 이용할 수 있어요.</p>
   <label class="gdc"><input type="checkbox" id="mgAg"><span>상품 내용과 <a href="refund.html" target="_blank" style="color:var(--gold2)">환불정책</a>을 확인했어요</span></label>
   <button type="button" class="mgb" id="mgBuy" disabled>${on?(test?'테스트 결제하기':num(PRICE)+'원 결제하기'):'결제 준비 중이에요'}</button>
   ${on&&test?'<p class="mgn">지금은 테스트 기간이에요. 실제 돈이 나가지 않고, 정식 판매를 시작하면 테스트 이용권은 끝나요.</p>':''}

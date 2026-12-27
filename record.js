@@ -1,4 +1,4 @@
-/* 도심당 · 영상 녹화 (관리자 전용) — adminmark.js가 관리자로 확인된 기기에서만 불러와요
+/* 한끼양 · 영상 녹화 (관리자 전용) — adminmark.js가 관리자로 확인된 기기에서만 불러와요
    3D 화면만 녹화돼요. 버튼·안내 글자·지도는 영상에 들어가지 않아요. 영상은 서버로 보내지 않고 이 기기에서만 만들어요 */
 (()=>{
 const $=i=>document.getElementById(i),cv=$('scene'),view=$('view'),app=$('app'),phone=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<900;

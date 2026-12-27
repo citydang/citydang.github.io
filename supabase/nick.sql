@@ -1,10 +1,10 @@
--- 도심당 · 닉네임 (카카오·구글 계정을 연동한 사람만)
+-- 한끼양 · 닉네임 (카카오·구글 계정을 연동한 사람만)
 -- Supabase → SQL Editor에 붙여 넣고 한 번 실행해요. 여러 번 실행해도 괜찮아요. ranks.sql보다 먼저 실행해요.
 -- 한글만 1~4글자 또는 영어만 1~8글자. 기호·숫자·띄어쓰기는 서버가 받지 않아서 코드를 넣을 수 없어요.
 create or replace function public.nick_ok(p text) returns boolean
 language sql immutable set search_path = public as $$
   select p is not null and p ~ '^([가-힣]{1,4}|[A-Za-z]{1,8})$'
-    and lower(p) !~ '(운영|관리자|도심당|매니저|목사|씨발|시발|씨팔|병신|지랄|새끼|좆|보지|자지|섹스|창녀|admin|master|manager|citydang|official|fuck|shit|sex|bitch|dick|porn|nazi)'
+    and lower(p) !~ '(운영|관리자|도심당|한끼양|매니저|목사|씨발|시발|씨팔|병신|지랄|새끼|좆|보지|자지|섹스|창녀|admin|master|manager|citydang|official|fuck|shit|sex|bitch|dick|porn|nazi)'
 $$;
 create table if not exists public.user_nicks (
   user_id uuid primary key references auth.users(id) on delete cascade,

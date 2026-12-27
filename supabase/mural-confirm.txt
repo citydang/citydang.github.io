@@ -1,4 +1,4 @@
-// 도심당 벽화 칸(DSD-)과 텃밭매니저(DSM-) 결제 승인 (Supabase Edge Function: mural-confirm)
+// 한끼양 벽화 칸(DSD-)과 텃밭매니저(DSM-) 결제 승인 (Supabase Edge Function: mural-confirm)
 // - 결제 비밀키(TOSS_SECRET_KEY)는 Supabase 함수 Secrets에만 넣어요. 사이트 코드에는 절대 넣지 않아요.
 // - 브라우저가 아니라 이 함수에서 토스페이먼츠 승인 API를 호출하고, 금액이 맞을 때만 칸을 '구매 완료'로 바꿔요.
 // - 테스트 결제(test:true)는 관리자로 로그인한 사람만 쓸 수 있어요. ALLOW_TEST_PAYMENT=false 로 끌 수 있어요.

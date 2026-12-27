@@ -1,4 +1,4 @@
-/* 도심당 · 뽑기방의 무료 게임 — 농구공 던지기 · 다트로 풍선 터뜨리기
+/* 한끼양 · 뽑기방의 무료 게임 — 농구공 던지기 · 다트로 풍선 터뜨리기
    결제·경품과 연결하지 않아요. 최고 점수는 별명으로 순위에 올라가요 (rank.js). 소리는 모두 브라우저가 바로 만들어 내요 */
 (()=>{
 const D=window.DSD;if(!D)return;
@@ -62,7 +62,7 @@ D.openHoop=()=>{const HY=3,HZ=3.4,RR=.38,BR=.19,CZ=2.2,CY=1.9,Gv=9.8;let balls,r
    for(let i=0;i<9;i++){const a=(i+.5)/9*W;x.fillStyle='#ffe3a0';x.shadowColor='#ffcf70';x.shadowBlur=12;x.globalAlpha=.75+.25*Math.sin(G.t*2+i);x.beginPath();x.arc(a,H*.035+Math.sin((i+.5)/9*Math.PI*3)*5,5,0,7);x.fill()}x.globalAlpha=1;x.shadowBlur=0;
    if(G.run&&G.left<15)hx=Math.sin((15-G.left)*1.25)*Math.min(.75,W/H*1.1);
    /* 골대 */
-   const [bx,by,bf]=P(G,hx,HY,HZ+.42),w=1.6*bf,h=1.12*bf,ty=by-1.0*bf;x.fillStyle='#5a3a22';x.fillRect(bx-.07*bf,ty+h*.6,.14*bf,H*.62-ty-h*.6);x.fillStyle='#fbfaf6';rr(x,bx-w/2,ty,w,h,8);x.fill();x.strokeStyle='#e0603a';x.lineWidth=.055*bf;x.stroke();x.lineWidth=.035*bf;x.strokeRect(bx-.27*bf,by-.62*bf,.54*bf,.42*bf);x.fillStyle='#e0603a';x.font=`700 ${.17*bf}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('도심당',bx,ty+.17*bf);
+   const [bx,by,bf]=P(G,hx,HY,HZ+.42),w=1.6*bf,h=1.12*bf,ty=by-1.0*bf;x.fillStyle='#5a3a22';x.fillRect(bx-.07*bf,ty+h*.6,.14*bf,H*.62-ty-h*.6);x.fillStyle='#fbfaf6';rr(x,bx-w/2,ty,w,h,8);x.fill();x.strokeStyle='#e0603a';x.lineWidth=.055*bf;x.stroke();x.lineWidth=.035*bf;x.strokeRect(bx-.27*bf,by-.62*bf,.54*bf,.42*bf);x.fillStyle='#e0603a';x.font=`700 ${.17*bf}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('한끼양',bx,ty+.17*bf);
    const [rx,ry,rf]=P(G,hx,HY,HZ),ra=RR*rf,rb=ra*.3;x.fillStyle='#c94a28';x.fillRect(rx-.09*rf,by-.02*bf,.18*rf,.08*rf);
    const ball=b=>{const [a,c,f]=P(G,b.x,b.y,b.z),r=BR*f;x.save();x.translate(a,c);x.rotate(b.r);const q=x.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);q.addColorStop(0,'#ffb163');q.addColorStop(1,'#d9681f');x.fillStyle=q;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.strokeStyle='#5a2a10';x.lineWidth=Math.max(1.5,r*.07);x.stroke();x.beginPath();x.moveTo(-r,0);x.lineTo(r,0);x.moveTo(0,-r);x.lineTo(0,r);x.stroke();[-1,1].forEach(s=>{x.beginPath();x.arc(s*r*1.35,0,r*.95,s>0?Math.PI*.76:-Math.PI*.24,s>0?Math.PI*1.24:Math.PI*.24);x.stroke()});x.restore()};
    /* 움직임 */

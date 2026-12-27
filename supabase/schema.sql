@@ -1,4 +1,4 @@
--- 도심당 벽화 · 센터 후원 스키마 (Supabase SQL Editor에서 한 번 실행)
+-- 한끼양 벽화 · 센터 후원 스키마 (Supabase SQL Editor에서 한 번 실행)
 -- 여러 번 실행해도 안전하게 작성했어요.
 
 create extension if not exists pgcrypto;
@@ -226,7 +226,7 @@ create policy "dsd admin delete" on storage.objects for delete to authenticated 
 insert into public.mural_seasons(title, starts_on, ends_on, grid, image_url, price)
 select '성탄 벽화', date '2026-12-01', date '2026-12-31', 30, 'mural/season-1.png', 1000
 where not exists (select 1 from public.mural_seasons);
--- 도심당 벽화·후원: 표 읽기/쓰기 권한 (행 단위 보안(RLS)이 실제 허용 범위를 정해요)
+-- 한끼양 벽화·후원: 표 읽기/쓰기 권한 (행 단위 보안(RLS)이 실제 허용 범위를 정해요)
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.mural_seasons, public.mural_settlements, public.center_support, public.support_reports to anon, authenticated;
 grant insert, update, delete on public.mural_seasons, public.mural_settlements, public.center_support, public.support_reports to authenticated;
@@ -237,7 +237,7 @@ grant usage, select on all sequences in schema public to authenticated, service_
 grant execute on function public.dsd_is_admin() to anon, authenticated, service_role;
 grant select on public.dsd_admins to service_role;
 
--- 도심당 사진관: 모두의 사진 벽 (보낸 사진은 관리자 확인 뒤에만 공개)
+-- 한끼양 사진관: 모두의 사진 벽 (보낸 사진은 관리자 확인 뒤에만 공개)
 create table if not exists public.booth_photos (
   id bigint generated always as identity primary key,
   img text not null,

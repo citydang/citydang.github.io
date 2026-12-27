@@ -1,4 +1,4 @@
-/* 도심당 · 이삭 — 텃밭 작물과 물고기를 이삭으로 바꾸고, 다섯 건물을 키워요
+/* 한끼양 · 이삭 — 텃밭 작물과 물고기를 이삭으로 바꾸고, 다섯 건물을 키워요
    이삭은 돈이 아니에요. 사고팔 수 없고 돈으로 바꿀 수 없어요. 기록은 이 기기(또는 저장한 계정)에만 남아요. */
 (()=>{
 const F=window.DSD_FARM={},$=i=>document.getElementById(i);
@@ -75,7 +75,7 @@ const css=document.createElement('style');css.textContent=`
 .rkc{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:9px 10px 8px;margin:0 0 10px}.rkn{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:0 2px 7px}.rkn>b{font:700 21px "Gowun Batang",serif}.rkn span{font-size:13.5px;color:var(--ink);line-height:1.45;word-break:keep-all}.rkn span b{color:var(--gold2)}
 .rkl{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.rkl i{display:grid;justify-items:center;gap:2px;font-style:normal;font-size:12px;color:var(--mute)}.rkl svg{width:26px;height:28px}.rkl .me{color:var(--gold2);font-weight:700}.rkl .me svg{filter:drop-shadow(0 0 5px rgba(255,226,150,.85))}
 .rku{text-align:center}.rku .rkb svg{width:74px;height:80px;filter:drop-shadow(0 0 12px rgba(255,226,150,.6))}.rku>b{display:block;font:700 28px "Gowun Batang",serif;margin:2px 0 6px}.rku img{width:min(260px,80%);border-radius:14px;background:radial-gradient(#f5e2c0,#fffaf0);margin:0 0 6px}#gdPop .rku p b{color:var(--gold2)}
-.gdt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.gdt button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 15px "Gowun Dodum",sans-serif}.gdt .on{background:var(--card);color:var(--gold2);border-color:var(--gold)}
+.gdt{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 10px}.gdt button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 15px "Gowun Dodum",sans-serif}.gdt .on{background:var(--card);color:var(--gold2);border-color:var(--gold)}
 .gdw{display:flex;align-items:center;gap:7px;margin:0 2px 10px;font-size:15px;color:var(--ink)}.gdw b{font-size:20px;color:var(--gold2);font-variant-numeric:tabular-nums}.gdw .wh{width:26px;height:26px}
 #gdPop .gdall{width:100%;min-height:50px;margin:0 0 12px;border:0;border-radius:14px;background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;font:700 16.5px "Gowun Dodum",sans-serif}#gdPop .gdall:disabled{background:#fff6e4;color:#765d47}
 #gdPop .gdl.ex img{width:46px;height:46px;object-fit:contain}#gdPop .gdl.up button.gdz img{width:84px;height:63px;object-fit:contain;border-radius:10px;background:rgba(143,192,99,.25)}#gdPop .gdl.up small{white-space:normal;line-height:1.4}.gdz em{flex:none;font-style:normal;display:flex;align-items:center;gap:3px;color:var(--gold2);font-size:15px}
@@ -85,8 +85,8 @@ body.flyv #rail,body.flyv .side{opacity:.35}
 `;document.head.appendChild(css);
 const num=n=>n.toLocaleString('ko-KR'),toast=s=>DSD.toast(s);
 function chip(){const e=$('gdGold');if(!e||!X)return;const t=num(F.gold());if(e.dataset.v!==t){e.dataset.v=t;e.innerHTML=WH+t;e.setAttribute('aria-label','이삭 '+t+'개')}const r=F.rank(),q=$('gdRank');if(q&&q.dataset.v!==String(r)){q.dataset.v=r;q.textContent=RANK[r-1][0];q.style.color=RANK[r-1][1];q.style.borderColor=RANK[r-1][1]}}F.chip=chip;
-const ui=()=>DSD_GARDEN.ui,tabs=on=>`<div class="gdt">${[['ex','교환'],['up','건물 꾸미기'],['log','수확 셋트']].map(([k,n])=>`<button type="button" data-t="${k}"${k===on?' class="on"':''}>${n}</button>`).join('')}</div>`,wallet=()=>`<div class="gdw">${WH}가진 이삭 <b>${num(F.gold())}</b></div>`;
-const bind=pop=>{pop.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>({ex:F.openEx,up:F.openUps,log:()=>DSD_GARDEN.basket()})[b.dataset.t]())};
+const ui=()=>DSD_GARDEN.ui,tabs=on=>`<div class="gdt">${[['ex','교환'],['up','건물 꾸미기'],['log','수확 셋트'],['heart','마음 보내기']].map(([k,n])=>`<button type="button" data-t="${k}"${k===on?' class="on"':''}>${n}</button>`).join('')}</div>`,wallet=()=>`<div class="gdw">${WH}가진 이삭 <b>${num(F.gold())}</b></div>`;
+const bind=pop=>{pop.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>({ex:F.openEx,up:F.openUps,log:()=>DSD_GARDEN.basket(),heart:()=>DSD_HEART.open()})[b.dataset.t]())};
 F.tabs=tabs;F.bind=()=>bind($('gdPop'));
 /* 지금 시세판 */
 const market=()=>{const m=MK(),mn=Math.max(1,Math.ceil(m.left/6e4)),up=m.r>=100;return`<div class="gmk ${up?'up':'dn'}"><b>${up?'▲':'▼'} ${m.pct}</b><span>지금 작물 시세예요. 모든 작물에 똑같이 적용돼요<small>${mn>=60?Math.floor(mn/60)+'시간 ':''}${mn%60}분 뒤에 바뀌어요</small></span></div>`};
@@ -97,6 +97,8 @@ F.openEx=()=>{exT=slot(Date.now());F.load();const c=crops(),f=fishes(),t=sum(c)+
  const pop=$('gdPop');bind(pop);$('gdAllX').onclick=()=>swap('all');pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>swap(b.dataset.x))};
 function trade(id){F.load();const a=F.gold();crops().forEach(q=>{if(id==='all'||id==='crops'||id==='c:'+q.k){S.x[q.k]=(S.x[q.k]|0)+q.n;S.mk+=q.n*(q.p-PRICE[q.k])}});fishes().forEach(q=>{if(id==='all'||id==='fish'||id==='f:'+q.i)S.fx[q.i]=(S.fx[q.i]|0)+q.n});store();return F.gold()-a}
 F.trade=trade;
+/* 마음 보내기: 작물을 이삭으로 바꾸지 않고 보내요. 가진 이삭은 그대로예요 (heart.js) */
+F.crops=()=>{F.load();return crops()};F.give=(k,n)=>{F.load();n=int(n);const q=crops().find(o=>o.k===k);if(!q||!n||q.n<n)return false;S.x[k]=(S.x[k]|0)+n;S.mk-=n*PRICE[k];store();return true};
 /* 양장점에서 쓰는 기능: 이삭 쓰기 · 아직 바꾸지 않은 수확물의 이삭 */
 F.spend=n=>{F.load();n=int(n);if(!n||F.gold()<n)return false;S.pd+=n;store();return true};F.refund=n=>{F.load();n=int(n);if(n){S.g+=n;store()}};F.trade=id=>trade(id);F.waiting=()=>{F.load();try{return sum(crops())+sum(fishes())}catch(e){return 0}};
 /* 매니저가 쓰는 기능: 가장 싼 건물부터 올리기 */

@@ -1,4 +1,4 @@
-/* 도심당 · 첫 화면 — 3D를 불러오는 동안에도 양을 고르고 [들어가기]를 눌러 둘 수 있어요.
+/* 한끼양 · 첫 화면 — 3D를 불러오는 동안에도 양을 고르고 [들어가기]를 눌러 둘 수 있어요.
    다녀간 적이 있으면 묻지 않고 바로 들어가요. 다 불러오면 app.js가 이어받아요 */
 /* 글꼴은 화면을 막지 않게 따로 받고, 다 받으면 간판 글씨를 다시 그려요 */
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap';const p=new Promise(r=>{l.onload=l.onerror=r});document.head.append(l);window.DSD_FONTS=f=>p.then(()=>{if(document.fonts){f();setTimeout(()=>document.fonts.ready.then(f),60)}})}

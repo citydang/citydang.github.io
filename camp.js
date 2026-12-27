@@ -1,4 +1,4 @@
-/* 도심당 · 캠핑장(쉬는 곳) + 등산로 — 숲속 밤 캠핑장에서 도시 야경을 바라보며 쉬고, 옆 등산로로 정상까지 곧장 걸어 올라가요
+/* 한끼양 · 캠핑장(쉬는 곳) + 등산로 — 숲속 밤 캠핑장에서 도시 야경을 바라보며 쉬고, 옆 등산로로 정상까지 곧장 걸어 올라가요
    모두 무료. 점수도 순위도 없어요. 자연 소리는 브라우저가 바로 만들어 내요 */
 (()=>{
 const Z=window.DSD_CAMP={},F='"Gowun Dodum",sans-serif',FB='"Gowun Batang",serif',PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};

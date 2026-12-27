@@ -1,4 +1,4 @@
-/* 도심당 · 내 텃밭 — 광장과 이어진 개인 맵 (광장과 같은 64 × 128)
+/* 한끼양 · 내 텃밭 — 광장과 이어진 개인 맵 (광장과 같은 64 × 128)
    텃밭 놀이는 모두 무료이고, 유료 상품은 텃밭매니저(manager.js) 하나예요. 텃밭 정보는 이 기기(브라우저)에만 저장돼요. */
 (()=>{
 const H=36e5,FA=window.DSD_FARM;
@@ -308,7 +308,7 @@ function plant(c,i){const d=load(),now=Date.now(),to=[];d.p.forEach((q,k)=>{if(!
 function harvest(list,again){const d=load(),now=Date.now(),got={};let n=0;(list||d.p.map((_,k)=>k)).forEach(k=>{const q=d.p[k];if(q&&ripe(q,now)){got[q.c]=(got[q.c]||0)+1;const f=fixOf(k);d.p[k]=f?{c:f,g:0,w:now}:again?{c:q.c,g:0,w:now}:null;if(n++<8)sparkle(k)}});
  if(!n){toast('아직 수확할 것이 없어요. 조금 더 기다려 주세요');return}
  const had=DSD.accState().own;Object.keys(got).forEach(c=>{d.h[c]+=got[c]});const news=YS().filter(k=>!had.includes(k)&&setOk(d,k));store(d);grant(d);sync();
- const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심었어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환할 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
+ const txt=Object.keys(got).map(c=>`${CROPS[c].n} ${got[c]}`).join(', ');const more=again?'. 같은 작물을 다시 심었어요':'';if(news.length)gift(news,txt);else{G.close();toast(txt+'개 수확했어요'+(more||'. [이삭]에서 교환하거나 마음으로 보낼 수 있어요'))}if(window.DSD_SAVE)DSD_SAVE.got('harvest')}
 /* 수확 셋트: 정해진 작물을 모두 모으면 텃밭에서만 얻는 꾸미기 셋트를 받아요 */
 const setOk=(d,k)=>DSD.SETS[k].y.every(c=>d.h[c]>=CROPS[c].need),YS=()=>Object.keys(DSD.SETS).filter(k=>DSD.SETS[k].y);
 function grant(d){if(!window.DSD||window.DSD_ALL)return;const s=DSD.accState();let ch=false;YS().forEach(k=>{if(!s.own.includes(k)&&setOk(d,k)){s.own.push(k);ch=true}});if(ch)DSD.saveAcc(s)}

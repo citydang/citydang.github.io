@@ -1,4 +1,4 @@
-/* 도심당 벽화 — 칸을 사면 흑백 밑그림에 색이 칠해지는 벽화
+/* 한끼양 벽화 — 칸을 사면 흑백 밑그림에 색이 칠해지는 벽화
    · 칸 수/그림/가격은 Supabase의 시즌(mural_seasons)에서 오고, 연결이 안 되면 content.js의 mural 값을 써요
    · 결제는 content.js의 payments.mode 가 'live' 이고 토스 clientKey 가 있을 때만 열려요 (지금은 '준비 중')
    · 결제 승인은 Supabase Edge Function(mural-confirm)에서만 처리해요 */
@@ -211,7 +211,7 @@ function stepLookup(){const mine=myOrders();
     hl=new Set(o.cells);redraw();const st={paid:'구매 완료',test:'테스트 구매',pending:'결제 대기'}[o.status]||o.status;
     $$('mRes').innerHTML=`${esc(st)} · ${o.cells.length}칸 · ${won(o.amount)}<br>벽화에서 분홍 테두리로 표시했어요`;setTimeout(closeModal,1600)}}
 function stepInfo(){const p=season?season.price:1000;
-  modal(`<h4>벽화 안내</h4><ul><li>칸 1개 ${won(p)} · 구매하면 벽화에 색이 칠해집니다</li><li>판매 수익은 도심당 운영에 쓰이며, 일부는 센터에 기부합니다</li><li>시즌이 끝나면 실제 기부액과 기부 영수증을 '벽화 정산' 게시판에 공개합니다</li><li>한 번에 30칸까지 살 수 있습니다. 결제를 마치면 더 살 수 있습니다</li><li><b>이용 기간: 구매일부터 1년</b> · 이 기간 동안 구매한 칸의 색이 벽화에 표시되고, 1년이 지나면 표시가 끝납니다. 시즌이 끝난 뒤에도 '벽화 정산'에서 지난 벽화를 볼 수 있습니다</li><li><b>결제와 기부</b> · 결제하는 사람은 구매자, 결제대금을 받는 판매자는 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})입니다. 판매 수익의 일부를 기부하는 주체도 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})이며, 기부금 영수증은 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)}) 명의로 발급됩니다. 구매자에게는 기부금 영수증이 발급되지 않습니다</li><li>벽화 구매 외 별도 후원금은 토스페이먼츠로 결제되지 않으며, 광고·제휴를 통한 수익은 발생하지 않습니다</li><li>구매 후에는 환불이 어렵습니다</li></ul>
+  modal(`<h4>벽화 안내</h4><ul><li>칸 1개 ${won(p)} · 구매하면 벽화에 색이 칠해집니다</li><li>판매 수익은 한끼양 운영에 쓰이며, 일부는 센터에 기부합니다</li><li>시즌이 끝나면 실제 기부액과 기부 영수증을 '벽화 정산' 게시판에 공개합니다</li><li>한 번에 30칸까지 살 수 있습니다. 결제를 마치면 더 살 수 있습니다</li><li><b>이용 기간: 구매일부터 1년</b> · 이 기간 동안 구매한 칸의 색이 벽화에 표시되고, 1년이 지나면 표시가 끝납니다. 시즌이 끝난 뒤에도 '벽화 정산'에서 지난 벽화를 볼 수 있습니다</li><li><b>결제와 기부</b> · 결제하는 사람은 구매자, 결제대금을 받는 판매자는 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})입니다. 판매 수익의 일부를 기부하는 주체도 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)})이며, 기부금 영수증은 ${esc(BIZ.name)}(대표 ${esc(BIZ.ceo)}) 명의로 발급됩니다. 구매자에게는 기부금 영수증이 발급되지 않습니다</li><li>벽화 구매 외 별도 후원금은 토스페이먼츠로 결제되지 않으며, 광고·제휴를 통한 수익은 발생하지 않습니다</li><li>구매 후에는 환불이 어렵습니다</li></ul>
   <p class="meta">시즌: ${esc(season?season.title:'')} (${md(season&&season.starts_on)}~${md(season&&season.ends_on)}) · 칠해진 칸을 누르면 구매 날짜와 양 캐릭터가 보여요. 이름은 남지 않아요.</p>
   <div class="acts"><button class="pri" id="mOk">확인</button></div><div class="legal2">${legalHTML()}</div>`);$$('mOk').onclick=closeModal}
 async function stepSettle(){modal(`<h4>벽화 정산</h4><p class="meta">불러오는 중…</p>`);

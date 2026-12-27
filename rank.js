@@ -1,4 +1,4 @@
-/* 도심당 · 다트·농구 순위와 명예의 전당, 물고기 최고 기록
+/* 한끼양 · 다트·농구 순위와 명예의 전당, 물고기 최고 기록
    이름을 받지 않고, 정해진 낱말로 만든 별명과 점수만 서버에 올려요 (supabase/ranks.sql). 서버가 준비되기 전에는 '준비 중'으로 보여요 */
 (()=>{
 const R=window.DSD_RANK={ok:null,pos:{},rows:{},fish:null},Z=window.DSD_DRESS,F='"Gowun Dodum",sans-serif',FB='"Gowun Batang",serif',K='chapel.rk';

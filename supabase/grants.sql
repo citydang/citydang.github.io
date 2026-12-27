@@ -1,4 +1,4 @@
--- 도심당 벽화·후원: 표 읽기/쓰기 권한 (행 단위 보안(RLS)이 실제 허용 범위를 정해요)
+-- 한끼양 벽화·후원: 표 읽기/쓰기 권한 (행 단위 보안(RLS)이 실제 허용 범위를 정해요)
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.mural_seasons, public.mural_settlements, public.center_support, public.support_reports to anon, authenticated;
 grant insert, update, delete on public.mural_seasons, public.mural_settlements, public.center_support, public.support_reports to authenticated;
